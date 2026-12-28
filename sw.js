@@ -1,5 +1,5 @@
 /* AutoCyberLab Service Worker — offline support & installability */
-const CACHE_NAME = "autocyberlab-v4";
+const CACHE_NAME = "autocyberlab-v5";
 const ASSETS = [
   "./",
   "./index.html",
