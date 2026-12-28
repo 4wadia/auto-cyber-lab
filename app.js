@@ -47,6 +47,13 @@
   const prefersReducedMotion = () =>
     window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  // Subtle haptic pulse on supported touch devices (Android Chrome; safe no-op elsewhere)
+  function haptic(ms = 8) {
+    if (!prefersReducedMotion() && navigator.vibrate) {
+      try { navigator.vibrate(ms); } catch {}
+    }
+  }
+
   // Apple's exact exponential-decay momentum projection (WWDC 2018)
   function projectMomentum(velocityPxPerSec, decelerationRate = 0.998) {
     return ((velocityPxPerSec / 1000) * decelerationRate) / (1 - decelerationRate);
@@ -230,6 +237,7 @@
 
     buttons.forEach((btn) =>
       btn.addEventListener("click", () => {
+        haptic(6);
         buttons.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
         sync(false);
       })
@@ -358,7 +366,10 @@
   }
 
   $$("[data-view]").forEach((btn) =>
-    btn.addEventListener("click", () => showView(btn.dataset.view))
+    btn.addEventListener("click", () => {
+      haptic(7);
+      showView(btn.dataset.view);
+    })
   );
   document.addEventListener("click", (e) => {
     const target = e.target.closest("[data-goto]");
@@ -632,7 +643,7 @@
     }
   }
 
-  // 1:1 Pointer dragging with rubber-banding + momentum projection (WWDC 2018)
+  // 1:1 Pointer dragging with rubber-banding + momentum projection (grabber handle + sheet top when scrolled to 0)
   (function initSheetDrag() {
     const handle = $("#noteSheetHandle");
     let dragging = false;
@@ -640,15 +651,38 @@
     let startSheetY = 0;
     let history = [];
 
-    handle.addEventListener("pointerdown", (e) => {
+    function beginDrag(e) {
       if (!sheetOpen) return;
       dragging = true;
-      handle.setPointerCapture(e.pointerId);
       sheetSpring.stop();
       startPointerY = e.clientY;
       startSheetY = sheetSpring.get();
       history = [{ y: e.clientY, t: performance.now() }];
+    }
+
+    handle.addEventListener("pointerdown", (e) => {
+      beginDrag(e);
+      if (dragging) handle.setPointerCapture(e.pointerId);
     });
+
+    sheetEl.addEventListener("touchstart", (e) => {
+      if (!sheetOpen || sheetEl.scrollTop > 0) return;
+      const t = e.touches[0];
+      if (!t || e.target.closest("input, textarea, select, button")) return;
+      beginDrag({ clientY: t.clientY });
+    }, { passive: true });
+
+    sheetEl.addEventListener("touchmove", (e) => {
+      if (!dragging || !e.touches[0]) return;
+      const dy = e.touches[0].clientY - startPointerY;
+      if (dy <= 0 && sheetEl.scrollTop > 0) { dragging = false; return; }
+      const rawY = startSheetY + dy;
+      const nextY = rawY < 0 ? rubberband(rawY, 260, 0.55) : rawY;
+      sheetSpring.jump(nextY);
+      const now = performance.now();
+      history.push({ y: e.touches[0].clientY, t: now });
+      if (history.length > 6) history.shift();
+    }, { passive: true });
 
     handle.addEventListener("pointermove", (e) => {
       if (!dragging) return;
@@ -674,8 +708,9 @@
       }
       const currentY = sheetSpring.get();
       const projected = currentY + projectMomentum(vel, 0.99);
-      const dismissThreshold = (sheetEl.offsetHeight || 500) * 0.35;
-      if (projected > dismissThreshold || vel > 700) {
+      const dismissThreshold = (sheetEl.offsetHeight || 500) * 0.3;
+      if (projected > dismissThreshold || vel > 650) {
+        haptic(8);
         closeNoteSheet(vel);
       } else {
         sheetSpring.to(0, { velocity: vel, dampingRatio: 0.85, response: 0.34 });
@@ -684,6 +719,8 @@
 
     handle.addEventListener("pointerup", onEnd);
     handle.addEventListener("pointercancel", onEnd);
+    sheetEl.addEventListener("touchend", onEnd, { passive: true });
+    sheetEl.addEventListener("touchcancel", onEnd, { passive: true });
   })();
 
   sheetBackdrop.addEventListener("click", () => closeNoteSheet());
@@ -1023,6 +1060,7 @@
   });
 
   $("#ecuHardenedSwitch").addEventListener("click", () => {
+    haptic(10);
     ecu.hardened = !ecu.hardened;
     $("#ecuHardenedSwitch").setAttribute("aria-checked", String(ecu.hardened));
     if (!ecu.hardened) ecu.lockoutUntil = 0;
@@ -1306,12 +1344,28 @@
   let answered = false;
   let flipped = false;
 
+  let flipDeg = 0;
+  let dragX = 0;
+  function updateFlashcardTransform() {
+    $("#flashcard").style.transform = `translateX(${dragX}px) rotateZ(${(dragX * 0.025).toFixed(2)}deg) rotateY(${flipDeg}deg)`;
+  }
+
   const flipSpring = createSpring({
     value: 0,
     dampingRatio: 0.86,
     response: 0.42,
     onUpdate: (deg) => {
-      $("#flashcard").style.transform = `rotateY(${deg}deg)`;
+      flipDeg = deg;
+      updateFlashcardTransform();
+    },
+  });
+  const cardXSpring = createSpring({
+    value: 0,
+    dampingRatio: 0.82,
+    response: 0.32,
+    onUpdate: (x) => {
+      dragX = x;
+      updateFlashcardTransform();
     },
   });
 
@@ -1405,9 +1459,68 @@
   }
 
   function toggleFlip() {
+    haptic(7);
     flipped = !flipped;
     flipSpring.to(flipped ? 180 : 0, { dampingRatio: 0.85, response: 0.42 });
   }
+
+  // Swipe left/right on flashcards (1:1 tracking, rubber-band, momentum projection)
+  (function initCardSwipe() {
+    const fc = $("#flashcard");
+    let down = false;
+    let moved = false;
+    let startX = 0;
+    let history = [];
+
+    fc.addEventListener("pointerdown", (e) => {
+      down = true;
+      moved = false;
+      startX = e.clientX;
+      cardXSpring.stop();
+      history = [{ x: e.clientX, t: performance.now() }];
+    });
+    fc.addEventListener("pointermove", (e) => {
+      if (!down) return;
+      const dx = e.clientX - startX;
+      if (Math.abs(dx) > 10) moved = true;
+      if (!moved) return;
+      cardXSpring.jump(rubberband(dx, 320, 0.72));
+      const now = performance.now();
+      history.push({ x: e.clientX, t: now });
+      if (history.length > 6) history.shift();
+    });
+    function endSwipe() {
+      if (!down) return;
+      down = false;
+      if (!moved) return;
+      let vel = 0;
+      if (history.length >= 2) {
+        const dt = (history[history.length - 1].t - history[0].t) / 1000;
+        if (dt > 0.005) vel = (history[history.length - 1].x - history[0].x) / dt;
+      }
+      const projected = dragX + projectMomentum(vel, 0.99);
+      if (deck.length > 1 && (projected < -110 || vel < -550)) {
+        haptic(9);
+        qIdx = (qIdx + 1) % deck.length;
+        renderFlashcard();
+        cardXSpring.jump(160);
+        cardXSpring.to(0, { dampingRatio: 0.82, response: 0.34 });
+      } else if (deck.length > 1 && (projected > 110 || vel > 550)) {
+        haptic(9);
+        qIdx = (qIdx - 1 + deck.length) % deck.length;
+        renderFlashcard();
+        cardXSpring.jump(-160);
+        cardXSpring.to(0, { dampingRatio: 0.82, response: 0.34 });
+      } else {
+        cardXSpring.to(0, { velocity: vel, dampingRatio: 0.82, response: 0.32 });
+      }
+      // Suppress synthetic click after drag
+      fc.dataset.dragged = "1";
+      setTimeout(() => delete fc.dataset.dragged, 80);
+    }
+    fc.addEventListener("pointerup", endSwipe);
+    fc.addEventListener("pointercancel", endSwipe);
+  })();
 
   function renderSpotBugs() {
     $("#bugsPanel").innerHTML = LIB.spotBugs
@@ -1453,7 +1566,10 @@
   );
   $("#practiceTopic").addEventListener("change", buildDeck);
   $("#restartPracticeBtn").addEventListener("click", buildDeck);
-  $("#flashcard").addEventListener("click", toggleFlip);
+  $("#flashcard").addEventListener("click", () => {
+    if ($("#flashcard").dataset.dragged) return;
+    toggleFlip();
+  });
   $("#flashcard").addEventListener("keydown", (e) => {
     if (e.key === " " || e.key === "Enter") {
       e.preventDefault();
