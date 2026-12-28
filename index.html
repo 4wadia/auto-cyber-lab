@@ -80,9 +80,9 @@
       </nav>
 
       <div class="sidebar-footer">
-        <a class="sidebar-link" href="https://github.com/WAZSAM/UDS_HIL_ECU_SIMULATOR" target="_blank" rel="noopener">UDS Repo ↗</a>
-        <a class="sidebar-link" href="https://github.com/WAZSAM" target="_blank" rel="noopener">GitHub ↗</a>
-        <a class="sidebar-link" href="https://linkedin.com/in/parth-wadia" target="_blank" rel="noopener">LinkedIn ↗</a>
+        <a class="sidebar-link" href="https://github.com/WAZSAM/UDS_HIL_ECU_SIMULATOR" target="_blank" rel="noopener">UDS repo</a>
+        <a class="sidebar-link" href="https://github.com/WAZSAM" target="_blank" rel="noopener">GitHub</a>
+        <a class="sidebar-link" href="https://linkedin.com/in/parth-wadia" target="_blank" rel="noopener">LinkedIn</a>
       </div>
     </aside>
 
@@ -112,98 +112,107 @@
       <main class="screen" id="mainContent">
         <!-- OVERVIEW -->
         <section id="view-dashboard" class="view active">
-          <header class="view-header">
-            <p class="t-caption-1 t-accent mono uppercase-track">Automotive Cybersecurity Hub</p>
-            <h1 class="t-large-title">AutoCyberLab</h1>
-            <p class="t-body t-secondary view-lead">
-              A focused workspace for <strong>Parth Wadia</strong> to master Embedded C, UDS/CAN diagnostics, ISO/SAE 21434, and AIS-189/190 — with interactive browser labs you can share straight in applications.
-            </p>
-            <div class="btn-row mt-4">
-              <button class="btn btn--prominent" data-goto="uds-lab">Launch UDS Simulator</button>
-              <button class="btn btn--tinted" data-goto="tara-lab">Open TARA Builder</button>
-              <button class="btn btn--plain" data-goto="portfolio">View Profile</button>
+          <div class="hero-split">
+            <div class="hero-copy">
+              <h1 class="t-large-title">AutoCyberLab</h1>
+              <p class="t-body hero-lead">
+                Hands-on workspace for Embedded C, UDS and CAN diagnostics, ISO/SAE 21434, and AIS-189/190 with interactive labs ready for your portfolio.
+              </p>
+              <div class="btn-row mt-5">
+                <button class="btn btn--prominent" data-goto="uds-lab">Launch UDS Simulator</button>
+                <button class="btn btn--tinted" data-goto="library">Browse Library</button>
+              </div>
             </div>
-          </header>
+
+            <!-- Interactive Hairline Isometric ECU Figure (single-stroke, pointer-reactive) -->
+            <div class="ecu-figure-card">
+              <div class="ecu-stage" id="ecuStage" aria-label="Interactive isometric ECU diagram">
+                <svg id="ecuSvg" viewBox="0 0 360 270" fill="none" role="img" aria-label="Isometric automotive ECU with CAN, UDS, and HSM layers"></svg>
+              </div>
+              <div class="ecu-readout mono">
+                <span id="ecuReadoutLabel">Move over the ECU layers</span>
+                <span id="ecuReadoutValue">ISO 14229 / 21434</span>
+              </div>
+            </div>
+          </div>
 
           <div class="metrics-grid mt-6" id="dashboardStats"></div>
 
-          <h2 class="list-section-header mt-6">Labs &amp; Workspace</h2>
+          <h2 class="list-section-header mt-6">Labs and workspace</h2>
           <div class="list" id="dashboardList">
             <button class="list-row" data-goto="uds-lab">
               <div class="row-leading">
-                <span class="row-icon row-icon--blue" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none"><rect x="2.5" y="4.5" width="19" height="15" rx="5" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.65"/><path d="M7.5 10l3 2.5-3 2.5M12.5 15h4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                <span class="row-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="4"/><path d="M8 10l2.5 2L8 14M13 14h3"/></svg></span>
                 <div>
                   <div class="row-title">UDS Virtual ECU Simulator</div>
-                  <div class="row-sub">ISO 14229 sessions, DIDs, DTCs &amp; SecurityAccess lockout (NRC 0x37)</div>
+                  <div class="row-sub">ISO 14229 sessions, DIDs, DTCs and SecurityAccess lockout (NRC 0x37)</div>
                 </div>
               </div>
-              <span class="row-badge">Live</span>
               <span class="chevron" aria-hidden="true">›</span>
             </button>
             <button class="list-row" data-goto="can-lab">
               <div class="row-leading">
-                <span class="row-icon row-icon--green" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none"><path d="M3 12h3.5l2.2-5 3.4 10 2.7-7 1.8 2H21" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/><circle cx="3" cy="12" r="1.5" fill="currentColor"/><circle cx="21" cy="12" r="1.5" fill="currentColor"/></svg></span>
+                <span class="row-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h3.5l2.2-5 3.4 10 2.7-7 1.8 2H21"/></svg></span>
                 <div>
-                  <div class="row-title">CAN &amp; ISO-TP Frame Decoder</div>
-                  <div class="row-sub">Arbitration priority, 64-bit matrix, PCI detection &amp; signal scaling</div>
+                  <div class="row-title">CAN and ISO-TP Frame Decoder</div>
+                  <div class="row-sub">Arbitration priority, 64-bit matrix, DBC samples and signal scaling</div>
                 </div>
               </div>
               <span class="chevron" aria-hidden="true">›</span>
             </button>
             <button class="list-row" data-goto="tara-lab">
               <div class="row-leading">
-                <span class="row-icon row-icon--orange" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none"><path d="M12 2.8c-2.6 1.8-5.4 2.5-7.4 2.8v5.9c0 4.6 3 8.1 7.4 9.5 4.4-1.4 7.4-4.9 7.4-9.5V5.6c-2-.3-4.8-1-7.4-2.8Z" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"/><path d="M12 8.2v4.3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="15.8" r="1.1" fill="currentColor"/></svg></span>
+                <span class="row-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 3l-8 3v6c0 4.6 3.1 8 8 9.2 4.9-1.2 8-4.6 8-9.2V6l-8-3z"/><path d="M12 8.5v4" stroke-linecap="round"/><circle cx="12" cy="15.5" r="0.9" fill="currentColor"/></svg></span>
                 <div>
                   <div class="row-title">ISO/SAE 21434 TARA Builder</div>
-                  <div class="row-sub">Live 4×4 risk heatmap, AIS-189/190 mapping &amp; Markdown export</div>
-                </div>
-              </div>
-              <span class="chevron" aria-hidden="true">›</span>
-            </button>
-            <button class="list-row" data-goto="roadmap">
-              <div class="row-leading">
-                <span class="row-icon row-icon--gray" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none"><circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="1.65"/><path d="M8.5 12.2l2.3 2.3 4.7-4.8" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-                <div>
-                  <div class="row-title">Job-Readiness Roadmap</div>
-                  <div class="row-sub">5 prioritized tracks covering Indian automotive security JDs</div>
+                  <div class="row-sub">4x4 risk matrix, AIS-189/190 mapping and Markdown export</div>
                 </div>
               </div>
               <span class="chevron" aria-hidden="true">›</span>
             </button>
             <button class="list-row" data-goto="library">
               <div class="row-leading">
-                <span class="row-icon row-icon--blue" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4H10a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H5.5A2.5 2.5 0 0 1 3 15.5v-9Z" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"/><path d="M21 6.5A2.5 2.5 0 0 0 18.5 4H14a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h4.5a2.5 2.5 0 0 0 2.5-2.5v-9Z" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"/></svg></span>
+                <span class="row-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M3 6a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H5a2 2 0 0 1-2-2V6z"/><path d="M21 6a2 2 0 0 0-2-2h-5a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h5a2 2 0 0 0 2-2V6z"/></svg></span>
                 <div>
-                  <div class="row-title">Guides &amp; Books Library</div>
-                  <div class="row-sub">C, Embedded C++, Python, CAN FD, LIN, Ethernet, AUTOSAR, dSPACE &amp; file formats</div>
+                  <div class="row-title">Guides and Books Library</div>
+                  <div class="row-sub">C, Embedded C++, Python, CAN FD, LIN, Ethernet, AUTOSAR, dSPACE and file formats</div>
                 </div>
               </div>
-              <span class="row-badge">New</span>
+              <span class="chevron" aria-hidden="true">›</span>
+            </button>
+            <button class="list-row" data-goto="roadmap">
+              <div class="row-leading">
+                <span class="row-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.2l2.3 2.3 4.7-4.8"/></svg></span>
+                <div>
+                  <div class="row-title">Job-Readiness Roadmap</div>
+                  <div class="row-sub">Five prioritized tracks aligned to Indian automotive security roles</div>
+                </div>
+              </div>
               <span class="chevron" aria-hidden="true">›</span>
             </button>
             <button class="list-row" data-goto="notes">
               <div class="row-leading">
-                <span class="row-icon row-icon--gray" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none"><path d="M6 4.5A2.5 2.5 0 0 1 8.5 2h6.2L19 6.3V19.5A2.5 2.5 0 0 1 16.5 22h-8A2.5 2.5 0 0 1 6 19.5v-15Z" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"/><path d="M9.5 11h5M9.5 15h3.5" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/></svg></span>
+                <span class="row-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M6 4a2 2 0 0 1 2-2h6l4 4v14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4z"/><path d="M9.5 11h5M9.5 15h3.5" stroke-linecap="round"/></svg></span>
                 <div>
-                  <div class="row-title">Study Notes &amp; Cheat-Sheets</div>
-                  <div class="row-sub">Add personal notes, commands, links &amp; export JSON backups</div>
+                  <div class="row-title">Study Notes and Cheat-Sheets</div>
+                  <div class="row-sub">Save personal commands, links and JSON backups</div>
                 </div>
               </div>
               <span class="chevron" aria-hidden="true">›</span>
             </button>
             <button class="list-row" data-goto="practice">
               <div class="row-leading">
-                <span class="row-icon row-icon--red" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none"><rect x="3" y="6" width="14" height="12" rx="3.5" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="1.65"/><path d="M8 4h10a3 3 0 0 1 3 3v8" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/><path d="M8.5 11.2a2 2 0 1 1 2.5 1.9V14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+                <span class="row-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="14" height="12" rx="3"/><path d="M8 4h10a3 3 0 0 1 3 3v8"/></svg></span>
                 <div>
-                  <div class="row-title">Interview Quiz &amp; Flashcards</div>
-                  <div class="row-sub">41 technical questions, flip cards &amp; 6 Spot-the-Bug code audits</div>
+                  <div class="row-title">Interview Quiz and Flashcards</div>
+                  <div class="row-sub">41 technical questions, swipe flashcards and 6 Spot-the-Bug audits</div>
                 </div>
               </div>
               <span class="chevron" aria-hidden="true">›</span>
             </button>
           </div>
 
-          <h2 class="list-section-header">4-Week Execution Plan</h2>
+          <h2 class="list-section-header">4-week execution plan</h2>
           <div class="card">
             <div class="timeline" id="fourWeekPlan"></div>
           </div>
@@ -356,7 +365,7 @@
               <div class="card-head">
                 <div>
                   <h2 class="t-headline">CAN / UDS Console</h2>
-                  <div class="terminal-meta mono t-caption-1">TX 0x7E0 · RX 0x7E8 · vcan0 (sim)</div>
+                  <div class="terminal-meta mono t-caption-1">TX 0x7E0, RX 0x7E8, vcan0 (sim)</div>
                 </div>
                 <button id="clearUdsLogBtn" class="btn btn--plain btn--compact">Clear</button>
               </div>
@@ -610,9 +619,8 @@
         <!-- PROFILE -->
         <section id="view-portfolio" class="view">
           <header class="view-header">
-            <p class="t-caption-1 t-accent mono uppercase-track">Entry-Level Automotive Cybersecurity</p>
             <h1 class="t-large-title">Parth Wadia</h1>
-            <p class="t-body t-secondary view-lead">BCA graduate (VNSGU, 2026) · Surat, Gujarat, India</p>
+            <p class="t-body t-secondary view-lead">Entry-level automotive cybersecurity engineer, BCA graduate (VNSGU, 2026), Surat, Gujarat</p>
             <div class="btn-row mt-4">
               <a class="btn btn--prominent" href="https://github.com/WAZSAM" target="_blank" rel="noopener">GitHub</a>
               <a class="btn btn--tinted" href="https://linkedin.com/in/parth-wadia" target="_blank" rel="noopener">LinkedIn</a>
