@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
+  <title>AutoCyberLab — Parth Wadia</title>
+  <meta name="description" content="Automotive cybersecurity learning hub, CAN/UDS ECU simulator, ISO/SAE 21434 TARA builder, interview prep, and personal notes by Parth Wadia." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="split" id="appSplit">
+    <!-- Sidebar (≥900px, Liquid Glass functional layer) -->
+    <aside id="sidebar" class="sidebar glass" aria-label="Primary Navigation">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
+            <path d="M12 2.5C8.9 4.5 5.8 5.2 4 5.5v6.1c0 4.9 3.2 8.7 8 9.9 4.8-1.2 8-5 8-9.9V5.5c-1.8-.3-4.9-1-8-3Z" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+            <path d="M8.8 12.2l2.1 2.2 4.4-4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-name">AutoCyberLab</div>
+          <div class="brand-sub">Parth Wadia</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" id="sidebarNav">
+        <span class="nav-pill-indicator" id="sidebarPill" aria-hidden="true"></span>
+        <div class="sidebar-group">Workspace</div>
+        <button class="sidebar-item" data-view="dashboard" aria-current="page">
+          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none"><rect x="3" y="3" width="8" height="8" rx="3" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="1.6"/><rect x="13" y="3" width="8" height="5" rx="2.5" stroke="currentColor" stroke-width="1.6"/><rect x="13" y="10" width="8" height="11" rx="3" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="1.6"/><rect x="3" y="13" width="8" height="8" rx="3" stroke="currentColor" stroke-width="1.6"/></svg></span>
+          <span>Overview</span>
+        </button>
+        <button class="sidebar-item" data-view="roadmap">
+          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none"><circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="1.6"/><path d="M8.5 12.2l2.3 2.3 4.7-4.8" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span>Roadmap</span>
+        </button>
+        <button class="sidebar-item" data-view="library">
+          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4H10a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H5.5A2.5 2.5 0 0 1 3 15.5v-9Z" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M21 6.5A2.5 2.5 0 0 0 18.5 4H14a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h4.5a2.5 2.5 0 0 0 2.5-2.5v-9Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></span>
+          <span>Library</span>
+        </button>
+        <button class="sidebar-item" data-view="notes">
+          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none"><path d="M6 4.5A2.5 2.5 0 0 1 8.5 2h6.2L19 6.3V19.5A2.5 2.5 0 0 1 16.5 22h-8A2.5 2.5 0 0 1 6 19.5v-15Z" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9.5 11h5M9.5 15h3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+          <span>Notes</span>
+        </button>
+
+        <div class="sidebar-group">Interactive Labs</div>
+        <button class="sidebar-item" data-view="uds-lab">
+          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none"><rect x="2.5" y="4.5" width="19" height="15" rx="5" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.6"/><path d="M7.5 10l3 2.5-3 2.5M12.5 15h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span>UDS Simulator</span>
+        </button>
+        <button class="sidebar-item" data-view="can-lab">
+          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none"><path d="M3 12h3.5l2.2-5 3.4 10 2.7-7 1.8 2H21" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="3" cy="12" r="1.5" fill="currentColor"/><circle cx="21" cy="12" r="1.5" fill="currentColor"/></svg></span>
+          <span>CAN Decoder</span>
+        </button>
+        <button class="sidebar-item" data-view="tara-lab">
+          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none"><path d="M12 2.8c-2.6 1.8-5.4 2.5-7.4 2.8v5.9c0 4.6 3 8.1 7.4 9.5 4.4-1.4 7.4-4.9 7.4-9.5V5.6c-2-.3-4.8-1-7.4-2.8Z" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 8.2v4.3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="15.8" r="1.1" fill="currentColor"/></svg></span>
+          <span>TARA Builder</span>
+        </button>
+
+        <div class="sidebar-group">Prep &amp; Profile</div>
+        <button class="sidebar-item" data-view="practice">
+          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none"><rect x="3" y="6" width="14" height="12" rx="3.5" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="1.6"/><path d="M8 4h10a3 3 0 0 1 3 3v8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M8.5 11.2a2 2 0 1 1 2.5 1.9V14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+          <span>Quiz &amp; Cards</span>
+        </button>
+        <button class="sidebar-item" data-view="portfolio">
+          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none"><circle cx="12" cy="12" r="9.2" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="9.5" r="2.8" fill="currentColor" fill-opacity="0.25" stroke="currentColor" stroke-width="1.5"/><path d="M6.8 18.2a5.8 5.8 0 0 1 10.4 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+          <span>Profile</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a class="sidebar-link" href="https://github.com/WAZSAM/UDS_HIL_ECU_SIMULATOR" target="_blank" rel="noopener">UDS Repo ↗</a>
+        <a class="sidebar-link" href="https://github.com/WAZSAM" target="_blank" rel="noopener">GitHub ↗</a>
+        <a class="sidebar-link" href="https://linkedin.com/in/parth-wadia" target="_blank" rel="noopener">LinkedIn ↗</a>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="main-pane">
+      <!-- Floating Glass Toolbar -->
+      <header class="toolbar glass" id="toolbar">
+        <div class="toolbar-leading">
+          <button id="sidebarToggle" class="icon-btn" aria-label="Toggle Sidebar" aria-expanded="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+          </button>
+          <span id="toolbarTitle" class="toolbar-title">Overview</span>
+        </div>
+        <div class="toolbar-trailing">
+          <button type="button" id="themeToggle" class="theme-pill" aria-label="Change color theme">
+            <span id="themeIcon" aria-hidden="true"></span>
+            <span id="themeLabel">System</span>
+          </button>
+          <button class="btn btn--tinted btn--compact" data-goto="notes" id="toolbarQuickAdd">Add Note</button>
+        </div>
+      </header>
+
+      <!-- Scroll Edge Fade (replaces hard divider below floating toolbar) -->
+      <div class="scroll-edge-top" aria-hidden="true"></div>
+
+      <main class="screen" id="mainContent">
+        <!-- OVERVIEW -->
+        <section id="view-dashboard" class="view active">
+          <header class="view-header">
+            <p class="t-caption-1 t-accent mono uppercase-track">Automotive Cybersecurity Hub</p>
+            <h1 class="t-large-title">AutoCyberLab</h1>
+            <p class="t-body t-secondary view-lead">
+              A focused workspace for <strong>Parth Wadia</strong> to master Embedded C, UDS/CAN diagnostics, ISO/SAE 21434, and AIS-189/190 — with interactive browser labs you can share straight in applications.
+            </p>
+            <div class="btn-row mt-4">
+              <button class="btn btn--prominent" data-goto="uds-lab">Launch UDS Simulator</button>
+              <button class="btn btn--tinted" data-goto="tara-lab">Open TARA Builder</button>
+              <button class="btn btn--plain" data-goto="portfolio">View Profile</button>
+            </div>
+          </header>
+
+          <div class="metrics-grid mt-6" id="dashboardStats"></div>
+
+          <h2 class="list-section-header mt-6">Labs &amp; Workspace</h2>
+          <div class="list" id="dashboardList">
+            <button class="list-row" data-goto="uds-lab">
+              <div class="row-leading">
+                <span class="row-icon row-icon--blue" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none"><rect x="2.5" y="4.5" width="19" height="15" rx="5" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.65"/><path d="M7.5 10l3 2.5-3 2.5M12.5 15h4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                <div>
+                  <div class="row-title">UDS Virtual ECU Simulator</div>
+                  <div class="row-sub">ISO 14229 sessions, DIDs, DTCs &amp; SecurityAccess lockout (NRC 0x37)</div>
+                </div>
+              </div>
+              <span class="row-badge">Live</span>
+              <span class="chevron" aria-hidden="true">›</span>
+            </button>
+            <button class="list-row" data-goto="can-lab">
+              <div class="row-leading">
+                <span class="row-icon row-icon--green" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none"><path d="M3 12h3.5l2.2-5 3.4 10 2.7-7 1.8 2H21" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/><circle cx="3" cy="12" r="1.5" fill="currentColor"/><circle cx="21" cy="12" r="1.5" fill="currentColor"/></svg></span>
+                <div>
+                  <div class="row-title">CAN &amp; ISO-TP Frame Decoder</div>
+                  <div class="row-sub">Arbitration priority, 64-bit matrix, PCI detection &amp; signal scaling</div>
+                </div>
+              </div>
+              <span class="chevron" aria-hidden="true">›</span>
+            </button>
+            <button class="list-row" data-goto="tara-lab">
+              <div class="row-leading">
+                <span class="row-icon row-icon--orange" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none"><path d="M12 2.8c-2.6 1.8-5.4 2.5-7.4 2.8v5.9c0 4.6 3 8.1 7.4 9.5 4.4-1.4 7.4-4.9 7.4-9.5V5.6c-2-.3-4.8-1-7.4-2.8Z" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"/><path d="M12 8.2v4.3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="15.8" r="1.1" fill="currentColor"/></svg></span>
+                <div>
+                  <div class="row-title">ISO/SAE 21434 TARA Builder</div>
+                  <div class="row-sub">Live 4×4 risk heatmap, AIS-189/190 mapping &amp; Markdown export</div>
+                </div>
+              </div>
+              <span class="chevron" aria-hidden="true">›</span>
+            </button>
+            <button class="list-row" data-goto="roadmap">
+              <div class="row-leading">
+                <span class="row-icon row-icon--gray" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none"><circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="1.65"/><path d="M8.5 12.2l2.3 2.3 4.7-4.8" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                <div>
+                  <div class="row-title">Job-Readiness Roadmap</div>
+                  <div class="row-sub">5 prioritized tracks covering Indian automotive security JDs</div>
+                </div>
+              </div>
+              <span class="chevron" aria-hidden="true">›</span>
+            </button>
+            <button class="list-row" data-goto="library">
+              <div class="row-leading">
+                <span class="row-icon row-icon--blue" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4H10a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H5.5A2.5 2.5 0 0 1 3 15.5v-9Z" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"/><path d="M21 6.5A2.5 2.5 0 0 0 18.5 4H14a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h4.5a2.5 2.5 0 0 0 2.5-2.5v-9Z" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"/></svg></span>
+                <div>
+                  <div class="row-title">Guides &amp; Books Library</div>
+                  <div class="row-sub">C, Embedded C++, Python, CAN FD, LIN, Ethernet, AUTOSAR, dSPACE &amp; file formats</div>
+                </div>
+              </div>
+              <span class="row-badge">New</span>
+              <span class="chevron" aria-hidden="true">›</span>
+            </button>
+            <button class="list-row" data-goto="notes">
+              <div class="row-leading">
+                <span class="row-icon row-icon--gray" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none"><path d="M6 4.5A2.5 2.5 0 0 1 8.5 2h6.2L19 6.3V19.5A2.5 2.5 0 0 1 16.5 22h-8A2.5 2.5 0 0 1 6 19.5v-15Z" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"/><path d="M9.5 11h5M9.5 15h3.5" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/></svg></span>
+                <div>
+                  <div class="row-title">Study Notes &amp; Cheat-Sheets</div>
+                  <div class="row-sub">Add personal notes, commands, links &amp; export JSON backups</div>
+                </div>
+              </div>
+              <span class="chevron" aria-hidden="true">›</span>
+            </button>
+            <button class="list-row" data-goto="practice">
+              <div class="row-leading">
+                <span class="row-icon row-icon--red" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none"><rect x="3" y="6" width="14" height="12" rx="3.5" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="1.65"/><path d="M8 4h10a3 3 0 0 1 3 3v8" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/><path d="M8.5 11.2a2 2 0 1 1 2.5 1.9V14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+                <div>
+                  <div class="row-title">Interview Quiz &amp; Flashcards</div>
+                  <div class="row-sub">41 technical questions, flip cards &amp; 6 Spot-the-Bug code audits</div>
+                </div>
+              </div>
+              <span class="chevron" aria-hidden="true">›</span>
+            </button>
+          </div>
+
+          <h2 class="list-section-header">4-Week Execution Plan</h2>
+          <div class="card">
+            <div class="timeline" id="fourWeekPlan"></div>
+          </div>
+        </section>
+
+        <!-- ROADMAP -->
+        <section id="view-roadmap" class="view">
+          <div class="view-head-row">
+            <div>
+              <h1 class="t-large-title">Roadmap</h1>
+              <p class="t-subhead t-secondary mt-1">Ordered by hiring impact for entry-level roles in India.</p>
+            </div>
+            <div class="progress-card card">
+              <div class="progress-meta">
+                <span class="t-footnote t-secondary">Overall Mastery</span>
+                <strong id="roadmapPct" class="mono t-footnote">0%</strong>
+              </div>
+              <div class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="roadmapProgressBar">
+                <div id="roadmapBar" class="progress-fill"></div>
+              </div>
+              <button id="resetRoadmapBtn" class="btn btn--plain btn--compact mt-2">Reset Checklist</button>
+            </div>
+          </div>
+          <div id="roadmapContainer" class="mt-5"></div>
+        </section>
+
+        <!-- LIBRARY: DETAILED GUIDES & BOOKS -->
+        <section id="view-library" class="view">
+          <div class="view-head-row">
+            <div>
+              <h1 class="t-large-title">Library</h1>
+              <p class="t-subhead t-secondary mt-1">Deep-dive guides across C/C++, Python, CAN FD, LIN, Ethernet, AUTOSAR, dSPACE, file formats &amp; curated books.</p>
+            </div>
+          </div>
+
+          <div class="toolbar-inline mt-4">
+            <div class="segmented" data-seg="library" role="group" aria-label="Library Section">
+              <span class="seg-thumb" aria-hidden="true"></span>
+              <button type="button" data-lib-tab="guides" aria-pressed="true">Guides (8)</button>
+              <button type="button" data-lib-tab="books" aria-pressed="false">Books &amp; Free (12)</button>
+            </div>
+            <input id="libSearch" type="search" class="field" placeholder="Search guides, .dbc, AUTOSAR..." aria-label="Search library" />
+            <select id="libCategory" class="field select" aria-label="Filter library category">
+              <option value="all">All Categories</option>
+              <option value="Programming">Programming</option>
+              <option value="Protocols">Protocols</option>
+              <option value="Formats & Tooling">Formats &amp; Tooling</option>
+              <option value="Architecture">Architecture</option>
+            </select>
+          </div>
+
+          <div id="libGuidesPanel" class="stack mt-4"></div>
+          <div id="libBooksPanel" class="grid-2 hidden mt-4"></div>
+        </section>
+
+        <!-- NOTES & MATERIAL -->
+        <section id="view-notes" class="view">
+          <div class="view-head-row">
+            <div>
+              <h1 class="t-large-title">Notes</h1>
+              <p class="t-subhead t-secondary mt-1">Built-in cheat-sheets and your own saved material.</p>
+            </div>
+            <div class="btn-row">
+              <button id="newNoteBtn" class="btn btn--prominent">Add Note</button>
+              <button id="exportNotesBtn" class="btn btn--tinted">Export JSON</button>
+              <label class="btn btn--plain file-btn">
+                Import JSON
+                <input id="importNotesInput" type="file" accept=".json,application/json" hidden />
+              </label>
+            </div>
+          </div>
+
+          <div class="mt-4">
+            <div class="segmented" data-seg="notes" role="group" aria-label="Notes View">
+              <span class="seg-thumb" aria-hidden="true"></span>
+              <button type="button" data-notes-tab="custom" aria-pressed="true">My Notes</button>
+              <button type="button" data-notes-tab="cheatsheets" aria-pressed="false">Cheat-Sheets</button>
+            </div>
+          </div>
+
+          <div id="notesCustomPanel" class="mt-4">
+            <div class="toolbar-inline">
+              <input id="noteSearch" type="search" class="field" placeholder="Search notes, commands, or topics" aria-label="Search notes" />
+              <select id="noteTopicFilter" class="field select" aria-label="Filter by topic">
+                <option value="all">All Topics</option>
+                <option value="UDS / CAN">UDS / CAN</option>
+                <option value="Embedded C">Embedded C</option>
+                <option value="ISO 21434 / AIS">ISO 21434 / AIS</option>
+                <option value="Crypto / AUTOSAR">Crypto / AUTOSAR</option>
+                <option value="Pentesting / Fuzzing">Pentesting / Fuzzing</option>
+                <option value="Interview / Misc">Interview / Misc</option>
+              </select>
+            </div>
+
+            <div id="notesList" class="grid-2 mt-4"></div>
+          </div>
+
+          <div id="notesCheatsheetsPanel" class="hidden mt-4">
+            <div id="cheatsheetsContainer" class="stack"></div>
+          </div>
+        </section>
+
+        <!-- UDS SIMULATOR -->
+        <section id="view-uds-lab" class="view">
+          <div class="view-head-row">
+            <div>
+              <h1 class="t-large-title">UDS Simulator</h1>
+              <p class="t-subhead t-secondary mt-1">Virtual ISO 14229 ECU comparing vulnerable vs hardened <code>SecurityAccess</code>.</p>
+            </div>
+            <div class="uds-controls-top">
+              <div class="switch-control">
+                <span class="t-subhead" id="hardenedLabel">Hardened Lockout</span>
+                <button type="button" role="switch" aria-checked="true" aria-labelledby="hardenedLabel" id="ecuHardenedSwitch" class="switch"></button>
+              </div>
+              <button id="ecuResetBtn" class="btn btn--tinted">Reset ECU</button>
+            </div>
+          </div>
+
+          <div class="lab-layout mt-5">
+            <div class="stack">
+              <div class="card">
+                <h2 class="t-headline">ECU State</h2>
+                <div class="state-grid mt-3" id="ecuStateGrid"></div>
+              </div>
+
+              <div class="card">
+                <h2 class="t-headline">Send Request</h2>
+                <form id="udsSendForm" class="inline-form mt-3">
+                  <input id="udsHexInput" class="field mono" placeholder="10 03 or 22 F1 90" value="10 03" aria-label="UDS hex request bytes" />
+                  <button type="submit" class="btn btn--prominent">Send</button>
+                </form>
+                <div class="chip-grid mt-3" id="udsQuickBtns"></div>
+                <p class="t-caption-1 t-secondary mt-3">
+                  Supports <code>10</code> Session, <code>22</code> ReadDID, <code>2E</code> WriteVIN, <code>27</code> SecurityAccess,
+                  <code>19</code> ReadDTC, <code>14</code> ClearDTC, <code>31</code> Routine, <code>3E</code> TesterPresent.
+                </p>
+              </div>
+
+              <div class="card attack-card">
+                <h2 class="t-headline">Key Attack Demo</h2>
+                <p class="t-footnote t-secondary mt-1">Brute-forces the weak 2-byte XOR seed/key (<code>key = seed ^ 0x5AA5</code>). Toggle Hardened Lockout above to compare.</p>
+                <div class="btn-row mt-3">
+                  <button id="btnBruteForce" class="btn btn--destructive">Simulate Brute-Force</button>
+                  <button id="btnComputeKey" class="btn btn--tinted">Compute Key</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card terminal-card">
+              <div class="card-head">
+                <div>
+                  <h2 class="t-headline">CAN / UDS Console</h2>
+                  <div class="terminal-meta mono t-caption-1">TX 0x7E0 · RX 0x7E8 · vcan0 (sim)</div>
+                </div>
+                <button id="clearUdsLogBtn" class="btn btn--plain btn--compact">Clear</button>
+              </div>
+              <div id="udsConsole" class="terminal-log mono" aria-live="polite"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- CAN FRAME DECODER -->
+        <section id="view-can-lab" class="view">
+          <header class="view-header">
+            <h1 class="t-large-title">CAN Decoder</h1>
+            <p class="t-subhead t-secondary mt-1">Inspect arbitration priority, ISO-TP headers, 64-bit layout, and scaled signals.</p>
+          </header>
+
+          <div class="card mt-5">
+            <label class="label" for="canFrameInput">Raw Frame (<code>ID#DATA</code>)</label>
+            <div class="inline-form">
+              <input id="canFrameInput" class="field mono" value="7E8#046701A1B2000000" placeholder="123#1122334455667788" />
+              <button id="canDecodeBtn" class="btn btn--prominent">Decode</button>
+            </div>
+            <div class="chip-grid mt-3" id="canSamples"></div>
+          </div>
+
+          <div class="grid-2 mt-4">
+            <div class="card">
+              <h2 class="t-headline">Frame Breakdown</h2>
+              <div id="canSummary" class="kv-list mt-3"></div>
+              <h3 class="t-footnote t-secondary uppercase-track mt-5">ASCII Payload</h3>
+              <div id="canAscii" class="mono code-pill mt-2"></div>
+            </div>
+
+            <div class="card">
+              <h2 class="t-headline">64-Bit Matrix</h2>
+              <div id="canBitMatrix" class="bit-matrix mt-3"></div>
+            </div>
+          </div>
+
+          <div class="card mt-4">
+            <h2 class="t-headline">Signal Extractor</h2>
+            <p class="t-footnote t-secondary mt-1">Load a sample <code>.dbc</code> signal definition to auto-populate the decoder and extractor:</p>
+            <div class="chip-grid mt-2" id="dbcSamples"></div>
+            <div id="dbcLinePreview" class="mono code-pill mt-2 hidden"></div>
+            <div class="signal-form mt-3">
+              <div>
+                <label class="label" for="sigStartByte">Start Byte</label>
+                <input id="sigStartByte" type="number" min="0" max="7" value="0" class="field mono" />
+              </div>
+              <div>
+                <label class="label" for="sigLength">Length (bytes)</label>
+                <input id="sigLength" type="number" min="1" max="4" value="2" class="field mono" />
+              </div>
+              <div>
+                <label class="label" for="sigEndian">Endianness</label>
+                <select id="sigEndian" class="field select">
+                  <option value="be">Big (Motorola)</option>
+                  <option value="le">Little (Intel)</option>
+                </select>
+              </div>
+              <div>
+                <label class="label" for="sigFactor">Factor</label>
+                <input id="sigFactor" type="number" step="any" value="1" class="field mono" />
+              </div>
+              <div>
+                <label class="label" for="sigOffset">Offset</label>
+                <input id="sigOffset" type="number" step="any" value="0" class="field mono" />
+              </div>
+            </div>
+            <div id="signalResult" class="signal-result mono mt-3"></div>
+          </div>
+        </section>
+
+        <!-- TARA BUILDER -->
+        <section id="view-tara-lab" class="view">
+          <div class="view-head-row">
+            <div>
+              <h1 class="t-large-title">TARA Builder</h1>
+              <p class="t-subhead t-secondary mt-1">ISO/SAE 21434 &amp; AIS-189/190 threat register with live 4×4 matrix.</p>
+            </div>
+            <div class="btn-row">
+              <button id="exportTaraMdBtn" class="btn btn--prominent">Export Markdown</button>
+              <button id="exportTaraJsonBtn" class="btn btn--tinted">Export JSON</button>
+              <button id="resetTaraBtn" class="btn btn--plain">Load Sample</button>
+            </div>
+          </div>
+
+          <div class="tara-top-grid mt-5">
+            <div class="card">
+              <h2 class="t-headline">Add Threat Entry</h2>
+              <form id="taraForm" class="stack-sm mt-3">
+                <div class="form-grid">
+                  <div>
+                    <label class="label" for="taraAsset">Asset / Component</label>
+                    <input id="taraAsset" class="field" required placeholder="SecurityAccess (0x27)" />
+                  </div>
+                  <div>
+                    <label class="label" for="taraProp">Property</label>
+                    <select id="taraProp" class="field select">
+                      <option>Integrity</option>
+                      <option>Confidentiality</option>
+                      <option>Availability</option>
+                      <option>Authenticity</option>
+                      <option>Authorization</option>
+                    </select>
+                  </div>
+                </div>
+                <div>
+                  <label class="label" for="taraDamage">Damage Scenario</label>
+                  <input id="taraDamage" class="field" required placeholder="Unauthorized session allows unsafe reconfiguration" />
+                </div>
+                <div>
+                  <label class="label" for="taraThreat">Threat Scenario &amp; Path</label>
+                  <input id="taraThreat" class="field" required placeholder="OBD-II access → 27 01 → brute-force 2-byte XOR key" />
+                </div>
+                <div class="form-grid">
+                  <div>
+                    <label class="label" for="taraImpact">Impact</label>
+                    <select id="taraImpact" class="field select">
+                      <option value="1">1 — Negligible</option>
+                      <option value="2">2 — Moderate</option>
+                      <option value="3" selected>3 — Major</option>
+                      <option value="4">4 — Severe</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="label" for="taraFeasibility">Feasibility</label>
+                    <select id="taraFeasibility" class="field select">
+                      <option value="1">1 — Very Low</option>
+                      <option value="2">2 — Low</option>
+                      <option value="3" selected>3 — Medium</option>
+                      <option value="4">4 — High</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-grid">
+                  <div>
+                    <label class="label" for="taraTreatment">Treatment</label>
+                    <select id="taraTreatment" class="field select">
+                      <option>Reduce</option>
+                      <option>Avoid</option>
+                      <option>Share</option>
+                      <option>Retain</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="label" for="taraRef">Standard Ref</label>
+                    <input id="taraRef" class="field" value="ISO 21434 / AIS-189" />
+                  </div>
+                </div>
+                <div>
+                  <label class="label" for="taraGoal">Security Goal</label>
+                  <input id="taraGoal" class="field" required placeholder="HMAC/ECDSA challenge-response + NRC 0x37 lockout" />
+                </div>
+                <div class="mt-1">
+                  <button type="submit" class="btn btn--tinted">Add Entry</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="card">
+              <h2 class="t-headline">Risk Matrix</h2>
+              <p class="t-footnote t-secondary mt-1">Impact × Feasibility mapped to Risk levels R1–R5.</p>
+              <div id="taraMatrix" class="risk-matrix mt-4"></div>
+              <div class="matrix-legend mt-4">
+                <span class="leg risk-1">R1 Low</span>
+                <span class="leg risk-2">R2–R3 Med</span>
+                <span class="leg risk-4">R4 High</span>
+                <span class="leg risk-5">R5 Critical</span>
+              </div>
+            </div>
+          </div>
+
+          <h2 class="list-section-header mt-6">Register (<span id="taraCount">0</span>)</h2>
+          <div class="card table-card">
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Asset</th>
+                    <th>Property</th>
+                    <th>Threat &amp; Damage</th>
+                    <th>Imp</th>
+                    <th>Feas</th>
+                    <th>Risk</th>
+                    <th>Treatment &amp; Goal</th>
+                    <th aria-label="Actions"></th>
+                  </tr>
+                </thead>
+                <tbody id="taraTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- PRACTICE: QUIZ & FLASHCARDS -->
+        <section id="view-practice" class="view">
+          <div class="view-head-row">
+            <div>
+              <h1 class="t-large-title">Quiz &amp; Cards</h1>
+              <p class="t-subhead t-secondary mt-1">Interview drills across UDS, CAN, ISO 21434, Crypto &amp; Embedded C.</p>
+            </div>
+            <div class="score-pill mono">Best: <strong id="bestQuizScore">0%</strong></div>
+          </div>
+
+          <div class="toolbar-inline mt-4">
+            <div class="segmented" data-seg="practice" role="group" aria-label="Practice Mode">
+              <span class="seg-thumb" aria-hidden="true"></span>
+              <button type="button" data-practice-tab="quiz" aria-pressed="true">Quiz</button>
+              <button type="button" data-practice-tab="flashcards" aria-pressed="false">Cards</button>
+              <button type="button" data-practice-tab="bugs" aria-pressed="false">Spot Bug</button>
+            </div>
+            <select id="practiceTopic" class="field select" aria-label="Filter topic">
+              <option value="all">All Topics (41)</option>
+              <option value="UDS / CAN">UDS / CAN / FD / LIN / Eth</option>
+              <option value="Formats & Tooling">Formats &amp; dSPACE/HIL</option>
+              <option value="ISO 21434 / AIS">ISO 21434 / AIS</option>
+              <option value="Crypto / AUTOSAR">Crypto / AUTOSAR</option>
+              <option value="Embedded C">C &amp; Embedded C++</option>
+              <option value="Pentesting / Hardware">Pentesting / Python / HW</option>
+            </select>
+            <button id="restartPracticeBtn" class="btn btn--tinted">Shuffle</button>
+          </div>
+
+          <div id="quizPanel" class="card mt-4"></div>
+
+          <div id="flashcardsPanel" class="hidden mt-5">
+            <div class="flashcard-wrap">
+              <div id="flashcard" class="flashcard" tabindex="0" role="button" aria-label="Flip flashcard">
+                <div class="fc-face fc-front card">
+                  <span class="t-caption-1 t-accent mono uppercase-track" id="fcTopic">TOPIC</span>
+                  <h2 class="t-title-2" id="fcQuestion">Question</h2>
+                  <span class="t-footnote t-secondary">Tap or press Space to reveal answer</span>
+                </div>
+                <div class="fc-face fc-back card">
+                  <span class="t-caption-1 t-accent mono uppercase-track">Answer</span>
+                  <p class="t-body" id="fcAnswer"></p>
+                </div>
+              </div>
+            </div>
+            <div class="fc-controls">
+              <button id="fcPrev" class="btn btn--tinted">Previous</button>
+              <span id="fcCounter" class="mono t-subhead t-secondary">1 / 1</span>
+              <button id="fcNext" class="btn btn--prominent">Next</button>
+            </div>
+          </div>
+
+          <div id="bugsPanel" class="stack hidden mt-4"></div>
+        </section>
+
+        <!-- PROFILE -->
+        <section id="view-portfolio" class="view">
+          <header class="view-header">
+            <p class="t-caption-1 t-accent mono uppercase-track">Entry-Level Automotive Cybersecurity</p>
+            <h1 class="t-large-title">Parth Wadia</h1>
+            <p class="t-body t-secondary view-lead">BCA graduate (VNSGU, 2026) · Surat, Gujarat, India</p>
+            <div class="btn-row mt-4">
+              <a class="btn btn--prominent" href="mailto:parthwadia2004@gmail.com">Email Parth</a>
+              <a class="btn btn--tinted" href="https://github.com/WAZSAM" target="_blank" rel="noopener">GitHub</a>
+              <a class="btn btn--plain" href="https://linkedin.com/in/parth-wadia" target="_blank" rel="noopener">LinkedIn</a>
+            </div>
+          </header>
+
+          <h2 class="list-section-header mt-6">Details</h2>
+          <div class="list">
+            <div class="list-row"><span class="t-secondary">Phone</span><strong class="mono">+91 9328765569</strong></div>
+            <div class="list-row"><span class="t-secondary">Email</span><strong class="mono">parthwadia2004@gmail.com</strong></div>
+            <div class="list-row"><span class="t-secondary">Location</span><strong>Surat, Gujarat (Open to relocate / remote)</strong></div>
+            <div class="list-row"><span class="t-secondary">Education</span><strong>BCA, SDJ Int'l College (2023–2026)</strong></div>
+          </div>
+
+          <h2 class="list-section-header">Projects</h2>
+          <div class="grid-2">
+            <div class="card">
+              <span class="t-caption-1 t-accent mono uppercase-track">Automotive Security</span>
+              <h3 class="t-title-3 mt-1">UDS ECU Simulator &amp; Security Testing</h3>
+              <p class="t-footnote t-secondary mt-1">Python, C, <code>python-can</code>, <code>pytest</code>, SocketCAN</p>
+              <ul class="bullet-list mt-3">
+                <li>Simulated ECU on virtual CAN with 4 ISO 14229 services and positive/negative (NRC) responses.</li>
+                <li>12 automated <code>pytest</code> tests covering valid, invalid, locked, and unlocked access paths.</li>
+                <li>Brute-forced a 2-byte <code>SecurityAccess</code> key on a C variant, then added attempt limits &amp; exponential lockout (<code>NRC 0x37</code>).</li>
+                <li>Applied ISO/SAE 21434 TARA concepts to unauthorized diagnostic access.</li>
+              </ul>
+              <a class="btn btn--tinted mt-4" href="https://github.com/WAZSAM/UDS_HIL_ECU_SIMULATOR" target="_blank" rel="noopener">Open Repository</a>
+            </div>
+
+            <div class="card">
+              <span class="t-caption-1 t-accent mono uppercase-track">Full-Stack Web</span>
+              <h3 class="t-title-3 mt-1">Sentinel: Uptime Monitoring</h3>
+              <p class="t-footnote t-secondary mt-1">Next.js 16, React 19, Tailwind CSS v4, TanStack Query, Recharts, Bun</p>
+              <ul class="bullet-list mt-3">
+                <li>Full frontend for HTTP/HTTPS, TCP, and Ping checks with 24h/7d/30d dashboards and latency trends.</li>
+                <li>Incident state flow (Detected → Investigating → Resolved) with <code>better-auth</code> on PostgreSQL/Elysia.js.</li>
+                <li>Email, Webhook, Slack, and Discord alerting integrations.</li>
+              </ul>
+              <button class="btn btn--tinted mt-4" data-goto="uds-lab">Try Browser UDS Lab</button>
+            </div>
+          </div>
+
+          <h2 class="list-section-header mt-6">Certifications</h2>
+          <div class="list">
+            <div class="list-row">
+              <div>
+                <div class="row-title">Automotive Cybersecurity with ISO/SAE 21434</div>
+                <div class="row-sub">British Standards Institution (BSI), via Coursera</div>
+              </div>
+              <span class="t-footnote t-secondary mono">Sep 2026</span>
+            </div>
+            <div class="list-row">
+              <div>
+                <div class="row-title">AUTOSAR Foundation</div>
+                <div class="row-sub">via Udemy</div>
+              </div>
+              <span class="t-footnote t-secondary mono">Sep 2026</span>
+            </div>
+          </div>
+
+          <h2 class="list-section-header">Skills</h2>
+          <div class="card">
+            <div class="tag-cloud">
+              <span class="skill-pill">UDS (ISO 14229)</span>
+              <span class="skill-pill">CAN / SocketCAN</span>
+              <span class="skill-pill">python-can</span>
+              <span class="skill-pill">OBD-II</span>
+              <span class="skill-pill">ISO/SAE 21434</span>
+              <span class="skill-pill">TARA</span>
+              <span class="skill-pill">AUTOSAR (Foundation)</span>
+              <span class="skill-pill">Python</span>
+              <span class="skill-pill">C/C++ (Beginner)</span>
+              <span class="skill-pill">pytest</span>
+              <span class="skill-pill">Kali Linux</span>
+              <span class="skill-pill">Nmap</span>
+              <span class="skill-pill">Wireshark</span>
+              <span class="skill-pill">Next.js / React</span>
+              <span class="skill-pill">Git / GitHub Actions</span>
+              <span class="skill-pill">TCP/IP</span>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Floating Glass Bottom Tab Bar (<900px) with animated sliding pill -->
+  <nav class="tabbar glass" id="mobileTabbar" aria-label="Mobile Navigation">
+    <span class="tab-pill-indicator" id="tabbarPill" aria-hidden="true"></span>
+    <button class="tab" data-view="dashboard" aria-current="page">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none"><rect x="3" y="3" width="8" height="8" rx="3" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="1.6"/><rect x="13" y="3" width="8" height="5" rx="2.5" stroke="currentColor" stroke-width="1.6"/><rect x="13" y="10" width="8" height="11" rx="3" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="1.6"/><rect x="3" y="13" width="8" height="8" rx="3" stroke="currentColor" stroke-width="1.6"/></svg>
+      <span>Home</span>
+    </button>
+    <button class="tab" data-view="library">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4H10a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H5.5A2.5 2.5 0 0 1 3 15.5v-9Z" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M21 6.5A2.5 2.5 0 0 0 18.5 4H14a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h4.5a2.5 2.5 0 0 0 2.5-2.5v-9Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+      <span>Learn</span>
+    </button>
+    <button class="tab" data-view="uds-lab">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none"><rect x="2.5" y="4.5" width="19" height="15" rx="5" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.6"/><path d="M7.5 10l3 2.5-3 2.5M12.5 15h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>UDS</span>
+    </button>
+    <button class="tab" data-view="tara-lab">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none"><path d="M12 2.8c-2.6 1.8-5.4 2.5-7.4 2.8v5.9c0 4.6 3 8.1 7.4 9.5 4.4-1.4 7.4-4.9 7.4-9.5V5.6c-2-.3-4.8-1-7.4-2.8Z" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 8.2v4.3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="15.8" r="1.1" fill="currentColor"/></svg>
+      <span>TARA</span>
+    </button>
+    <button class="tab" data-view="practice">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none"><rect x="3" y="6" width="14" height="12" rx="3.5" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="1.6"/><path d="M8 4h10a3 3 0 0 1 3 3v8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M8.5 11.2a2 2 0 1 1 2.5 1.9V14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <span>Quiz</span>
+    </button>
+  </nav>
+
+  <!-- Gesture-Driven Note Composer Sheet (rubber-banding + momentum projection + spring) -->
+  <div id="noteSheetBackdrop" class="sheet-backdrop" hidden></div>
+  <div id="noteSheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="noteSheetTitle" hidden>
+    <div id="noteSheetHandle" class="sheet-handle" title="Drag down to dismiss">
+      <div class="sheet-grabber"></div>
+    </div>
+    <div class="sheet-header">
+      <button type="button" id="cancelNoteBtn" class="btn btn--plain btn--compact">Cancel</button>
+      <h2 id="noteSheetTitle" class="t-headline">Add Note</h2>
+      <button type="submit" form="noteForm" class="btn btn--prominent btn--compact">Save</button>
+    </div>
+    <form id="noteForm" class="stack-sm mt-3">
+      <div class="form-grid">
+        <div>
+          <label class="label" for="noteTitleInput">Title</label>
+          <input id="noteTitleInput" class="field" required placeholder="ISO-TP Flow Control Notes" />
+        </div>
+        <div>
+          <label class="label" for="noteTopicInput">Topic</label>
+          <select id="noteTopicInput" class="field select">
+            <option>UDS / CAN</option>
+            <option>Embedded C</option>
+            <option>ISO 21434 / AIS</option>
+            <option>Crypto / AUTOSAR</option>
+            <option>Pentesting / Fuzzing</option>
+            <option>Interview / Misc</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <label class="label" for="noteUrlInput">Resource URL (optional)</label>
+        <input id="noteUrlInput" type="url" class="field" placeholder="https://..." />
+      </div>
+      <div>
+        <label class="label" for="noteBodyInput">Content &amp; Commands</label>
+        <textarea id="noteBodyInput" class="field textarea" rows="7" required placeholder="Write summaries, candump commands, NRC takeaways, or interview points..."></textarea>
+      </div>
+    </form>
+  </div>
+
+  <!-- Transient Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script src="library.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
