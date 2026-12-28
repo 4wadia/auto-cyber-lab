@@ -1471,6 +1471,34 @@
     renderFlashcard();
   });
 
+  /* ---------- PWA Service Worker & Chrome Install Prompt ---------- */
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    });
+  }
+  let deferredInstallPrompt = null;
+  const installBtn = document.getElementById("installAppBtn");
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    if (installBtn) installBtn.classList.remove("hidden");
+  });
+  window.addEventListener("appinstalled", () => {
+    deferredInstallPrompt = null;
+    if (installBtn) installBtn.classList.add("hidden");
+    toast("AutoCyberLab installed!");
+  });
+  if (installBtn) {
+    installBtn.addEventListener("click", async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      const { outcome } = await deferredInstallPrompt.userChoice;
+      if (outcome === "accepted") installBtn.classList.add("hidden");
+      deferredInstallPrompt = null;
+    });
+  }
+
   /* ---------- Init ---------- */
   applyTheme(localStorage.getItem(LS.theme) || "system");
   renderDashboard();
