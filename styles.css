@@ -731,12 +731,30 @@ details.guide-card[open] .guide-chev { transform: rotate(90deg); }
   to { transform: translate(-50%, -50%) scale(2.8); opacity: 0; }
 }
 
-/* Visible keyboard focus rings */
-:focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 2px;
+/* Visible keyboard focus rings (desktop pointer/keyboard only — never a blue tap box on touch screens) */
+:focus:not(:focus-visible) { outline: none; }
+@media (hover: hover) and (pointer: fine) {
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
 }
-:where(:focus-visible) { border-radius: 6px; }
+@media (pointer: coarse) {
+  :focus,
+  :focus-visible,
+  button:focus,
+  button:focus-visible,
+  a:focus,
+  a:focus-visible,
+  summary:focus,
+  summary:focus-visible,
+  [role="button"]:focus,
+  [role="button"]:focus-visible,
+  [role="switch"]:focus,
+  [role="switch"]:focus-visible {
+    outline: none !important;
+  }
+}
 
 /* ---------- Grouped Content Surfaces (NO Liquid Glass in content layer) ---------- */
 .card {
@@ -979,7 +997,7 @@ button.list-row:hover .row-icon { transform: scale(1.08); }
 }
 .field.mono { font-family: var(--font-mono); font-size: var(--text-footnote); }
 .field::placeholder { color: var(--placeholder); }
-.field:focus { outline: 2px solid var(--accent); outline-offset: 0; background: var(--bg-cell); }
+.field:focus { outline: none; box-shadow: 0 0 0 2px var(--accent); background: var(--bg-cell); }
 .textarea { padding: 14px 16px; resize: vertical; line-height: 1.45; min-height: 120px; border-radius: var(--radius-lg); }
 .field.select {
   padding-top: 10px;
