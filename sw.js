@@ -1,12 +1,12 @@
-/* AutoCyberLab Service Worker — offline support & installability */
-const CACHE_NAME = "autocyberlab-v6";
+/* AutoCyberLab Service Worker — network-first for code so HTML/CSS/JS stay in sync */
+const CACHE_NAME = "autocyberlab-v7";
 const ASSETS = [
   "./",
   "./index.html",
-  "./styles.css",
-  "./data.js",
-  "./library.js",
-  "./app.js",
+  "./styles.css?v=7",
+  "./data.js?v=7",
+  "./library.js?v=7",
+  "./app.js?v=7",
   "./manifest.webmanifest",
   "./icon.svg",
   "./icon-192.png",
@@ -34,23 +34,10 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Network-first for HTML navigation so updates land fast; cache-first for static assets
-  if (req.mode === "navigate") {
+  const isCode = req.mode === "navigate" || /\.(html|css|js|webmanifest)$/.test(url.pathname);
+  if (isCode) {
     event.respondWith(
       fetch(req)
-        .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((c) => c.put("./index.html", copy));
-          return res;
-        })
-        .catch(() => caches.match("./index.html"))
-    );
-    return;
-  }
-
-  event.respondWith(
-    caches.match(req).then((cached) => {
-      const network = fetch(req)
         .then((res) => {
           if (res.ok) {
             const copy = res.clone();
@@ -58,8 +45,22 @@ self.addEventListener("fetch", (event) => {
           }
           return res;
         })
-        .catch(() => cached);
-      return cached || network;
+        .catch(() => caches.match(req).then((m) => m || (req.mode === "navigate" ? caches.match("./index.html") : undefined)))
+    );
+    return;
+  }
+
+  // Icons & static media: cache-first
+  event.respondWith(
+    caches.match(req).then((cached) => {
+      if (cached) return cached;
+      return fetch(req).then((res) => {
+        if (res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((c) => c.put(req, copy));
+        }
+        return res;
+      });
     })
   );
 });
