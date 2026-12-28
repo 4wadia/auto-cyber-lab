@@ -158,6 +158,14 @@
       .replace(/"/g, "&quot;")
       .replace(/'/g, "&#39;");
   }
+  function safeUrl(url) {
+    try {
+      const u = new URL(String(url));
+      return u.protocol === "https:" || u.protocol === "http:" ? u.href : "";
+    } catch {
+      return "";
+    }
+  }
   function formatInlineCode(str) {
     return escapeHtml(str)
       .replace(/`([^`]+)`/g, "<code>$1</code>")
@@ -190,34 +198,18 @@
     toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
   }
 
-  /* ---------- Sliding Segmented Controls (interruptible spring + velocity stretch) ---------- */
+  /* ---------- Sliding Segmented Controls (critically damped spring, transform-only) ---------- */
   const segControllers = [];
   function setupSegmented(container) {
     const thumb = $(".seg-thumb", container);
     const buttons = $$("button", container);
     if (!thumb || !buttons.length) return null;
 
-    let lastW = 0;
     const xSpring = createSpring({
       value: 0,
-      dampingRatio: 0.88,
-      response: 0.32,
-      onUpdate: (x) => {
-        const stretch = 1 + Math.min(Math.abs(xSpring.getVelocity()) / 3800, 0.09);
-        thumb.style.transform = `translateX(${x}px) scaleX(${stretch.toFixed(3)})`;
-      },
-      onRest: (x) => {
-        thumb.style.transform = `translateX(${x}px) scaleX(1)`;
-      },
-    });
-    const wSpring = createSpring({
-      value: 0,
-      dampingRatio: 0.92,
-      response: 0.32,
-      onUpdate: (w) => {
-        lastW = w;
-        thumb.style.width = `${w}px`;
-      },
+      dampingRatio: 1.0,
+      response: 0.28,
+      onUpdate: (x) => { thumb.style.transform = `translateX(${x}px)`; },
     });
 
     function sync(instant = false) {
@@ -225,14 +217,9 @@
       const left = active.offsetLeft - 3;
       const width = active.offsetWidth;
       if (!width) return;
-      if (instant) {
-        xSpring.jump(left);
-        wSpring.jump(width);
-        thumb.style.transform = `translateX(${left}px) scaleX(1)`;
-      } else {
-        xSpring.to(left);
-        wSpring.to(width);
-      }
+      thumb.style.width = `${width}px`;
+      if (instant) xSpring.jump(left);
+      else xSpring.to(left);
     }
 
     buttons.forEach((btn) =>
@@ -248,7 +235,7 @@
     return ctrl;
   }
 
-  /* ---------- Animated Sidebar & Mobile Tab Bar Pill Indicators ---------- */
+  /* ---------- Animated Sidebar & Mobile Tab Bar Pill Indicators (transform-only) ---------- */
   function createNavPill(containerSelector, pillSelector, itemSelector, axis) {
     const nav = $(containerSelector);
     const pill = $(pillSelector);
@@ -256,47 +243,24 @@
 
     const posSpring = createSpring({
       value: 0,
-      dampingRatio: 0.84,
-      response: 0.34,
+      dampingRatio: 1.0,
+      response: 0.3,
       onUpdate: (p) => {
-        const stretch = 1 + Math.min(Math.abs(posSpring.getVelocity()) / 4200, 0.08);
-        pill.style.transform =
-          axis === "y"
-            ? `translateY(${p}px) scaleY(${stretch.toFixed(3)})`
-            : `translateX(${p}px) scaleX(${stretch.toFixed(3)})`;
-      },
-      onRest: (p) => {
         pill.style.transform = axis === "y" ? `translateY(${p}px)` : `translateX(${p}px)`;
-      },
-    });
-    const sizeSpring = createSpring({
-      value: 44,
-      dampingRatio: 0.9,
-      response: 0.34,
-      onUpdate: (s) => {
-        if (axis === "y") pill.style.height = `${s}px`;
-        else pill.style.width = `${s}px`;
       },
     });
 
     function sync(instant = false) {
       const active = $(`${itemSelector}[aria-current="page"]`, nav);
-      if (!active) {
-        pill.style.opacity = "0";
-        return;
-      }
+      if (!active) { pill.style.opacity = "0"; return; }
       const pos = axis === "y" ? active.offsetTop : active.offsetLeft;
       const size = axis === "y" ? active.offsetHeight : active.offsetWidth;
       if (!size) return;
       pill.style.opacity = "1";
-      if (instant) {
-        posSpring.jump(pos);
-        sizeSpring.jump(size);
-        pill.style.transform = axis === "y" ? `translateY(${pos}px)` : `translateX(${pos}px)`;
-      } else {
-        posSpring.to(pos);
-        sizeSpring.to(size);
-      }
+      if (axis === "y") pill.style.height = `${size}px`;
+      else pill.style.width = `${size}px`;
+      if (instant) posSpring.jump(pos);
+      else posSpring.to(pos);
     }
     return { sync };
   }
@@ -304,42 +268,91 @@
   const sidebarPillCtrl = createNavPill("#sidebarNav", "#sidebarPill", ".sidebar-item", "y");
   const tabbarPillCtrl = createNavPill("#mobileTabbar", "#tabbarPill", ".tab", "x");
 
-  /* ---------- Origin-anchored Pill Ripple on Pointer Down ---------- */
-  document.addEventListener("pointerdown", (e) => {
-    if (prefersReducedMotion()) return;
-    const target = e.target.closest(".btn--prominent, .btn--destructive, .btn--tinted");
-    if (!target) return;
-    const rect = target.getBoundingClientRect();
-    const rip = document.createElement("span");
-    rip.className = "pill-ripple";
-    const size = Math.max(rect.width, rect.height);
-    rip.style.width = `${size}px`;
-    rip.style.height = `${size}px`;
-    rip.style.left = `${e.clientX - rect.left}px`;
-    rip.style.top = `${e.clientY - rect.top}px`;
-    target.appendChild(rip);
-    setTimeout(() => rip.remove(), 480);
-  });
+  /* ---------- Hairline Isometric ECU Figure (single-stroke, pointer-reactive) ---------- */
+  (function initHairlineEcu() {
+    const stage = $("#ecuStage");
+    const svg = $("#ecuSvg");
+    const lbl = $("#ecuReadoutLabel");
+    const val = $("#ecuReadoutValue");
+    if (!stage || !svg) return;
 
-  /* ---------- Toolbar scroll elevation ---------- */
-  window.addEventListener(
-    "scroll",
-    () => {
-      $("#toolbar").classList.toggle("scrolled", window.scrollY > 12);
-    },
-    { passive: true }
-  );
+    const layers = [
+      { id: "hsm", name: "HSM / Secure Boot", spec: "Root of Trust, ECDSA", zBase: 0, color: false },
+      { id: "mcu", name: "MCU / AUTOSAR Core", spec: "C/C++, CSM, SecOC, IdsM", zBase: 28, color: false },
+      { id: "can", name: "UDS / CAN Interface", spec: "ISO 14229, 0x27 lockout", zBase: 56, color: false },
+    ];
+    let pointerNorm = 0; // -1..1
+    let activeIdx = -1;
+    const springs = layers.map((_, i) =>
+      createSpring({ value: i === 2 ? 4 : 0, dampingRatio: 0.9, response: 0.34, onUpdate: draw })
+    );
 
-  function triggerStagger(viewEl) {
-    if (prefersReducedMotion() || !viewEl) return;
-    const items = $$(".stat-tile, .card, .list, .phase-head", viewEl).slice(0, 10);
-    items.forEach((el, idx) => {
-      el.classList.remove("stagger-in");
-      void el.offsetWidth;
-      el.style.setProperty("--stagger-delay", `${idx * 28}ms`);
-      el.classList.add("stagger-in");
+    function iso(x, y, z) {
+      return [180 + (x - y) * 0.866, 158 + (x + y) * 0.46 - z];
+    }
+
+    function slabPath(w, h, z, thick) {
+      const top = [iso(-w, -h, z), iso(w, -h, z), iso(w, h, z), iso(-w, h, z)];
+      const bot = [iso(w, -h, z - thick), iso(w, h, z - thick), iso(-w, h, z - thick)];
+      const f = (p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`;
+      return {
+        top: `M${f(top[0])} L${f(top[1])} L${f(top[2])} L${f(top[3])} Z`,
+        side: `M${f(top[1])} L${f(bot[0])} L${f(bot[1])} L${f(bot[2])} L${f(top[3])}`,
+        crease: `M${f(top[2])} L${f(bot[1])}`,
+      };
+    }
+
+    function draw() {
+      const parts = [];
+      layers.forEach((layer, i) => {
+        const lift = springs[i].get();
+        const z = layer.zBase + lift + (activeIdx === i ? 12 : 0) + (i - 1) * pointerNorm * 3;
+        const p = slabPath(88, 60, z, 11);
+        const hi = activeIdx === i || (activeIdx === -1 && i === 2);
+        const stroke = hi ? "var(--hl-hi)" : "var(--hl-sil)";
+        const sw = hi ? "1.65" : "1.15";
+        parts.push(`<path d="${p.side}" stroke="var(--hl-crease)" stroke-width="1" stroke-linejoin="round"/>`);
+        parts.push(`<path d="${p.crease}" stroke="var(--hl-crease)" stroke-width="1"/>`);
+        parts.push(`<path d="${p.top}" fill="var(--surface)" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/>`);
+        // Minimal pin ticks along front edge (geometry only, zero text labels inside drawing)
+        if (i === 2) {
+          for (let k = -60; k <= 60; k += 24) {
+            const a = iso(k, 60, z);
+            const b = iso(k, 74, z - 2);
+            parts.push(`<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="${hi ? "var(--hl-hi)" : "var(--hl-sil)"}" stroke-width="1.2" stroke-linecap="round"/>`);
+          }
+          // Subtle inner die outline
+          const d = slabPath(38, 26, z + 0.5, 0);
+          parts.push(`<path d="${d.top}" stroke="${hi ? "var(--hl-hi)" : "var(--hl-crease)"}" stroke-width="1" stroke-linejoin="round"/>`);
+        }
+      });
+      svg.innerHTML = parts.join("");
+    }
+
+    function updateFromClientY(clientY) {
+      const r = stage.getBoundingClientRect();
+      const rel = Math.max(0, Math.min(1, (clientY - r.top) / Math.max(r.height, 1)));
+      pointerNorm = (rel - 0.5) * 2;
+      const idx = rel < 0.36 ? 2 : rel < 0.68 ? 1 : 0;
+      if (idx !== activeIdx) {
+        activeIdx = idx;
+        lbl.textContent = layers[idx].name;
+        val.textContent = layers[idx].spec;
+      }
+      springs.forEach((sp, i) => sp.to(i === idx ? 10 : 0));
+    }
+
+    stage.addEventListener("pointermove", (e) => updateFromClientY(e.clientY));
+    stage.addEventListener("pointerdown", (e) => updateFromClientY(e.clientY));
+    stage.addEventListener("pointerleave", () => {
+      activeIdx = -1;
+      pointerNorm = 0;
+      lbl.textContent = "Move over the ECU layers";
+      val.textContent = "ISO 14229 / 21434";
+      springs.forEach((sp, i) => sp.to(i === 2 ? 4 : 0));
     });
-  }
+    draw();
+  })();
 
   $$(".segmented").forEach(setupSegmented);
   window.addEventListener("resize", () => {
@@ -360,7 +373,6 @@
     if (viewId === "dashboard") renderDashboard();
     sidebarPillCtrl.sync(false);
     tabbarPillCtrl.sync(false);
-    triggerStagger(viewEl);
     requestAnimationFrame(() => segControllers.forEach((c) => c.sync(true)));
     window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" });
   }
@@ -483,7 +495,7 @@
           <div class="t-footnote t-secondary">by ${escapeHtml(b.author)}</div>
           <p class="t-subhead">${escapeHtml(b.why)}</p>
           <div class="book-footer">
-            ${b.url ? `<a class="btn btn--tinted btn--compact" href="${escapeHtml(b.url)}" target="_blank" rel="noopener">Open Resource ↗</a>` : `<span class="t-caption-1 t-secondary">Search title on Amazon / O'Reilly / library</span>`}
+            ${safeUrl(b.url) ? `<a class="btn btn--tinted btn--compact" href="${escapeHtml(safeUrl(b.url))}" target="_blank" rel="noopener">Open resource</a>` : `<span class="t-caption-1 t-secondary">Print / O'Reilly / library</span>`}
           </div>
         </div>`
           )
@@ -529,7 +541,7 @@
     const doneMap = loadJSON(LS.roadmap, {});
     const prog = getRoadmapProgress();
     $("#roadmapPct").textContent = `${prog.pct}% (${prog.done}/${prog.total})`;
-    $("#roadmapBar").style.width = `${prog.pct}%`;
+    $("#roadmapBar").style.transform = `scaleX(${prog.pct / 100})`;
     $("#roadmapProgressBar").setAttribute("aria-valuenow", String(prog.pct));
 
     $("#roadmapContainer").innerHTML = DATA.roadmap
@@ -776,7 +788,7 @@
           <span class="t-caption-1 t-secondary mono">${escapeHtml(n.updated || "")}</span>
         </div>
         <h3 class="t-headline">${escapeHtml(n.title)}</h3>
-        ${n.url ? `<a class="t-footnote" href="${escapeHtml(n.url)}" target="_blank" rel="noopener">${escapeHtml(n.url)} ↗</a>` : ""}
+        ${safeUrl(n.url) ? `<a class="t-footnote" href="${escapeHtml(safeUrl(n.url))}" target="_blank" rel="noopener">${escapeHtml(safeUrl(n.url))}</a>` : ""}
         <pre>${escapeHtml(n.body)}</pre>
         <div class="note-actions">
           <span>Saved locally</span>
