@@ -1,9 +1,10 @@
 {
-  "name": "AutoCyberLab — Parth Wadia",
+  "id": "/auto-cyber-lab/",
+  "name": "AutoCyberLab",
   "short_name": "AutoCyberLab",
   "description": "Automotive cybersecurity learning hub, UDS/CAN ECU simulator, ISO/SAE 21434 TARA builder, library, and interview prep.",
-  "start_url": "./",
-  "scope": "./",
+  "start_url": "/auto-cyber-lab/",
+  "scope": "/auto-cyber-lab/",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#000000",
@@ -26,12 +27,6 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
-    },
-    {
-      "src": "icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
     }
   ]
 }
