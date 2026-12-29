@@ -150,6 +150,7 @@ export function PracticeView({ bestScore, onUpdateBest }: PracticeProps) {
                     <button
                       key={opt}
                       type="button"
+                      className="acl-choice"
                       disabled={isLocked}
                       onClick={() => {
                         if (picked !== null) return;
@@ -159,7 +160,12 @@ export function PracticeView({ bestScore, onUpdateBest }: PracticeProps) {
                         }
                       }}
                       style={{
+                        display: "flex",
+                        alignItems: "flex-start",
+                        justifyContent: "space-between",
+                        gap: 12,
                         width: "100%",
+                        minHeight: 44,
                         textAlign: "left",
                         whiteSpace: "normal",
                         lineHeight: 1.45,
@@ -172,10 +178,21 @@ export function PracticeView({ bestScore, onUpdateBest }: PracticeProps) {
                         font: "inherit",
                         fontWeight: isCorrect ? 600 : 400,
                         cursor: isLocked ? "default" : "pointer",
-                        WebkitTapHighlightColor: "transparent",
                       }}
                     >
-                      <RichText text={opt} inline />
+                      <span>
+                        <RichText text={opt} inline />
+                      </span>
+                      {isCorrect && (
+                        <Text type="supporting" weight="semibold" color="primary">
+                          Correct
+                        </Text>
+                      )}
+                      {isWrong && (
+                        <Text type="supporting" weight="semibold" color="primary">
+                          Wrong
+                        </Text>
+                      )}
                     </button>
                   );
                 })}

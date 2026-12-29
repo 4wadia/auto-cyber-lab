@@ -13,7 +13,7 @@ const STAGE_STYLE: CSSProperties & Record<string, string> = {
   touchAction: "none",
   cursor: "crosshair",
   "--hairline-plate": "var(--color-background-card)",
-  "--hairline-hi": "var(--color-accent)",
+  "--hairline-hi": "var(--color-text-accent)",
   "--hairline-edge": "var(--color-border-emphasized)",
   "--hairline-mid": "var(--color-border-control)",
   "--hairline-lo": "var(--color-border)",

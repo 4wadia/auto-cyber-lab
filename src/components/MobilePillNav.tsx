@@ -1,4 +1,4 @@
-import { useRef, useState, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
 import type { ViewId } from "../views/OverviewView";
 
 const MOBILE_TABS: Array<{ id: ViewId; label: string }> = [
@@ -9,56 +9,148 @@ const MOBILE_TABS: Array<{ id: ViewId; label: string }> = [
   { id: "practice", label: "Quiz" },
 ];
 
+const MAX_IDX = MOBILE_TABS.length - 1;
+const DRAG_THRESHOLD_PX = 8;
+
+/** Apple rubber-band resistance past capsule edges. */
+function rubberband(overshoot: number, dim: number, c = 0.55): number {
+  return (overshoot * dim * c) / (dim + c * Math.abs(overshoot));
+}
+
+/** Apple exponential-decay momentum projection (WWDC 2018 Designing Fluid Interfaces). */
+function project(velocityPxPerSec: number, decel = 0.99): number {
+  return ((velocityPxPerSec / 1000) * decel) / (1 - decel);
+}
+
 interface MobilePillNavProps {
   activeView: ViewId;
   onNavigate: (view: ViewId) => void;
 }
 
 /**
- * Fixed floating glass pill slider for mobile navigation.
- * Supports both tap and 1:1 horizontal drag/swipe to glide between pages.
+ * Floating Liquid Glass pill slider for mobile navigation.
+ * Track phase writes transform directly (zero React re-renders per frame) with
+ * rubber-band edges, 8px tap hysteresis, and velocity-projected flick snapping.
  */
 export function MobilePillNav({ activeView, onNavigate }: MobilePillNavProps) {
   const trackRef = useRef<HTMLDivElement>(null);
-  const [dragPct, setDragPct] = useState<number | null>(null);
+  const thumbRef = useRef<HTMLSpanElement>(null);
+  const dragRef = useRef({
+    active: false,
+    moved: false,
+    pointerId: -1,
+    startX: 0,
+    lastX: 0,
+    lastT: 0,
+    velocity: 0,
+    hoverIdx: -1,
+  });
+  const suppressClickRef = useRef(false);
   const [isDragging, setIsDragging] = useState(false);
+  const [dragHoverIdx, setDragHoverIdx] = useState<number | null>(null);
+
   const activeIdx = MOBILE_TABS.findIndex((t) => t.id === activeView);
   const hasActive = activeIdx >= 0;
 
-  function indexFromClientX(clientX: number): number {
-    const el = trackRef.current;
-    if (!el) return activeIdx >= 0 ? activeIdx : 0;
-    const rect = el.getBoundingClientRect();
-    const innerWidth = Math.max(rect.width - 8, 1);
-    const rel = Math.max(0, Math.min(1, (clientX - (rect.left + 4)) / innerWidth));
-    return Math.min(MOBILE_TABS.length - 1, Math.floor(rel * MOBILE_TABS.length));
+  function metrics() {
+    const rect = trackRef.current?.getBoundingClientRect();
+    const innerW = Math.max((rect?.width ?? 320) - 8, 1);
+    const left = (rect?.left ?? 0) + 4;
+    const tabW = innerW / MOBILE_TABS.length;
+    return { left, tabW, maxPx: tabW * MAX_IDX };
   }
 
-  function pctFromClientX(clientX: number): number {
-    const el = trackRef.current;
-    if (!el) return Math.max(0, activeIdx) * 100;
-    const rect = el.getBoundingClientRect();
-    const tabW = Math.max((rect.width - 8) / MOBILE_TABS.length, 1);
-    const raw = ((clientX - (rect.left + 4)) / tabW - 0.5) * 100;
-    return Math.max(0, Math.min((MOBILE_TABS.length - 1) * 100, raw));
+  function applyThumbPct(pct: number) {
+    if (thumbRef.current) {
+      thumbRef.current.style.transform = `translateX(${pct}%)`;
+    }
   }
+
+  function pctFromClientX(clientX: number): { pct: number; idx: number } {
+    const { left, tabW } = metrics();
+    const rawIdx = (clientX - left) / tabW - 0.5;
+    let clampedPct = rawIdx * 100;
+    if (rawIdx < 0) {
+      clampedPct = (rubberband(rawIdx * tabW, tabW) / tabW) * 100;
+    } else if (rawIdx > MAX_IDX) {
+      clampedPct = (MAX_IDX + rubberband((rawIdx - MAX_IDX) * tabW, tabW) / tabW) * 100;
+    }
+    const idx = Math.max(0, Math.min(MAX_IDX, Math.round(rawIdx)));
+    return { pct: clampedPct, idx };
+  }
+
+  // Keep resting thumb synced when activeView changes via Back/links/buttons
+  useEffect(() => {
+    if (!dragRef.current.active) {
+      applyThumbPct(Math.max(0, activeIdx) * 100);
+    }
+  }, [activeIdx]);
 
   function handlePointerDown(e: PointerEvent<HTMLDivElement>) {
-    e.currentTarget.setPointerCapture(e.pointerId);
-    setIsDragging(true);
-    setDragPct(pctFromClientX(e.clientX));
+    if (e.button !== 0 && e.pointerType === "mouse") return;
+    const now = performance.now();
+    dragRef.current = {
+      active: true,
+      moved: false,
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      lastX: e.clientX,
+      lastT: now,
+      velocity: 0,
+      hoverIdx: activeIdx,
+    };
+    suppressClickRef.current = false;
   }
 
   function handlePointerMove(e: PointerEvent<HTMLDivElement>) {
-    if (!isDragging) return;
-    setDragPct(pctFromClientX(e.clientX));
+    const d = dragRef.current;
+    if (!d.active) return;
+    if (!d.moved && Math.abs(e.clientX - d.startX) < DRAG_THRESHOLD_PX) return;
+
+    if (!d.moved) {
+      d.moved = true;
+      try {
+        trackRef.current?.setPointerCapture(d.pointerId);
+      } catch {}
+      setIsDragging(true);
+    }
+
+    const now = performance.now();
+    const dt = Math.max(now - d.lastT, 8);
+    d.velocity = ((e.clientX - d.lastX) / dt) * 1000;
+    d.lastX = e.clientX;
+    d.lastT = now;
+
+    const { pct, idx } = pctFromClientX(e.clientX);
+    applyThumbPct(pct);
+    if (idx !== d.hoverIdx) {
+      d.hoverIdx = idx;
+      setDragHoverIdx(idx);
+    }
   }
 
-  function handlePointerUp(e: PointerEvent<HTMLDivElement>) {
-    if (!isDragging) return;
-    const nextIdx = indexFromClientX(e.clientX);
+  function finishDrag(clientX: number, cancelled: boolean) {
+    const d = dragRef.current;
+    if (!d.active) return;
+    const wasMoved = d.moved;
+    const rested = performance.now() - d.lastT > 50;
+    const velocity = cancelled || rested ? 0 : d.velocity;
+    d.active = false;
+    d.moved = false;
     setIsDragging(false);
-    setDragPct(null);
+    setDragHoverIdx(null);
+
+    if (cancelled || !wasMoved) {
+      applyThumbPct(Math.max(0, activeIdx) * 100);
+      return;
+    }
+
+    suppressClickRef.current = true;
+    const { left, tabW } = metrics();
+    const projectedX = clientX - left + project(velocity, 0.99) * 0.35;
+    const nextIdx = Math.max(0, Math.min(MAX_IDX, Math.floor(projectedX / tabW)));
+    applyThumbPct(nextIdx * 100);
+
     if (MOBILE_TABS[nextIdx].id !== activeView) {
       if (navigator.vibrate) {
         try {
@@ -68,8 +160,6 @@ export function MobilePillNav({ activeView, onNavigate }: MobilePillNavProps) {
       onNavigate(MOBILE_TABS[nextIdx].id);
     }
   }
-
-  const thumbX = dragPct !== null ? dragPct : Math.max(0, activeIdx) * 100;
 
   return (
     <nav
@@ -81,37 +171,31 @@ export function MobilePillNav({ activeView, onNavigate }: MobilePillNavProps) {
         transform: "translateX(-50%)",
         zIndex: 50,
         width: "min(calc(100% - 24px), 400px)",
-        WebkitTapHighlightColor: "transparent",
       }}
     >
       <div
         ref={trackRef}
+        className="acl-pill-nav"
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerUp}
-        onPointerCancel={() => {
-          setIsDragging(false);
-          setDragPct(null);
-        }}
+        onPointerUp={(e) => finishDrag(e.clientX, false)}
+        onPointerCancel={(e) => finishDrag(e.clientX, true)}
         style={{
           position: "relative",
           display: "grid",
           gridTemplateColumns: `repeat(${MOBILE_TABS.length}, minmax(0, 1fr))`,
           padding: 4,
           borderRadius: "var(--radius-full, 999px)",
-          background: "color-mix(in srgb, var(--color-background-card) 82%, transparent)",
-          backdropFilter: "blur(22px) saturate(180%)",
-          WebkitBackdropFilter: "blur(22px) saturate(180%)",
-          border: "1px solid var(--color-border)",
-          boxShadow: "0 8px 28px rgba(0, 0, 0, 0.16)",
           touchAction: "none",
           userSelect: "none",
           WebkitUserSelect: "none",
         }}
       >
-        {/* Sliding pill thumb */}
         <span
+          ref={thumbRef}
           aria-hidden="true"
+          className="acl-pill-thumb"
+          data-dragging={isDragging ? "true" : "false"}
           style={{
             position: "absolute",
             top: 4,
@@ -121,23 +205,33 @@ export function MobilePillNav({ activeView, onNavigate }: MobilePillNavProps) {
             borderRadius: "var(--radius-full, 999px)",
             background: "var(--color-accent)",
             opacity: hasActive || isDragging ? 1 : 0,
-            transform: `translateX(${thumbX}%)`,
-            transition: isDragging
-              ? "none"
-              : "transform 280ms cubic-bezier(0.25, 0.9, 0.3, 1), opacity 180ms ease",
+            transform: `translateX(${Math.max(0, activeIdx) * 100}%)`,
             pointerEvents: "none",
           }}
         />
         {MOBILE_TABS.map((tab, i) => {
           const isCurrent = tab.id === activeView;
-          const isHoveredDrag = isDragging && Math.round((dragPct ?? 0) / 100) === i;
-          const isLit = isDragging ? isHoveredDrag : isCurrent;
+          const isLit = isDragging ? dragHoverIdx === i : isCurrent;
           return (
             <button
               key={tab.id}
               type="button"
+              className="acl-pill-btn"
               aria-current={isCurrent ? "page" : undefined}
-              onClick={() => onNavigate(tab.id)}
+              onClick={() => {
+                if (suppressClickRef.current) {
+                  suppressClickRef.current = false;
+                  return;
+                }
+                if (tab.id !== activeView) {
+                  if (navigator.vibrate) {
+                    try {
+                      navigator.vibrate(7);
+                    } catch {}
+                  }
+                  onNavigate(tab.id);
+                }
+              }}
               style={{
                 position: "relative",
                 zIndex: 1,
@@ -151,9 +245,6 @@ export function MobilePillNav({ activeView, onNavigate }: MobilePillNavProps) {
                 fontSize: 13,
                 fontWeight: isLit ? 600 : 500,
                 cursor: "pointer",
-                outline: "none",
-                transition: "color 180ms ease",
-                WebkitTapHighlightColor: "transparent",
               }}
             >
               {tab.label}

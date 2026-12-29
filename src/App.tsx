@@ -73,6 +73,18 @@ function AppInner({ isDesktop }: { isDesktop: boolean }) {
     showToast({ body: msg, uniqueID: "acl-status", autoHideDuration: 2400 });
   }
 
+  // Keep browser status bar / PWA chrome color matched to the active appearance
+  useEffect(() => {
+    const metas = document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]');
+    metas.forEach((meta) => {
+      const media = meta.getAttribute("media");
+      if (themeMode === "light") meta.setAttribute("content", "#f5f6f8");
+      else if (themeMode === "dark") meta.setAttribute("content", "#0f1115");
+      else if (media?.includes("dark")) meta.setAttribute("content", "#0f1115");
+      else meta.setAttribute("content", "#f5f6f8");
+    });
+  }, [themeMode]);
+
   useEffect(() => {
     function onBeforeInstall(e: Event) {
       e.preventDefault();
