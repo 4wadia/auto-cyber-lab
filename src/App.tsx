@@ -79,8 +79,8 @@ function AppInner({ isDesktop }: { isDesktop: boolean }) {
     metas.forEach((meta) => {
       const media = meta.getAttribute("media");
       if (themeMode === "light") meta.setAttribute("content", "#f5f6f8");
-      else if (themeMode === "dark") meta.setAttribute("content", "#0f1115");
-      else if (media?.includes("dark")) meta.setAttribute("content", "#0f1115");
+      else if (themeMode === "dark") meta.setAttribute("content", "#16181d");
+      else if (media?.includes("dark")) meta.setAttribute("content", "#16181d");
       else meta.setAttribute("content", "#f5f6f8");
     });
   }, [themeMode]);
@@ -184,7 +184,7 @@ function AppInner({ isDesktop }: { isDesktop: boolean }) {
   return (
     <Theme theme={autoCyberTheme} mode={themeMode}>
       <AppShell
-        variant="elevated"
+        variant="surface"
         height="fill"
         contentPadding={isDesktop ? 5 : 4}
         mobileNav={false}
