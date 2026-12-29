@@ -1,4 +1,4 @@
-/* AutoCyberLab — Interactive Logic + Fluid Physics Motion (WWDC 2018 Designing Fluid Interfaces) */
+/* AutoCyberLab: interactive logic and spring motion (WWDC 2018 Designing Fluid Interfaces) */
 (function () {
   "use strict";
 
@@ -471,6 +471,17 @@
                   </div>`
                 : ""
             }
+            ${
+              g.deepLinks && g.deepLinks.length
+                ? `<div class="guide-links">
+                    <div class="t-caption-1 t-secondary uppercase-track">Go deeper (free links)</div>
+                    <ul>${g.deepLinks
+                      .filter((l) => safeUrl(l.url))
+                      .map((l) => `<li><a href="${escapeHtml(safeUrl(l.url))}" target="_blank" rel="noopener">${escapeHtml(l.label)}</a><span class="t-secondary">: ${escapeHtml(l.note)}</span></li>`)
+                      .join("")}</ul>
+                  </div>`
+                : ""
+            }
           </div>
         </details>`
           )
@@ -920,7 +931,7 @@
     $("#ecuStateGrid").innerHTML = `
       <div class="state-tile"><div class="state-k">Session</div><div class="state-v">${sessionName(ecu.session)}</div></div>
       <div class="state-tile"><div class="state-k">SecurityAccess</div><div class="state-v ${ecu.unlocked ? "ok" : "warn"}">${ecu.unlocked ? "UNLOCKED" : "LOCKED"}</div></div>
-      <div class="state-tile"><div class="state-k">Current Seed</div><div class="state-v">${ecu.seed !== null ? "0x" + hex(ecu.seed, 4) : "—"}</div></div>
+      <div class="state-tile"><div class="state-k">Current Seed</div><div class="state-v">${ecu.seed !== null ? "0x" + hex(ecu.seed, 4) : "None"}</div></div>
       <div class="state-tile"><div class="state-k">Failed Attempts</div><div class="state-v ${ecu.attempts >= 3 ? "bad" : ""}">${ecu.attempts}${lockedRemaining > 0 ? ` (${lockedRemaining}s lock)` : ""}</div></div>
       <div class="state-tile"><div class="state-k">Stored DTCs</div><div class="state-v">${ecu.dtcs.length}</div></div>
       <div class="state-tile"><div class="state-k">VIN (F190)</div><div class="state-v">${escapeHtml(ecu.vin.slice(0, 12))}${ecu.vin.length > 12 ? "…" : ""}</div></div>
@@ -937,7 +948,7 @@
   }
 
   function nrc(sid, code, note = "") {
-    return { ok: false, bytes: [0x7f, sid, code], detail: `NRC 0x${hex(code)} (${NRC_NAMES[code] || "unknown"})${note ? " — " + note : ""}` };
+    return { ok: false, bytes: [0x7f, sid, code], detail: `NRC 0x${hex(code)} (${NRC_NAMES[code] || "unknown"})${note ? ": " + note : ""}` };
   }
 
   function processUds(reqBytes) {
@@ -1004,7 +1015,7 @@
           ecu.seed = null;
           ecu.attempts = 0;
           ecu.lockoutCount = 0;
-          return { ok: true, bytes: [0x67, 0x02], detail: "SecurityAccess GRANTED — ECU unlocked" };
+          return { ok: true, bytes: [0x67, 0x02], detail: "SecurityAccess GRANTED. ECU unlocked." };
         }
         ecu.attempts += 1;
         ecu.seed = null;
@@ -1012,7 +1023,7 @@
           ecu.lockoutCount += 1;
           const delaySec = Math.min(60, 5 * Math.pow(2, ecu.lockoutCount - 1));
           ecu.lockoutUntil = Date.now() + delaySec * 1000;
-          return nrc(sid, 0x36, `Lockout triggered — wait ${delaySec}s (exponential backoff)`);
+          return nrc(sid, 0x36, `Lockout started. Wait ${delaySec}s (doubles each time).`);
         }
         return nrc(sid, 0x35, `Wrong key (attempt ${ecu.attempts})`);
       }
@@ -1127,7 +1138,7 @@
       "sys",
       blocked
         ? "RESULT: Stopped by NRC 0x36/0x37 lockout. Residual risk: weak XOR math still requires HMAC/ECDSA."
-        : "RESULT: Vulnerable ECU allowed unlimited guesses — key can be brute-forced or derived quickly."
+        : "RESULT: Vulnerable ECU allowed unlimited guesses. The weak key can be found quickly."
     );
     renderEcuState();
   });
@@ -1416,7 +1427,7 @@
       panel.innerHTML = `
         <span class="t-caption-1 t-accent mono uppercase-track">Complete</span>
         <h2 class="t-title-1 mt-1">${score} / ${deck.length} (${pct}%)</h2>
-        <p class="t-subhead t-secondary mt-2">${pct >= 80 ? "Strong readiness — move on to fuzzing & Embedded C audits." : "Review explanations and drill weak topics with Flashcards."}</p>
+        <p class="t-subhead t-secondary mt-2">${pct >= 80 ? "Good score. Try fuzzing and reading the Embedded C bug audits next." : "Check the explanations and review weak topics with Flashcards."}</p>
         <div class="btn-row mt-4"><button id="quizAgainBtn" class="btn btn--prominent">Retry Quiz</button></div>
       `;
       $("#quizAgainBtn").addEventListener("click", buildDeck);
@@ -1466,7 +1477,7 @@
     const item = deck[qIdx];
     $("#fcTopic").textContent = item.topic;
     $("#fcQuestion").innerHTML = formatInlineCode(item.q);
-    $("#fcAnswer").innerHTML = `${formatInlineCode(item.options[item.ans])} — ${formatInlineCode(item.exp)}`;
+    $("#fcAnswer").innerHTML = `${formatInlineCode(item.options[item.ans])}: ${formatInlineCode(item.exp)}`;
     $("#fcCounter").textContent = `${qIdx + 1} / ${deck.length}`;
   }
 

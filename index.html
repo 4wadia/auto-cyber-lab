@@ -13,9 +13,9 @@
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" href="icon-192.png" />
-  <title>AutoCyberLab — Parth Wadia</title>
+  <title>AutoCyberLab | Parth Wadia</title>
   <meta name="description" content="Automotive cybersecurity learning hub, CAN/UDS ECU simulator, ISO/SAE 21434 TARA builder, interview prep, and personal notes by Parth Wadia." />
-  <link rel="stylesheet" href="styles.css?v=7" />
+  <link rel="stylesheet" href="styles.css?v=8" />
 </head>
 <body>
   <div class="split" id="appSplit">
@@ -36,7 +36,7 @@
 
       <nav class="sidebar-nav" id="sidebarNav">
         <span class="nav-pill-indicator" id="sidebarPill" aria-hidden="true"></span>
-        <div class="sidebar-group">Workspace</div>
+        <div class="sidebar-group">Study</div>
         <button class="sidebar-item" data-view="dashboard" aria-current="page">
           <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none"><rect x="3" y="3" width="8" height="8" rx="3" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="1.6"/><rect x="13" y="3" width="8" height="5" rx="2.5" stroke="currentColor" stroke-width="1.6"/><rect x="13" y="10" width="8" height="11" rx="3" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="1.6"/><rect x="3" y="13" width="8" height="8" rx="3" stroke="currentColor" stroke-width="1.6"/></svg></span>
           <span>Overview</span>
@@ -116,7 +116,7 @@
             <div class="hero-copy">
               <h1 class="t-large-title">AutoCyberLab</h1>
               <p class="t-body hero-lead">
-                Hands-on workspace for Embedded C, UDS and CAN diagnostics, ISO/SAE 21434, and AIS-189/190 with interactive labs ready for your portfolio.
+                Learn Embedded C, UDS and CAN diagnostics, ISO/SAE 21434, and AIS-189/190 with plain-English guides and browser labs you can share in job applications.
               </p>
               <div class="btn-row mt-5">
                 <button class="btn btn--prominent" data-goto="uds-lab">Launch UDS Simulator</button>
@@ -138,7 +138,7 @@
 
           <div class="metrics-grid mt-6" id="dashboardStats"></div>
 
-          <h2 class="list-section-header mt-6">Labs and workspace</h2>
+          <h2 class="list-section-header mt-6">Labs and study tools</h2>
           <div class="list" id="dashboardList">
             <button class="list-row" data-goto="uds-lab">
               <div class="row-leading">
@@ -185,7 +185,7 @@
                 <span class="row-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.2l2.3 2.3 4.7-4.8"/></svg></span>
                 <div>
                   <div class="row-title">Job-Readiness Roadmap</div>
-                  <div class="row-sub">Five prioritized tracks aligned to Indian automotive security roles</div>
+                  <div class="row-sub">Five ordered tracks based on Indian automotive security job postings</div>
                 </div>
               </div>
               <span class="chevron" aria-hidden="true">›</span>
@@ -227,7 +227,7 @@
             </div>
             <div class="progress-card card">
               <div class="progress-meta">
-                <span class="t-footnote t-secondary">Overall Mastery</span>
+                <span class="t-footnote t-secondary">Checklist Progress</span>
                 <strong id="roadmapPct" class="mono t-footnote">0%</strong>
               </div>
               <div class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="roadmapProgressBar">
@@ -244,7 +244,7 @@
           <div class="view-head-row">
             <div>
               <h1 class="t-large-title">Library</h1>
-              <p class="t-subhead t-secondary mt-1">Deep-dive guides across C/C++, Python, CAN FD, LIN, Ethernet, AUTOSAR, dSPACE, file formats &amp; curated books.</p>
+              <p class="t-subhead t-secondary mt-1">Plain-English guides on C/C++, Python, CAN FD, LIN, Ethernet, AUTOSAR, dSPACE, file formats, and free links to go deeper.</p>
             </div>
           </div>
 
@@ -484,19 +484,19 @@
                   <div>
                     <label class="label" for="taraImpact">Impact</label>
                     <select id="taraImpact" class="field select">
-                      <option value="1">1 — Negligible</option>
-                      <option value="2">2 — Moderate</option>
-                      <option value="3" selected>3 — Major</option>
-                      <option value="4">4 — Severe</option>
+                      <option value="1">1: Negligible</option>
+                      <option value="2">2: Moderate</option>
+                      <option value="3" selected>3: Major</option>
+                      <option value="4">4: Severe</option>
                     </select>
                   </div>
                   <div>
                     <label class="label" for="taraFeasibility">Feasibility</label>
                     <select id="taraFeasibility" class="field select">
-                      <option value="1">1 — Very Low</option>
-                      <option value="2">2 — Low</option>
-                      <option value="3" selected>3 — Medium</option>
-                      <option value="4">4 — High</option>
+                      <option value="1">1: Very Low</option>
+                      <option value="2">2: Low</option>
+                      <option value="3" selected>3: Medium</option>
+                      <option value="4">4: High</option>
                     </select>
                   </div>
                 </div>
@@ -773,8 +773,8 @@
   <!-- Transient Toast -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="data.js?v=7"></script>
-  <script src="library.js?v=7"></script>
-  <script src="app.js?v=7"></script>
+  <script src="data.js?v=8"></script>
+  <script src="library.js?v=8"></script>
+  <script src="app.js?v=8"></script>
 </body>
 </html>

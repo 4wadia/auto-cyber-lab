@@ -776,6 +776,9 @@ details.guide-card[open] .guide-chev { transform: rotate(90deg); }
 }
 .guide-q-box { background: var(--surface-sunk); border-radius: var(--r-md); padding: var(--s-4); }
 .guide-q-box ul { margin: var(--s-2) 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 0.9375rem; }
+.guide-links { padding-top: var(--s-3); border-top: 1px solid var(--hairline); }
+.guide-links ul { margin: var(--s-2) 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 0.875rem; }
+.guide-links a { font-weight: 500; text-decoration: underline; text-underline-offset: 2px; }
 
 .note-card, .book-card { display: flex; flex-direction: column; gap: var(--s-2); }
 .note-card a { overflow-wrap: anywhere; word-break: break-word; }
