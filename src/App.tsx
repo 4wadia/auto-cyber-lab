@@ -22,6 +22,8 @@ import { CanLabView } from "./views/CanLabView";
 import { TaraView } from "./views/TaraView";
 import { PracticeView } from "./views/PracticeView";
 import { ProfileView } from "./views/ProfileView";
+import { MobilePillNav } from "./components/MobilePillNav";
+import { useMediaQuery } from "./utils/useMediaQuery";
 
 type ThemeMode = "system" | "light" | "dark";
 const THEME_MODES: ThemeMode[] = ["system", "light", "dark"];
@@ -48,7 +50,7 @@ interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 }
 
-function AppInner() {
+function AppInner({ isDesktop }: { isDesktop: boolean }) {
   const showToast = useToast();
   const [view, setView] = useState<ViewId>("dashboard");
   const [themeMode, setThemeMode] = useState<ThemeMode>(() => {
@@ -164,7 +166,8 @@ function AppInner() {
         variant="elevated"
         height="fill"
         contentPadding={5}
-        sideNav={sideNavContent}
+        mobileNav={false}
+        sideNav={isDesktop ? sideNavContent : undefined}
         topNav={
           <TopNav
             heading={<Text weight="semibold">{VIEW_TITLES[view]}</Text>}
@@ -198,7 +201,12 @@ function AppInner() {
         }
       >
         <Center axis="horizontal" width="100%">
-          <VStack maxWidth={1120} width="100%" gap={6}>
+          <VStack
+            maxWidth={1120}
+            width="100%"
+            gap={6}
+            paddingBlockEnd={isDesktop ? 0 : 10}
+          >
             {view === "dashboard" && (
               <OverviewView
                 roadmapDone={roadmapDone}
@@ -238,14 +246,16 @@ function AppInner() {
           </VStack>
         </Center>
       </AppShell>
+      {!isDesktop && <MobilePillNav activeView={view} onNavigate={handleNavigate} />}
     </Theme>
   );
 }
 
 export function App() {
+  const isDesktop = useMediaQuery("(min-width: 768px)");
   return (
-    <LayerProvider>
-      <AppInner />
+    <LayerProvider inset={{ blockEnd: isDesktop ? 0 : 80 }}>
+      <AppInner isDesktop={isDesktop} />
     </LayerProvider>
   );
 }
