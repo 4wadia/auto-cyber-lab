@@ -8,6 +8,7 @@ import { Button } from "@astryxdesign/core/Button";
 import { Badge } from "@astryxdesign/core/Badge";
 import { List, ListItem } from "@astryxdesign/core/List";
 import { Code } from "@astryxdesign/core/Code";
+import { useMediaQuery } from "../utils/useMediaQuery";
 import type { ViewId } from "./OverviewView";
 
 const SKILLS = [
@@ -30,6 +31,7 @@ const SKILLS = [
 ];
 
 export function ProfileView({ onNavigate }: { onNavigate: (v: ViewId) => void }) {
+  const isWide = useMediaQuery("(min-width: 640px)");
   return (
     <VStack gap={5}>
       <VStack gap={2}>
@@ -47,8 +49,23 @@ export function ProfileView({ onNavigate }: { onNavigate: (v: ViewId) => void })
         <Text type="label" color="secondary">Details</Text>
         <Card padding={0} elevation="low">
           <List hasDividers density="balanced" edge="padded">
-            <ListItem label="Location" endContent={<Text weight="medium">Surat, Gujarat (Open to relocate / remote)</Text>} />
-            <ListItem label="Education" endContent={<Text weight="medium">BCA, SDJ Int'l College (2023-2026)</Text>} />
+            {isWide ? (
+              <>
+                <ListItem label="Location" endContent={<Text weight="medium">Surat, Gujarat (Open to relocate / remote)</Text>} />
+                <ListItem label="Education" endContent={<Text weight="medium">BCA, SDJ Int'l College (2023-2026)</Text>} />
+              </>
+            ) : (
+              <>
+                <ListItem
+                  label={<Text type="supporting" color="secondary">Location</Text>}
+                  description={<Text weight="medium" display="block">Surat, Gujarat (Open to relocate / remote)</Text>}
+                />
+                <ListItem
+                  label={<Text type="supporting" color="secondary">Education</Text>}
+                  description={<Text weight="medium" display="block">BCA, SDJ Int'l College (2023-2026)</Text>}
+                />
+              </>
+            )}
           </List>
         </Card>
       </VStack>

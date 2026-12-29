@@ -15,7 +15,7 @@ export const autoCyberTheme = defineTheme({
     contrast: "standard",
   },
   radius: { base: 4, multiplier: 1 },
-  motion: { tempo: 0.9, character: "crisp" },
+  motion: { fast: 140, medium: 220, slow: 480, character: "crisp" },
   tokens: {
     "--color-accent": ["#0057d8", "#2563eb"],
     "--color-on-accent": ["#ffffff", "#ffffff"],

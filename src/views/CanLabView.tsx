@@ -205,10 +205,36 @@ export function CanLabView({ onToast }: { onToast: (msg: string) => void }) {
             ))}
           </HStack>
           {dbcLine && <CodeBlock code={dbcLine.trim()} title="DBC Signal" width="100%" isWrapped hasLanguageLabel={false} />}
-          <VStack gap={3}>
-            <Grid columns={{ minWidth: 120, max: 3 }} gap={3}>
-              <TextInput label="Start Byte" value={startByte} onChange={setStartByte} />
-              <TextInput label="Length (bytes)" value={length} onChange={setLength} />
+          {isWide ? (
+            <VStack gap={3}>
+              <Grid columns={3} gap={3}>
+                <TextInput label="Start Byte" value={startByte} onChange={setStartByte} />
+                <TextInput label="Length (bytes)" value={length} onChange={setLength} />
+                <Selector
+                  label="Endianness"
+                  options={[
+                    { value: "be", label: "Big (Motorola)" },
+                    { value: "le", label: "Little (Intel)" },
+                  ]}
+                  value={endian}
+                  onChange={(v) => setEndian(v ?? "be")}
+                />
+              </Grid>
+              <Grid columns={2} gap={3}>
+                <TextInput label="Factor" value={factor} onChange={setFactor} />
+                <TextInput label="Offset" value={offset} onChange={setOffset} />
+              </Grid>
+            </VStack>
+          ) : (
+            <VStack gap={3}>
+              <Grid columns={2} gap={3}>
+                <TextInput label="Start Byte" value={startByte} onChange={setStartByte} />
+                <TextInput label="Length (bytes)" value={length} onChange={setLength} />
+              </Grid>
+              <Grid columns={2} gap={3}>
+                <TextInput label="Factor" value={factor} onChange={setFactor} />
+                <TextInput label="Offset" value={offset} onChange={setOffset} />
+              </Grid>
               <Selector
                 label="Endianness"
                 options={[
@@ -218,12 +244,8 @@ export function CanLabView({ onToast }: { onToast: (msg: string) => void }) {
                 value={endian}
                 onChange={(v) => setEndian(v ?? "be")}
               />
-            </Grid>
-            <Grid columns={2} gap={3}>
-              <TextInput label="Factor" value={factor} onChange={setFactor} />
-              <TextInput label="Offset" value={offset} onChange={setOffset} />
-            </Grid>
-          </VStack>
+            </VStack>
+          )}
           <Card variant="muted" padding={3}>
             <Text type="code" weight="medium">
               {slice.length
