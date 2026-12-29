@@ -186,7 +186,7 @@ export function CanLabView({ onToast }: { onToast: (msg: string) => void }) {
               />
             ))}
           </HStack>
-          {dbcLine && <CodeBlock code={dbcLine} width="100%" hasLanguageLabel={false} />}
+          {dbcLine && <CodeBlock code={dbcLine.trim()} width="100%" hasLanguageLabel={false} />}
           <Grid columns={{ minWidth: 120, max: 5 }} gap={3}>
             <TextInput label="Start Byte" value={startByte} onChange={setStartByte} />
             <TextInput label="Length (bytes)" value={length} onChange={setLength} />

@@ -9,9 +9,11 @@ import { Button } from "@astryxdesign/core/Button";
 import { Badge } from "@astryxdesign/core/Badge";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { Selector } from "@astryxdesign/core/Selector";
-import { Table } from "@astryxdesign/core/Table";
+import { Table, pixel } from "@astryxdesign/core/Table";
+import { List, ListItem } from "@astryxdesign/core/List";
 import { ACL_DATA, type TaraEntry } from "../data/curriculum";
 import { calcRisk, downloadText, riskBadgeVariant } from "../utils/storage";
+import { useMediaQuery } from "../utils/useMediaQuery";
 
 interface TaraProps {
   rows: TaraEntry[];
@@ -19,9 +21,10 @@ interface TaraProps {
   onToast: (msg: string) => void;
 }
 
-const IMP_LABELS: Record<number, string> = { 4: "Severe", 3: "Major", 2: "Mod", 1: "Negl" };
+const IMP_LABELS: Record<number, string> = { 4: "Sev 4", 3: "Maj 3", 2: "Mod 2", 1: "Neg 1" };
 
 export function TaraView({ rows, onSaveRows, onToast }: TaraProps) {
+  const isWide = useMediaQuery("(min-width: 960px)");
   const [asset, setAsset] = useState("");
   const [property, setProperty] = useState("Integrity");
   const [damage, setDamage] = useState("");
@@ -99,7 +102,7 @@ export function TaraView({ rows, onSaveRows, onToast }: TaraProps) {
           />
           <Button
             label="Load Sample"
-            variant="ghost"
+            variant="secondary"
             onClick={() => {
               onSaveRows(ACL_DATA.defaultTara);
               onToast("Loaded sample TARA.");
@@ -123,8 +126,8 @@ export function TaraView({ rows, onSaveRows, onToast }: TaraProps) {
                     onChange={(v) => setProperty(v ?? "Integrity")}
                   />
                 </Grid>
-                <TextInput label="Damage Scenario" isRequired placeholder="Unauthorized session allows unsafe reconfiguration" value={damage} onChange={setDamage} />
-                <TextInput label="Threat Scenario & Path" isRequired placeholder="OBD-II access -> 27 01 -> brute-force 2-byte XOR key" value={threat} onChange={setThreat} />
+                <TextInput label="Damage Scenario" isRequired placeholder="Unauthorized ECU change" value={damage} onChange={setDamage} />
+                <TextInput label="Threat Scenario & Path" isRequired placeholder="OBD-II -> 27 01 -> XOR key" value={threat} onChange={setThreat} />
                 <Grid columns={{ minWidth: 140, max: 2 }} gap={3}>
                   <Selector
                     label="Impact"
@@ -158,7 +161,7 @@ export function TaraView({ rows, onSaveRows, onToast }: TaraProps) {
                   />
                   <TextInput label="Standard Ref" value={ref} onChange={setRef} />
                 </Grid>
-                <TextInput label="Security Goal" isRequired placeholder="HMAC/ECDSA challenge-response + NRC 0x37 lockout" value={goal} onChange={setGoal} />
+                <TextInput label="Security Goal" isRequired placeholder="HMAC/ECDSA + NRC 0x37" value={goal} onChange={setGoal} />
                 <Button label="Add Entry" type="submit" variant="secondary" />
               </VStack>
             </form>
@@ -181,8 +184,8 @@ export function TaraView({ rows, onSaveRows, onToast }: TaraProps) {
                 </Text>
               ))}
               {[4, 3, 2, 1].flatMap((imp) => [
-                <Text key={`lbl-${imp}`} type="code" color="secondary">
-                  {IMP_LABELS[imp]} ({imp})
+                <Text key={`lbl-${imp}`} type="code" color="secondary" maxLines={1}>
+                  {IMP_LABELS[imp]}
                 </Text>,
                 ...[1, 2, 3, 4].map((f) => {
                   const rv = calcRisk(imp, f);
@@ -192,9 +195,11 @@ export function TaraView({ rows, onSaveRows, onToast }: TaraProps) {
                     <Card key={`${imp}-${f}`} variant={cardVar} padding={2}>
                       <VStack align="center" gap={0.5}>
                         <Text weight="semibold" hasTabularNumbers>
-                          {c || "."}
+                          {c > 0 ? c : " "}
                         </Text>
-                        <Text type="code">R{rv}</Text>
+                        <Text type="code" color={c > 0 ? "primary" : "secondary"}>
+                          R{rv}
+                        </Text>
                       </VStack>
                     </Card>
                   );
@@ -213,72 +218,119 @@ export function TaraView({ rows, onSaveRows, onToast }: TaraProps) {
       <VStack gap={2}>
         <Heading level={2}>Register ({rows.length})</Heading>
         <Card padding={0} elevation="low">
-          <Table<TaraEntry & Record<string, unknown>>
-            idKey="id"
-            dividers="rows"
-            density="balanced"
-            hasHover
-            data={rows.map((r) => ({ ...r }))}
-            columns={[
-              { key: "id", header: "ID", renderCell: (r) => <Text type="code" weight="medium">{r.id}</Text> },
-              {
-                key: "asset",
-                header: "Asset",
-                renderCell: (r) => (
-                  <VStack gap={0.5}>
-                    <Text weight="medium">{r.asset}</Text>
-                    <Text type="supporting" color="secondary">{r.ref}</Text>
-                  </VStack>
-                ),
-              },
-              { key: "property", header: "Property" },
-              {
-                key: "threat",
-                header: "Threat & Damage",
-                renderCell: (r) => (
-                  <VStack gap={1}>
-                    <Text>{r.threat}</Text>
-                    <Text type="supporting" color="secondary">Damage: {r.damage}</Text>
-                  </VStack>
-                ),
-              },
-              { key: "impact", header: "Imp", renderCell: (r) => <Text type="code">{r.impact}</Text> },
-              { key: "feasibility", header: "Feas", renderCell: (r) => <Text type="code">{r.feasibility}</Text> },
-              {
-                key: "risk",
-                header: "Risk",
-                renderCell: (r) => {
-                  const rv = calcRisk(r.impact, r.feasibility);
-                  return <Badge variant={riskBadgeVariant(rv)} label={`R${rv}`} />;
+          {isWide ? (
+            <Table<TaraEntry & Record<string, unknown>>
+              idKey="id"
+              dividers="rows"
+              density="balanced"
+              verticalAlign="top"
+              hasHover
+              data={rows.map((r) => ({ ...r }))}
+              columns={[
+                { key: "id", header: "ID", width: pixel(68), renderCell: (r) => <Text type="code" weight="medium">{r.id}</Text> },
+                {
+                  key: "asset",
+                  header: "Asset & Property",
+                  width: pixel(190),
+                  renderCell: (r) => (
+                    <VStack gap={0.5}>
+                      <Text weight="medium">{r.asset}</Text>
+                      <Text type="supporting" color="secondary">{r.property}</Text>
+                      <Text type="supporting" color="secondary">{r.ref}</Text>
+                    </VStack>
+                  ),
                 },
-              },
-              {
-                key: "goal",
-                header: "Treatment & Goal",
-                renderCell: (r) => (
-                  <Text>
-                    <Text weight="semibold">{r.treatment}: </Text>
-                    {r.goal}
-                  </Text>
-                ),
-              },
-              {
-                key: "actions",
-                header: "",
-                renderCell: (r) => (
-                  <Button
-                    label="Remove"
-                    variant="destructive"
-                    size="sm"
-                    onClick={() => {
-                      onSaveRows(rows.filter((x) => x.id !== r.id));
-                      onToast("Removed TARA entry.");
-                    }}
+                {
+                  key: "threat",
+                  header: "Threat & Damage",
+                  renderCell: (r) => (
+                    <VStack gap={1}>
+                      <Text>{r.threat}</Text>
+                      <Text type="supporting" color="secondary">Damage: {r.damage}</Text>
+                    </VStack>
+                  ),
+                },
+                {
+                  key: "score",
+                  header: "Score",
+                  width: pixel(88),
+                  renderCell: (r) => (
+                    <VStack gap={0.5}>
+                      <Text type="code">I:{r.impact} F:{r.feasibility}</Text>
+                      <Badge variant={riskBadgeVariant(calcRisk(r.impact, r.feasibility))} label={`R${calcRisk(r.impact, r.feasibility)}`} />
+                    </VStack>
+                  ),
+                },
+                {
+                  key: "goal",
+                  header: "Treatment & Goal",
+                  renderCell: (r) => (
+                    <Text>
+                      <Text weight="semibold">{r.treatment}: </Text>
+                      {r.goal}
+                    </Text>
+                  ),
+                },
+                {
+                  key: "actions",
+                  header: "",
+                  width: pixel(96),
+                  renderCell: (r) => (
+                    <Button
+                      label="Remove"
+                      variant="destructive"
+                      size="sm"
+                      onClick={() => {
+                        onSaveRows(rows.filter((x) => x.id !== r.id));
+                        onToast("Removed TARA entry.");
+                      }}
+                    />
+                  ),
+                },
+              ]}
+            />
+          ) : (
+            <List hasDividers density="balanced" edge="padded">
+              {rows.map((r) => {
+                const rv = calcRisk(r.impact, r.feasibility);
+                return (
+                  <ListItem
+                    key={r.id}
+                    label={
+                      <HStack justify="between" align="center" gap={2} wrap="wrap">
+                        <Text weight="semibold">{r.id}: {r.asset}</Text>
+                        <Badge variant={riskBadgeVariant(rv)} label={`R${rv}`} />
+                      </HStack>
+                    }
+                    description={
+                      <VStack gap={1}>
+                        <Text type="supporting" color="secondary">
+                          {r.property} | I:{r.impact} F:{r.feasibility} | {r.ref}
+                        </Text>
+                        <Text type="supporting" display="block">{r.threat}</Text>
+                        <Text type="supporting" color="secondary" display="block">Damage: {r.damage}</Text>
+                        <Text type="supporting" display="block">
+                          <Text weight="semibold">{r.treatment}: </Text>
+                          {r.goal}
+                        </Text>
+                        <HStack>
+                          <Button
+                            label="Remove"
+                            variant="destructive"
+                            size="sm"
+                            onClick={() => {
+                              onSaveRows(rows.filter((x) => x.id !== r.id));
+                              onToast("Removed TARA entry.");
+                            }}
+                          />
+                        </HStack>
+                      </VStack>
+                    }
                   />
-                ),
-              },
-            ]}
-          />
+                );
+              })}
+            </List>
+          )}
         </Card>
       </VStack>
     </VStack>

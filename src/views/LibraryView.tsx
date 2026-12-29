@@ -12,12 +12,14 @@ import { Selector } from "@astryxdesign/core/Selector";
 import { Collapsible } from "@astryxdesign/core/Collapsible";
 import { CodeBlock } from "@astryxdesign/core/CodeBlock";
 import { Table } from "@astryxdesign/core/Table";
+import { List, ListItem } from "@astryxdesign/core/List";
 import { Link } from "@astryxdesign/core/Link";
 import { Button } from "@astryxdesign/core/Button";
 import { Divider } from "@astryxdesign/core/Divider";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { ACL_DATA } from "../data/curriculum";
 import { safeUrl } from "../utils/storage";
+import { useMediaQuery } from "../utils/useMediaQuery";
 import { RichText } from "../components/RichText";
 
 const CATEGORIES = [
@@ -29,6 +31,7 @@ const CATEGORIES = [
 ];
 
 export function LibraryView() {
+  const isWide = useMediaQuery("(min-width: 840px)");
   const [tab, setTab] = useState<string>("guides");
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<string>("all");
@@ -64,7 +67,7 @@ export function LibraryView() {
           label="Search library"
           isLabelHidden
           type="search"
-          placeholder="Search guides, .dbc, AUTOSAR"
+          placeholder="Search"
           value={query}
           onChange={setQuery}
         />
@@ -105,32 +108,53 @@ export function LibraryView() {
                       <VStack key={s.heading} gap={2}>
                         <Heading level={4}>{s.heading}</Heading>
                         {s.text && (
-                          <Text as="p" display="block">
-                            <RichText text={s.text} />
-                          </Text>
+                          <RichText text={s.text} />
                         )}
-                        {s.table && (
-                          <Table
-                            density="compact"
-                            dividers="rows"
-                            idKey="rowId"
-                            data={s.table.rows.map((row, ri) => {
-                              const rec: Record<string, string> = { rowId: String(ri) };
-                              s.table!.headers.forEach((h, hi) => {
-                                rec[h] = row[hi] ?? "";
-                              });
-                              return rec;
-                            })}
-                            columns={s.table.headers.map((h) => ({
-                              key: h,
-                              header: h,
-                              renderCell: (item: Record<string, string>) => <RichText text={item[h] ?? ""} />,
-                            }))}
-                          />
-                        )}
+                        {s.table &&
+                          (isWide ? (
+                            <Table
+                              density="compact"
+                              dividers="rows"
+                              verticalAlign="top"
+                              idKey="rowId"
+                              data={s.table.rows.map((row, ri) => {
+                                const rec: Record<string, string> = { rowId: String(ri) };
+                                s.table!.headers.forEach((h, hi) => {
+                                  rec[h] = row[hi] ?? "";
+                                });
+                                return rec;
+                              })}
+                              columns={s.table.headers.map((h) => ({
+                                key: h,
+                                header: h,
+                                renderCell: (item: Record<string, string>) => <RichText text={item[h] ?? ""} />,
+                              }))}
+                            />
+                          ) : (
+                            <Card variant="muted" padding={0}>
+                              <List hasDividers density="compact" edge="padded">
+                                {s.table.rows.map((row, ri) => (
+                                  <ListItem
+                                    key={ri}
+                                    label={<Text weight="semibold">{row[0]}</Text>}
+                                    description={
+                                      <VStack gap={0.5}>
+                                        {s.table!.headers.slice(1).map((h, hi) => (
+                                          <Text key={h} type="supporting" display="block">
+                                            <Text color="secondary">{h}: </Text>
+                                            <RichText text={row[hi + 1] ?? ""} />
+                                          </Text>
+                                        ))}
+                                      </VStack>
+                                    }
+                                  />
+                                ))}
+                              </List>
+                            </Card>
+                          ))}
                         {s.code && (
                           <CodeBlock
-                            code={s.code}
+                            code={s.code.trim()}
                             width="100%"
                             language={s.code.includes("import can") ? "python" : "c"}
                           />

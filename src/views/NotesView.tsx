@@ -164,7 +164,7 @@ export function NotesView({
               label="Search notes"
               isLabelHidden
               type="search"
-              placeholder="Search notes, commands, or topics"
+              placeholder="Search"
               value={search}
               onChange={setSearch}
             />
@@ -196,7 +196,7 @@ export function NotesView({
                           {href}
                         </Link>
                       )}
-                      <CodeBlock code={n.body} width="100%" hasLanguageLabel={false} />
+                      <CodeBlock code={n.body.trim()} width="100%" hasLanguageLabel={false} />
                       <Divider />
                       <HStack justify="between" align="center">
                         <Text type="supporting" color="secondary">
@@ -231,7 +231,7 @@ export function NotesView({
             <Card key={c.title} padding={4} elevation="low">
               <VStack gap={3}>
                 <Heading level={3}>{c.title}</Heading>
-                <CodeBlock code={c.content} width="100%" hasLanguageLabel={false} />
+                <CodeBlock code={c.content.trim()} width="100%" hasLanguageLabel={false} />
               </VStack>
             </Card>
           ))}

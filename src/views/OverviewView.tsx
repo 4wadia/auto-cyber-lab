@@ -7,6 +7,7 @@ import { Button } from "@astryxdesign/core/Button";
 import { Card } from "@astryxdesign/core/Card";
 import { List, ListItem } from "@astryxdesign/core/List";
 import { Divider } from "@astryxdesign/core/Divider";
+import { Link } from "@astryxdesign/core/Link";
 import { ACL_DATA } from "../data/curriculum";
 import { EcuDiagram } from "../components/EcuDiagram";
 
@@ -49,7 +50,7 @@ const LAB_ITEMS: Array<{ view: ViewId; title: string; sub: string }> = [
   {
     view: "library",
     title: "Guides and Books Library",
-    sub: "C, Embedded C++, Python, CAN FD, LIN, Ethernet, AUTOSAR, dSPACE and file formats",
+    sub: "C/C++, Python, CAN FD, LIN, Ethernet, AUTOSAR, dSPACE, and file formats",
   },
   {
     view: "roadmap",
@@ -181,9 +182,22 @@ export function OverviewView({
       </VStack>
 
       <Divider />
-      <Text type="supporting" color="secondary">
-        Data stays in your browser localStorage with JSON export and import.
-      </Text>
+      <HStack justify="between" align="center" wrap="wrap" gap={3}>
+        <Text type="supporting" color="secondary">
+          Data stays in your browser localStorage with JSON export and import.
+        </Text>
+        <HStack gap={3} wrap="wrap">
+          <Link href="https://github.com/WAZSAM/UDS_HIL_ECU_SIMULATOR" isExternalLink>
+            UDS repo
+          </Link>
+          <Link href="https://github.com/WAZSAM" isExternalLink>
+            GitHub
+          </Link>
+          <Link href="https://linkedin.com/in/parth-wadia" isExternalLink>
+            LinkedIn
+          </Link>
+        </HStack>
+      </HStack>
     </VStack>
   );
 }

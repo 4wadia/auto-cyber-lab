@@ -1,15 +1,16 @@
 import { useEffect, useState } from "react";
 import { Theme } from "@astryxdesign/core/theme";
+import { LayerProvider } from "@astryxdesign/core/Layer";
+import { useToast } from "@astryxdesign/core/Toast";
 import { AppShell } from "@astryxdesign/core/AppShell";
 import { TopNav } from "@astryxdesign/core/TopNav";
 import { SideNav, SideNavHeading, SideNavItem, SideNavSection } from "@astryxdesign/core/SideNav";
 import { Button } from "@astryxdesign/core/Button";
 import { HStack } from "@astryxdesign/core/HStack";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Link } from "@astryxdesign/core/Link";
-import { Banner } from "@astryxdesign/core/Banner";
+import { Center } from "@astryxdesign/core/Center";
 import { Text } from "@astryxdesign/core/Text";
-import { themes, defaultThemeSlug } from "../astryx-themes";
+import { autoCyberTheme } from "./theme";
 import { ACL_DATA, type StudyNote, type TaraEntry } from "./data/curriculum";
 import { LS, loadJSON, saveJSON } from "./utils/storage";
 import { OverviewView, type ViewId } from "./views/OverviewView";
@@ -47,7 +48,8 @@ interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 }
 
-export function App() {
+function AppInner() {
+  const showToast = useToast();
   const [view, setView] = useState<ViewId>("dashboard");
   const [themeMode, setThemeMode] = useState<ThemeMode>(() => {
     try {
@@ -62,8 +64,11 @@ export function App() {
   const [taraRows, setTaraRows] = useState<TaraEntry[]>(() => loadJSON(LS.tara, ACL_DATA.defaultTara));
   const [bestScore, setBestScore] = useState<number>(() => Number(localStorage.getItem(LS.bestScore) || 0));
   const [isComposerOpen, setIsComposerOpen] = useState(false);
-  const [toastMsg, setToastMsg] = useState<string | null>(null);
   const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
+
+  function notify(msg: string) {
+    showToast({ body: msg, uniqueID: "acl-status", autoHideDuration: 2400 });
+  }
 
   useEffect(() => {
     function onBeforeInstall(e: Event) {
@@ -72,7 +77,7 @@ export function App() {
     }
     function onInstalled() {
       setInstallPrompt(null);
-      showToast("AutoCyberLab installed.");
+      notify("AutoCyberLab installed");
     }
     window.addEventListener("beforeinstallprompt", onBeforeInstall);
     window.addEventListener("appinstalled", onInstalled);
@@ -82,23 +87,13 @@ export function App() {
     };
   }, []);
 
-  function showToast(msg: string) {
-    setToastMsg(msg);
-  }
-
-  useEffect(() => {
-    if (!toastMsg) return;
-    const t = window.setTimeout(() => setToastMsg(null), 2600);
-    return () => window.clearTimeout(t);
-  }, [toastMsg]);
-
   function cycleTheme() {
     const next = THEME_MODES[(THEME_MODES.indexOf(themeMode) + 1) % THEME_MODES.length];
     setThemeMode(next);
     try {
       localStorage.setItem(LS.theme, next);
     } catch {}
-    showToast(`Appearance: ${THEME_LABELS[next]}`);
+    notify(`Appearance: ${THEME_LABELS[next]}`);
   }
 
   function handleNavigate(next: ViewId) {
@@ -108,12 +103,12 @@ export function App() {
 
   function handleSaveNotes(next: StudyNote[]) {
     setNotes(next);
-    if (!saveJSON(LS.notes, next)) showToast("Storage full or blocked in this browser.");
+    if (!saveJSON(LS.notes, next)) notify("Storage full or blocked in this browser");
   }
 
   function handleSaveTara(next: TaraEntry[]) {
     setTaraRows(next);
-    if (!saveJSON(LS.tara, next)) showToast("Storage full or blocked in this browser.");
+    if (!saveJSON(LS.tara, next)) notify("Storage full or blocked in this browser");
   }
 
   function handleToggleRoadmap(id: string, checked: boolean) {
@@ -127,7 +122,7 @@ export function App() {
     try {
       localStorage.removeItem(LS.roadmap);
     } catch {}
-    showToast("Roadmap checklist reset.");
+    notify("Roadmap checklist reset");
   }
 
   function handleUpdateBest(pct: number) {
@@ -144,19 +139,6 @@ export function App() {
     <SideNav
       collapsible
       header={<SideNavHeading heading="AutoCyberLab" subheading="Parth Wadia" />}
-      footer={
-        <HStack gap={3} wrap="wrap">
-          <Link href="https://github.com/WAZSAM/UDS_HIL_ECU_SIMULATOR" isExternalLink>
-            UDS repo
-          </Link>
-          <Link href="https://github.com/WAZSAM" isExternalLink>
-            GitHub
-          </Link>
-          <Link href="https://linkedin.com/in/parth-wadia" isExternalLink>
-            LinkedIn
-          </Link>
-        </HStack>
-      }
     >
       <SideNavSection title="Study">
         <SideNavItem label="Overview" isSelected={view === "dashboard"} onClick={() => handleNavigate("dashboard")} />
@@ -177,17 +159,12 @@ export function App() {
   );
 
   return (
-    <Theme theme={themes[defaultThemeSlug]} mode={themeMode}>
+    <Theme theme={autoCyberTheme} mode={themeMode}>
       <AppShell
         variant="elevated"
         height="fill"
-        contentPadding={6}
+        contentPadding={5}
         sideNav={sideNavContent}
-        banner={
-          toastMsg ? (
-            <Banner status="info" title={toastMsg} />
-          ) : undefined
-        }
         topNav={
           <TopNav
             heading={<Text weight="semibold">{VIEW_TITLES[view]}</Text>}
@@ -220,45 +197,55 @@ export function App() {
           />
         }
       >
-        <VStack maxWidth={1160} width="100%" gap={6}>
-          {view === "dashboard" && (
-            <OverviewView
-              roadmapDone={roadmapDone}
-              roadmapTotal={allRoadmapIds.length}
-              notesCount={notes.length}
-              taraCount={taraRows.length}
-              bestScore={bestScore}
-              onNavigate={handleNavigate}
-            />
-          )}
-          {view === "roadmap" && (
-            <RoadmapView
-              doneMap={doneMap}
-              onToggle={handleToggleRoadmap}
-              onReset={handleResetRoadmap}
-            />
-          )}
-          {view === "library" && <LibraryView />}
-          {view === "notes" && (
-            <NotesView
-              notes={notes}
-              onSaveNotes={handleSaveNotes}
-              isComposerOpen={isComposerOpen}
-              onComposerOpenChange={setIsComposerOpen}
-              onToast={showToast}
-            />
-          )}
-          {view === "uds-lab" && <UdsLabView onToast={showToast} />}
-          {view === "can-lab" && <CanLabView onToast={showToast} />}
-          {view === "tara-lab" && (
-            <TaraView rows={taraRows} onSaveRows={handleSaveTara} onToast={showToast} />
-          )}
-          {view === "practice" && (
-            <PracticeView bestScore={bestScore} onUpdateBest={handleUpdateBest} />
-          )}
-          {view === "portfolio" && <ProfileView onNavigate={handleNavigate} />}
-        </VStack>
+        <Center axis="horizontal" width="100%">
+          <VStack maxWidth={1120} width="100%" gap={6}>
+            {view === "dashboard" && (
+              <OverviewView
+                roadmapDone={roadmapDone}
+                roadmapTotal={allRoadmapIds.length}
+                notesCount={notes.length}
+                taraCount={taraRows.length}
+                bestScore={bestScore}
+                onNavigate={handleNavigate}
+              />
+            )}
+            {view === "roadmap" && (
+              <RoadmapView
+                doneMap={doneMap}
+                onToggle={handleToggleRoadmap}
+                onReset={handleResetRoadmap}
+              />
+            )}
+            {view === "library" && <LibraryView />}
+            {view === "notes" && (
+              <NotesView
+                notes={notes}
+                onSaveNotes={handleSaveNotes}
+                isComposerOpen={isComposerOpen}
+                onComposerOpenChange={setIsComposerOpen}
+                onToast={notify}
+              />
+            )}
+            {view === "uds-lab" && <UdsLabView onToast={notify} />}
+            {view === "can-lab" && <CanLabView onToast={notify} />}
+            {view === "tara-lab" && (
+              <TaraView rows={taraRows} onSaveRows={handleSaveTara} onToast={notify} />
+            )}
+            {view === "practice" && (
+              <PracticeView bestScore={bestScore} onUpdateBest={handleUpdateBest} />
+            )}
+            {view === "portfolio" && <ProfileView onNavigate={handleNavigate} />}
+          </VStack>
+        </Center>
       </AppShell>
     </Theme>
+  );
+}
+
+export function App() {
+  return (
+    <LayerProvider>
+      <AppInner />
+    </LayerProvider>
   );
 }

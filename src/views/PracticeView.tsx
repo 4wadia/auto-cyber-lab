@@ -242,7 +242,7 @@ export function PracticeView({ bestScore, onUpdateBest }: PracticeProps) {
                       onClick={() => setOpenBugs((prev) => ({ ...prev, [b.id]: !isOpen }))}
                     />
                   </HStack>
-                  <CodeBlock code={b.code} width="100%" language={b.topic.includes("Python") ? "python" : "c"} />
+                  <CodeBlock code={b.code.trim()} width="100%" language={b.topic.includes("Python") ? "python" : "c"} />
                   {isOpen && (
                     <Card variant="muted" padding={3}>
                       <VStack gap={2}>

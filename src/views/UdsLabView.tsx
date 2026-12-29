@@ -298,7 +298,7 @@ export function UdsLabView({ onToast }: { onToast: (msg: string) => void }) {
         <VStack gap={1}>
           <Heading level={1}>UDS Simulator</Heading>
           <Text color="secondary">
-            <RichText text="Virtual ISO 14229 ECU comparing vulnerable vs hardened `SecurityAccess`." />
+            Virtual ISO 14229 ECU comparing vulnerable vs hardened SecurityAccess.
           </Text>
         </VStack>
         <HStack gap={3} align="center" wrap="wrap">
@@ -390,7 +390,7 @@ export function UdsLabView({ onToast }: { onToast: (msg: string) => void }) {
                     isLabelHidden
                     value={hexInput}
                     onChange={setHexInput}
-                    placeholder="10 03 or 22 F1 90"
+                    placeholder="10 03"
                   />
                   <Button label="Send" type="submit" variant="primary" />
                 </HStack>
@@ -414,6 +414,27 @@ export function UdsLabView({ onToast }: { onToast: (msg: string) => void }) {
               </Text>
             </VStack>
           </Card>
+        </VStack>
+
+        <VStack gap={4}>
+          <Card padding={4} elevation="low">
+            <VStack gap={3}>
+              <HStack justify="between" align="center" wrap="wrap" gap={2}>
+                <VStack gap={0.5}>
+                  <Heading level={2}>CAN / UDS Console</Heading>
+                  <Text type="code" color="secondary">TX 0x7E0, RX 0x7E8</Text>
+                </VStack>
+                <Button label="Clear" variant="secondary" size="sm" onClick={() => setLogs([])} />
+              </HStack>
+              <CodeBlock
+                code={(logs.length ? logs.join("\n") : "Console cleared.").trim()}
+                width="100%"
+                maxHeight={360}
+                isWrapped
+                hasLanguageLabel={false}
+              />
+            </VStack>
+          </Card>
 
           <Card padding={4} elevation="low">
             <VStack gap={3}>
@@ -428,25 +449,6 @@ export function UdsLabView({ onToast }: { onToast: (msg: string) => void }) {
             </VStack>
           </Card>
         </VStack>
-
-        <Card padding={4} elevation="low">
-          <VStack gap={3}>
-            <HStack justify="between" align="center">
-              <VStack gap={0.5}>
-                <Heading level={2}>CAN / UDS Console</Heading>
-                <Text type="code" color="secondary">TX 0x7E0, RX 0x7E8, vcan0 (sim)</Text>
-              </VStack>
-              <Button label="Clear" variant="ghost" size="sm" onClick={() => setLogs([])} />
-            </HStack>
-            <CodeBlock
-              code={logs.length ? logs.join("\n") : "Console cleared."}
-              width="100%"
-              maxHeight={520}
-              isWrapped
-              hasLanguageLabel={false}
-            />
-          </VStack>
-        </Card>
       </Grid>
     </VStack>
   );
