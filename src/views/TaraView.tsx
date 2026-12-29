@@ -192,10 +192,10 @@ export function TaraView({ rows, onSaveRows, onToast }: TaraProps) {
                   const c = counts[`${imp}-${f}`] || 0;
                   const cardVar = rv <= 1 ? "green" : rv <= 3 ? "yellow" : rv === 4 ? "orange" : "red";
                   return (
-                    <Card key={`${imp}-${f}`} variant={cardVar} padding={2}>
-                      <VStack align="center" gap={0.5}>
+                    <Card key={`${imp}-${f}`} variant={cardVar} padding={2} minHeight={62}>
+                      <VStack align="center" justify="center" height="100%" gap={0.5}>
                         <Text weight="semibold" hasTabularNumbers>
-                          {c > 0 ? c : " "}
+                          {c > 0 ? String(c) : "\u00A0"}
                         </Text>
                         <Text type="code" color={c > 0 ? "primary" : "secondary"}>
                           R{rv}
@@ -207,9 +207,10 @@ export function TaraView({ rows, onSaveRows, onToast }: TaraProps) {
               ])}
             </Grid>
             <HStack gap={2} wrap="wrap">
-              <Badge variant="success" label="R1 Low" />
-              <Badge variant="warning" label="R2-R3 Med" />
-              <Badge variant="error" label="R4 High / R5 Critical" />
+              <Card variant="green" padding={1.5}><Text type="code">R1 Low</Text></Card>
+              <Card variant="yellow" padding={1.5}><Text type="code">R2-R3 Med</Text></Card>
+              <Card variant="orange" padding={1.5}><Text type="code">R4 High</Text></Card>
+              <Card variant="red" padding={1.5}><Text type="code">R5 Critical</Text></Card>
             </HStack>
           </VStack>
         </Card>

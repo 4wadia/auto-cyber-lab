@@ -9,19 +9,22 @@ import { mountHairlineEcu, type MountedEcu } from "../hairline/ecuStack";
 
 const STAGE_STYLE: CSSProperties & Record<string, string> = {
   width: "100%",
-  aspectRatio: "5 / 4",
-  display: "grid",
-  placeItems: "center",
+  aspectRatio: "5 / 3.4",
   touchAction: "none",
   cursor: "crosshair",
-  "--hl-bg": "var(--color-background-card)",
-  "--hl-hi": "var(--color-accent)",
-  "--hl-edge": "var(--color-border-emphasized, var(--color-text-secondary))",
-  "--hl-lo": "var(--color-border)",
-  "--hl-mid": "var(--color-border-emphasized, var(--color-border))",
+  "--hairline-plate": "var(--color-background-card)",
+  "--hairline-hi": "var(--color-accent)",
+  "--hairline-edge": "var(--color-border-emphasized)",
+  "--hairline-mid": "var(--color-border-control)",
+  "--hairline-lo": "var(--color-border)",
+  "--hairline-stroke": "1.25",
 };
 
-export function EcuDiagram() {
+interface EcuDiagramProps {
+  themeMode: "system" | "light" | "dark";
+}
+
+export function EcuDiagram({ themeMode }: EcuDiagramProps) {
   const stageRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
   const ecuRef = useRef<MountedEcu | null>(null);
@@ -69,13 +72,19 @@ export function EcuDiagram() {
   return (
     <Card padding={3} elevation="low">
       <VStack gap={2}>
-        <div ref={stageRef} style={STAGE_STYLE} aria-label="Interactive Hairline isometric ECU diagram">
+        {/* data-hairline="" activates kernel.js's injected SVG stroke/fill stylesheet! */}
+        <div
+          ref={stageRef}
+          data-hairline=""
+          data-hairline-theme={themeMode === "system" ? undefined : themeMode}
+          style={STAGE_STYLE}
+          aria-label="Interactive Hairline isometric ECU diagram"
+        >
           <svg
             ref={svgRef}
             viewBox="0 0 400 320"
             role="img"
             aria-label="Three stacked automotive ECU layers: HSM, MCU/AUTOSAR, and UDS/CAN"
-            style={{ width: "100%", height: "100%", display: "block" }}
           />
         </div>
         <Divider />

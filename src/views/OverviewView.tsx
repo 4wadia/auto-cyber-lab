@@ -28,6 +28,7 @@ interface OverviewProps {
   notesCount: number;
   taraCount: number;
   bestScore: number;
+  themeMode: "system" | "light" | "dark";
   onNavigate: (view: ViewId) => void;
 }
 
@@ -67,6 +68,11 @@ const LAB_ITEMS: Array<{ view: ViewId; title: string; sub: string }> = [
     title: "Interview Quiz and Flashcards",
     sub: "41 technical questions, flashcards and 6 Spot-the-Bug audits",
   },
+  {
+    view: "portfolio",
+    title: "Profile and Projects",
+    sub: "Resume projects, certifications, skills, GitHub and LinkedIn",
+  },
 ];
 
 export function OverviewView({
@@ -75,6 +81,7 @@ export function OverviewView({
   notesCount,
   taraCount,
   bestScore,
+  themeMode,
   onNavigate,
 }: OverviewProps) {
   const pct = roadmapTotal ? Math.round((roadmapDone / roadmapTotal) * 100) : 0;
@@ -94,7 +101,7 @@ export function OverviewView({
             <Button label="Browse Library" variant="secondary" onClick={() => onNavigate("library")} />
           </HStack>
         </VStack>
-        <EcuDiagram />
+        <EcuDiagram themeMode={themeMode} />
       </Grid>
 
       {/* Four separate compact metric cards with a tight gap (8px) */}

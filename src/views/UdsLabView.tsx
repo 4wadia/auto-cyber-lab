@@ -410,7 +410,7 @@ export function UdsLabView({ onToast }: { onToast: (msg: string) => void }) {
                 ))}
               </HStack>
               <Text type="supporting" color="secondary">
-                <RichText text="Supports `10` Session, `22` ReadDID, `2E` WriteVIN, `27` SecurityAccess, `19` ReadDTC, `14` ClearDTC, `31` Routine, `3E` TesterPresent." />
+                <RichText text="Supports `10` Session, `22` ReadDID, `2E` WriteVIN, `27` SecurityAccess, `19` ReadDTC, `14` ClearDTC, `31` Routine, `3E` TesterPresent." inline />
               </Text>
             </VStack>
           </Card>
@@ -428,8 +428,9 @@ export function UdsLabView({ onToast }: { onToast: (msg: string) => void }) {
               </HStack>
               <CodeBlock
                 code={(logs.length ? logs.join("\n") : "Console cleared.").trim()}
+                title="Session log"
                 width="100%"
-                maxHeight={360}
+                maxHeight={420}
                 isWrapped
                 hasLanguageLabel={false}
               />
@@ -440,7 +441,7 @@ export function UdsLabView({ onToast }: { onToast: (msg: string) => void }) {
             <VStack gap={3}>
               <Heading level={2}>Key Attack Demo</Heading>
               <Text type="supporting" color="secondary">
-                <RichText text="Brute-forces the weak 2-byte XOR seed/key (`key = seed ^ 0x5AA5`). Toggle Hardened Lockout above to compare." />
+                Brute-forces the weak 2-byte XOR key (seed XOR 0x5AA5). Toggle Hardened Lockout above to compare.
               </Text>
               <HStack gap={2} wrap="wrap">
                 <Button label="Simulate Brute-Force" variant="destructive" onClick={handleBruteForce} />

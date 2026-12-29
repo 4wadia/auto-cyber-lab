@@ -22,6 +22,7 @@ export const autoCyberTheme = defineTheme({
     "--color-background-body": ["#f5f6f8", "#0f1115"],
     "--color-background-surface": ["#ffffff", "#15181e"],
     "--color-background-card": ["#ffffff", "#171a21"],
+    "--color-background-popover": ["#ffffff", "#1b1f27"],
     "--color-background-muted": ["#eef0f3", "#20242d"],
     "--focus-outline-color": "var(--color-accent)",
     "--shadow-low": "0 1px 2px light-dark(#10141c0d, #00000059)",

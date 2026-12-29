@@ -14,6 +14,7 @@ import { Code } from "@astryxdesign/core/Code";
 import { CodeBlock } from "@astryxdesign/core/CodeBlock";
 import { ACL_DATA } from "../data/curriculum";
 import { bytesToHex, hex } from "../utils/storage";
+import { useMediaQuery } from "../utils/useMediaQuery";
 
 interface ParsedFrame {
   id: number;
@@ -46,6 +47,7 @@ function detectIsoTp(bytes: number[]): string {
 }
 
 export function CanLabView({ onToast }: { onToast: (msg: string) => void }) {
+  const isWide = useMediaQuery("(min-width: 640px)");
   const [rawFrame, setRawFrame] = useState("7E8#046701A1B2000000");
   const [parsed, setParsed] = useState<ParsedFrame>(() => parseCanFrame("7E8#046701A1B2000000")!);
   const [dbcLine, setDbcLine] = useState("");
@@ -119,11 +121,27 @@ export function CanLabView({ onToast }: { onToast: (msg: string) => void }) {
           <VStack gap={3}>
             <Heading level={2}>Frame Breakdown</Heading>
             <List hasDividers density="compact" edge="flush">
-              <ListItem label="Arbitration ID" endContent={<Text type="code" weight="medium">0x{parsed.idHex} ({parsed.id})</Text>} />
-              <ListItem label="Frame Type" endContent={<Text type="code" weight="medium">{parsed.isExt ? "Extended (29-bit)" : "Standard (11-bit)"}</Text>} />
-              <ListItem label="Priority" endContent={<Text type="code" weight="medium">{prio}</Text>} />
-              <ListItem label="DLC" endContent={<Text type="code" weight="medium">{parsed.bytes.length} byte(s)</Text>} />
-              <ListItem label="ISO-TP" endContent={<Text type="code" weight="medium">{detectIsoTp(parsed.bytes)}</Text>} />
+              {[
+                { k: "Arbitration ID", v: `0x${parsed.idHex} (${parsed.id})` },
+                { k: "Frame Type", v: parsed.isExt ? "Extended (29-bit)" : "Standard (11-bit)" },
+                { k: "Priority", v: prio },
+                { k: "DLC", v: `${parsed.bytes.length} byte(s)` },
+                { k: "ISO-TP", v: detectIsoTp(parsed.bytes) },
+              ].map((row) =>
+                isWide ? (
+                  <ListItem
+                    key={row.k}
+                    label={row.k}
+                    endContent={<Text type="code" weight="medium">{row.v}</Text>}
+                  />
+                ) : (
+                  <ListItem
+                    key={row.k}
+                    label={<Text type="supporting" color="secondary">{row.k}</Text>}
+                    description={<Text type="code" weight="medium" display="block">{row.v}</Text>}
+                  />
+                )
+              )}
             </List>
             <VStack gap={1}>
               <Text type="supporting" color="secondary">ASCII Payload</Text>
@@ -186,22 +204,26 @@ export function CanLabView({ onToast }: { onToast: (msg: string) => void }) {
               />
             ))}
           </HStack>
-          {dbcLine && <CodeBlock code={dbcLine.trim()} width="100%" hasLanguageLabel={false} />}
-          <Grid columns={{ minWidth: 120, max: 5 }} gap={3}>
-            <TextInput label="Start Byte" value={startByte} onChange={setStartByte} />
-            <TextInput label="Length (bytes)" value={length} onChange={setLength} />
-            <Selector
-              label="Endianness"
-              options={[
-                { value: "be", label: "Big (Motorola)" },
-                { value: "le", label: "Little (Intel)" },
-              ]}
-              value={endian}
-              onChange={(v) => setEndian(v ?? "be")}
-            />
-            <TextInput label="Factor" value={factor} onChange={setFactor} />
-            <TextInput label="Offset" value={offset} onChange={setOffset} />
-          </Grid>
+          {dbcLine && <CodeBlock code={dbcLine.trim()} title="DBC Signal" width="100%" isWrapped hasLanguageLabel={false} />}
+          <VStack gap={3}>
+            <Grid columns={{ minWidth: 120, max: 3 }} gap={3}>
+              <TextInput label="Start Byte" value={startByte} onChange={setStartByte} />
+              <TextInput label="Length (bytes)" value={length} onChange={setLength} />
+              <Selector
+                label="Endianness"
+                options={[
+                  { value: "be", label: "Big (Motorola)" },
+                  { value: "le", label: "Little (Intel)" },
+                ]}
+                value={endian}
+                onChange={(v) => setEndian(v ?? "be")}
+              />
+            </Grid>
+            <Grid columns={2} gap={3}>
+              <TextInput label="Factor" value={factor} onChange={setFactor} />
+              <TextInput label="Offset" value={offset} onChange={setOffset} />
+            </Grid>
+          </VStack>
           <Card variant="muted" padding={3}>
             <Text type="code" weight="medium">
               {slice.length

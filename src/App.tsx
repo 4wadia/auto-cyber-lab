@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Theme } from "@astryxdesign/core/theme";
 import { LayerProvider } from "@astryxdesign/core/Layer";
 import { useToast } from "@astryxdesign/core/Toast";
@@ -52,6 +52,7 @@ interface BeforeInstallPromptEvent extends Event {
 
 function AppInner({ isDesktop }: { isDesktop: boolean }) {
   const showToast = useToast();
+  const topAnchorRef = useRef<HTMLDivElement>(null);
   const [view, setView] = useState<ViewId>("dashboard");
   const [themeMode, setThemeMode] = useState<ThemeMode>(() => {
     try {
@@ -100,7 +101,13 @@ function AppInner({ isDesktop }: { isDesktop: boolean }) {
 
   function handleNavigate(next: ViewId) {
     setView(next);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.requestAnimationFrame(() => {
+      topAnchorRef.current?.scrollIntoView({ behavior: "auto", block: "start" });
+      window.scrollTo({ top: 0, behavior: "auto" });
+      // Also reset AppShell's internal main scroll region if present
+      const mainEl = topAnchorRef.current?.closest('[role="main"]') as HTMLElement | null;
+      if (mainEl) mainEl.scrollTop = 0;
+    });
   }
 
   function handleSaveNotes(next: StudyNote[]) {
@@ -160,16 +167,28 @@ function AppInner({ isDesktop }: { isDesktop: boolean }) {
     </SideNav>
   );
 
+  const isPrimaryMobileView = ["dashboard", "library", "uds-lab", "tara-lab", "practice"].includes(view);
+
   return (
     <Theme theme={autoCyberTheme} mode={themeMode}>
       <AppShell
         variant="elevated"
         height="fill"
-        contentPadding={5}
+        contentPadding={isDesktop ? 5 : 4}
         mobileNav={false}
         sideNav={isDesktop ? sideNavContent : undefined}
         topNav={
           <TopNav
+            startContent={
+              !isDesktop && !isPrimaryMobileView ? (
+                <Button
+                  label="Back"
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => handleNavigate("dashboard")}
+                />
+              ) : undefined
+            }
             heading={<Text weight="semibold">{VIEW_TITLES[view]}</Text>}
             endContent={
               <HStack gap={2} align="center">
@@ -188,7 +207,7 @@ function AppInner({ isDesktop }: { isDesktop: boolean }) {
                 <Button label={THEME_LABELS[themeMode]} variant="secondary" size="sm" onClick={cycleTheme} />
                 <Button
                   label="Add Note"
-                  variant="ghost"
+                  variant="secondary"
                   size="sm"
                   onClick={() => {
                     handleNavigate("notes");
@@ -201,22 +220,27 @@ function AppInner({ isDesktop }: { isDesktop: boolean }) {
         }
       >
         <Center axis="horizontal" width="100%">
-          <VStack
-            maxWidth={1120}
-            width="100%"
-            gap={6}
-            paddingBlockEnd={isDesktop ? 0 : 10}
+          <div
+            ref={topAnchorRef}
+            style={{
+              width: "100%",
+              maxWidth: 1120,
+              paddingBottom: isDesktop ? 24 : 112,
+              cursor: "default",
+            }}
           >
-            {view === "dashboard" && (
-              <OverviewView
-                roadmapDone={roadmapDone}
-                roadmapTotal={allRoadmapIds.length}
-                notesCount={notes.length}
-                taraCount={taraRows.length}
-                bestScore={bestScore}
-                onNavigate={handleNavigate}
-              />
-            )}
+            <VStack width="100%" gap={6}>
+              {view === "dashboard" && (
+                <OverviewView
+                  roadmapDone={roadmapDone}
+                  roadmapTotal={allRoadmapIds.length}
+                  notesCount={notes.length}
+                  taraCount={taraRows.length}
+                  bestScore={bestScore}
+                  themeMode={themeMode}
+                  onNavigate={handleNavigate}
+                />
+              )}
             {view === "roadmap" && (
               <RoadmapView
                 doneMap={doneMap}
@@ -243,7 +267,8 @@ function AppInner({ isDesktop }: { isDesktop: boolean }) {
               <PracticeView bestScore={bestScore} onUpdateBest={handleUpdateBest} />
             )}
             {view === "portfolio" && <ProfileView onNavigate={handleNavigate} />}
-          </VStack>
+            </VStack>
+          </div>
         </Center>
       </AppShell>
       {!isDesktop && <MobilePillNav activeView={view} onNavigate={handleNavigate} />}

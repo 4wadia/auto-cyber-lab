@@ -79,21 +79,25 @@ export function PracticeView({ bestScore, onUpdateBest }: PracticeProps) {
           }}
         >
           <SegmentedControlItem value="quiz" label="Quiz" />
-          <SegmentedControlItem value="flashcards" label="Cards" />
+          <SegmentedControlItem value="flashcards" label="Flashcards" />
           <SegmentedControlItem value="bugs" label="Spot Bug" />
         </SegmentedControl>
-        <Selector
-          label="Filter topic"
-          isLabelHidden
-          options={TOPICS}
-          value={topic}
-          onChange={(v) => {
-            const next = v ?? "all";
-            setTopic(next);
-            rebuild(next);
-          }}
-        />
-        <Button label="Shuffle" variant="secondary" onClick={() => rebuild(topic)} />
+        {mode !== "bugs" && (
+          <>
+            <Selector
+              label="Filter topic"
+              isLabelHidden
+              options={TOPICS}
+              value={topic}
+              onChange={(v) => {
+                const next = v ?? "all";
+                setTopic(next);
+                rebuild(next);
+              }}
+            />
+            <Button label="Shuffle" variant="secondary" onClick={() => rebuild(topic)} />
+          </>
+        )}
       </HStack>
 
       {mode === "quiz" && (
@@ -125,19 +129,28 @@ export function PracticeView({ bestScore, onUpdateBest }: PracticeProps) {
                 </Text>
               </HStack>
               <Heading level={2}>
-                <RichText text={current.q} />
+                <RichText text={current.q} inline />
               </Heading>
               <VStack gap={2}>
                 {current.options.map((opt, i) => {
                   const isCorrect = picked !== null && i === current.ans;
                   const isWrong = picked === i && i !== current.ans;
+                  const isLocked = picked !== null;
+                  const borderColor = isCorrect
+                    ? "var(--color-border-green, #0d8626)"
+                    : isWrong
+                      ? "var(--color-border-red, #e3193b)"
+                      : "var(--color-border-control, var(--color-border))";
+                  const bgColor = isCorrect
+                    ? "var(--color-success-muted)"
+                    : isWrong
+                      ? "var(--color-error-muted)"
+                      : "var(--color-background-card)";
                   return (
-                    <Button
+                    <button
                       key={opt}
-                      label={opt}
-                      variant={isCorrect ? "primary" : isWrong ? "destructive" : "secondary"}
-                      width="100%"
-                      isDisabled={picked !== null && !isCorrect && !isWrong}
+                      type="button"
+                      disabled={isLocked}
                       onClick={() => {
                         if (picked !== null) return;
                         setPicked(i);
@@ -145,9 +158,25 @@ export function PracticeView({ bestScore, onUpdateBest }: PracticeProps) {
                           setScore((s) => s + 1);
                         }
                       }}
+                      style={{
+                        width: "100%",
+                        textAlign: "left",
+                        whiteSpace: "normal",
+                        lineHeight: 1.45,
+                        padding: "12px 16px",
+                        borderRadius: "var(--radius-element, 8px)",
+                        border: `1.5px solid ${borderColor}`,
+                        background: bgColor,
+                        color: "var(--color-text-primary)",
+                        opacity: isLocked && !isCorrect && !isWrong ? 0.65 : 1,
+                        font: "inherit",
+                        fontWeight: isCorrect ? 600 : 400,
+                        cursor: isLocked ? "default" : "pointer",
+                        WebkitTapHighlightColor: "transparent",
+                      }}
                     >
-                      <RichText text={opt} />
-                    </Button>
+                      <RichText text={opt} inline />
+                    </button>
                   );
                 })}
               </VStack>
@@ -156,7 +185,7 @@ export function PracticeView({ bestScore, onUpdateBest }: PracticeProps) {
                   <VStack gap={3}>
                     <Text as="p" display="block">
                       <Text weight="semibold">{picked === current.ans ? "Correct. " : "Not quite. "}</Text>
-                      <RichText text={current.exp} />
+                      <RichText text={current.exp} inline />
                     </Text>
                     <Button
                       label={qIdx + 1 === deck.length ? "View Score" : "Next Question"}
@@ -179,17 +208,17 @@ export function PracticeView({ bestScore, onUpdateBest }: PracticeProps) {
       )}
 
       {mode === "flashcards" && current && (
-        <VStack gap={4} align="center">
-          <Card padding={6} elevation="low" width="100%" maxWidth={680}>
+        <VStack gap={4}>
+          <Card padding={6} elevation="low" width="100%">
             <VStack gap={4} align="center">
               <Text type="label" color="accent">{flipped ? "Answer" : current.topic}</Text>
               {flipped ? (
                 <Text type="large" justify="center" as="p" display="block">
-                  <RichText text={`${current.options[current.ans]}: ${current.exp}`} />
+                  <RichText text={`${current.options[current.ans]}: ${current.exp}`} inline />
                 </Text>
               ) : (
                 <Heading level={2} justify="center">
-                  <RichText text={current.q} />
+                  <RichText text={current.q} inline />
                 </Heading>
               )}
               <Button
@@ -199,7 +228,7 @@ export function PracticeView({ bestScore, onUpdateBest }: PracticeProps) {
               />
             </VStack>
           </Card>
-          <HStack gap={4} align="center">
+          <HStack gap={4} align="center" justify="center">
             <Button
               label="Previous"
               variant="secondary"
@@ -242,18 +271,24 @@ export function PracticeView({ bestScore, onUpdateBest }: PracticeProps) {
                       onClick={() => setOpenBugs((prev) => ({ ...prev, [b.id]: !isOpen }))}
                     />
                   </HStack>
-                  <CodeBlock code={b.code.trim()} width="100%" language={b.topic.includes("Python") ? "python" : "c"} />
+                  <CodeBlock
+                    code={b.code.trim()}
+                    title="Snippet"
+                    width="100%"
+                    isWrapped
+                    language={b.topic.includes("Python") ? "python" : "c"}
+                  />
                   {isOpen && (
                     <Card variant="muted" padding={3}>
                       <VStack gap={2}>
                         <Text as="p" display="block">
                           <Text weight="semibold">Flaw: </Text>
-                          <RichText text={b.bug} />
+                          <RichText text={b.bug} inline />
                         </Text>
                         <Divider />
                         <Text as="p" display="block">
                           <Text weight="semibold">Hardened Fix: </Text>
-                          <RichText text={b.fix} />
+                          <RichText text={b.fix} inline />
                         </Text>
                       </VStack>
                     </Card>

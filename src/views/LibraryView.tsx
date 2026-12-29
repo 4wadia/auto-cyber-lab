@@ -127,7 +127,7 @@ export function LibraryView() {
                               columns={s.table.headers.map((h) => ({
                                 key: h,
                                 header: h,
-                                renderCell: (item: Record<string, string>) => <RichText text={item[h] ?? ""} />,
+                                renderCell: (item: Record<string, string>) => <RichText text={item[h] ?? ""} inline />,
                               }))}
                             />
                           ) : (
@@ -142,7 +142,7 @@ export function LibraryView() {
                                         {s.table!.headers.slice(1).map((h, hi) => (
                                           <Text key={h} type="supporting" display="block">
                                             <Text color="secondary">{h}: </Text>
-                                            <RichText text={row[hi + 1] ?? ""} />
+                                            <RichText text={row[hi + 1] ?? ""} inline />
                                           </Text>
                                         ))}
                                       </VStack>
@@ -155,7 +155,9 @@ export function LibraryView() {
                         {s.code && (
                           <CodeBlock
                             code={s.code.trim()}
+                            title="Example"
                             width="100%"
+                            isWrapped
                             language={s.code.includes("import can") ? "python" : "c"}
                           />
                         )}
@@ -170,7 +172,8 @@ export function LibraryView() {
                           </Text>
                           {g.questions.map((qq) => (
                             <Text key={qq} as="p" display="block">
-                              <RichText text={`- ${qq}`} />
+                              <Text color="secondary">{"• "}</Text>
+                              <RichText text={qq} inline />
                             </Text>
                           ))}
                         </VStack>
@@ -208,28 +211,32 @@ export function LibraryView() {
           {books.map((b) => {
             const url = safeUrl(b.url);
             return (
-              <Card key={b.title} padding={4} elevation="low">
-                <VStack gap={2}>
-                  <HStack justify="between" align="center" wrap="wrap" gap={2}>
-                    <Badge variant="neutral" label={b.category} />
-                    <Text type="code" color="secondary">
-                      {b.tag}
-                    </Text>
-                  </HStack>
-                  <Heading level={3}>{b.title}</Heading>
-                  <Text type="supporting" color="secondary">
-                    by {b.author}
-                  </Text>
-                  <Text as="p" display="block">
-                    {b.why}
-                  </Text>
-                  {url ? (
-                    <Button label="Open resource" variant="secondary" size="sm" href={url} target="_blank" rel="noopener" />
-                  ) : (
+              <Card key={b.title} padding={4} elevation="low" height="100%">
+                <VStack gap={3} height="100%" justify="between">
+                  <VStack gap={2}>
+                    <HStack justify="between" align="center" wrap="wrap" gap={2}>
+                      <Badge variant="neutral" label={b.category} />
+                      <Text type="supporting" color="secondary">
+                        {b.tag}
+                      </Text>
+                    </HStack>
+                    <Heading level={3}>{b.title}</Heading>
                     <Text type="supporting" color="secondary">
-                      Print / O'Reilly / library
+                      by {b.author}
                     </Text>
-                  )}
+                    <Text as="p" display="block">
+                      {b.why}
+                    </Text>
+                  </VStack>
+                  <HStack>
+                    {url ? (
+                      <Button label="Open resource" variant="secondary" size="sm" href={url} target="_blank" rel="noopener" />
+                    ) : (
+                      <Text type="supporting" color="secondary">
+                        Print / O'Reilly / library
+                      </Text>
+                    )}
+                  </HStack>
                 </VStack>
               </Card>
             );

@@ -82,25 +82,24 @@ export function mountHairlineEcu(
   const bag = HL.disposer();
   svg.replaceChildren();
   svg.setAttribute("viewBox", "0 0 400 320");
-  svg.setAttribute("class", "hl-svg");
 
   let spread = initialSpread;
   const restZ = (i: number) => i * spread;
 
-  // Camera fitted to the maximum lifted top slab and reflection so nothing clips 400x320.
-  const C = HL.Cam(45, 0.5, 1.88);
+  // Camera fitted tightly inside 400x320 with generous legibility and zero dead top band.
+  const C = HL.Cam(45, 0.5, 2.04);
   HL.fit(
     C,
     [
-      [-W, -D, -12],
+      [-W, -D, -10],
       [W, -D, 0],
       [-W, D, 0],
       [W, D, 0],
-      [-W, -D, 2 * 36 + T + LIFT],
-      [W, D, 2 * 36 + T + LIFT],
+      [-W, -D, 2 * spread + T + LIFT],
+      [W, D, 2 * spread + T + LIFT],
     ],
     200,
-    172
+    162
   );
   const P = HL.proj(C);
   const front = HL.facing(C);

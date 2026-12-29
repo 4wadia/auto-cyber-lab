@@ -56,42 +56,51 @@ export function ProfileView({ onNavigate }: { onNavigate: (v: ViewId) => void })
       <VStack gap={2}>
         <Text type="label" color="secondary">Projects</Text>
         <Grid columns={{ minWidth: 280, max: 2 }} gap={4}>
-          <Card padding={4} elevation="low">
-            <VStack gap={3}>
-              <Text type="label" color="accent">Automotive Security</Text>
-              <Heading level={3}>UDS ECU Simulator &amp; Security Testing</Heading>
-              <Text type="supporting" color="secondary">
-                Python, C, <Code size="inherit">python-can</Code>, <Code size="inherit">pytest</Code>, SocketCAN
-              </Text>
-              <VStack gap={1.5}>
-                <Text as="p" display="block">- Simulated ECU on virtual CAN with 4 ISO 14229 services and positive/negative (NRC) responses.</Text>
-                <Text as="p" display="block">- 12 automated <Code size="inherit">pytest</Code> tests covering valid, invalid, locked, and unlocked access paths.</Text>
-                <Text as="p" display="block">- Brute-forced a 2-byte <Code size="inherit">SecurityAccess</Code> key on a C variant, then added attempt limits &amp; exponential lockout (<Code size="inherit">NRC 0x37</Code>).</Text>
-                <Text as="p" display="block">- Applied ISO/SAE 21434 TARA concepts to unauthorized diagnostic access.</Text>
+          <Card padding={4} elevation="low" height="100%">
+            <VStack gap={3} height="100%" justify="between">
+              <VStack gap={3}>
+                <Text type="label" color="accent">Automotive Security</Text>
+                <Heading level={3}>UDS ECU Simulator &amp; Security Testing</Heading>
+                <Text type="supporting" color="secondary">
+                  Python, C, <Code size="inherit">python-can</Code>, <Code size="inherit">pytest</Code>, SocketCAN
+                </Text>
+                <VStack gap={1.5}>
+                  <Text as="p" display="block">- Simulated ECU on virtual CAN with 4 ISO 14229 services and positive/negative (NRC) responses.</Text>
+                  <Text as="p" display="block">- 12 automated <Code size="inherit">pytest</Code> tests covering valid, invalid, locked, and unlocked access paths.</Text>
+                  <Text as="p" display="block">- Brute-forced a 2-byte <Code size="inherit">SecurityAccess</Code> key on a C variant, then added attempt limits &amp; exponential lockout (<Code size="inherit">NRC 0x37</Code>).</Text>
+                  <Text as="p" display="block">- Applied ISO/SAE 21434 TARA concepts to unauthorized diagnostic access.</Text>
+                </VStack>
               </VStack>
-              <Button
-                label="Open Repository"
-                variant="secondary"
-                href="https://github.com/WAZSAM/UDS_HIL_ECU_SIMULATOR"
-                target="_blank"
-                rel="noopener"
-              />
+              <HStack gap={2} wrap="wrap">
+                <Button
+                  label="Open Repository"
+                  variant="secondary"
+                  href="https://github.com/WAZSAM/UDS_HIL_ECU_SIMULATOR"
+                  target="_blank"
+                  rel="noopener"
+                />
+                <Button label="Try Browser UDS Lab" variant="primary" onClick={() => onNavigate("uds-lab")} />
+              </HStack>
             </VStack>
           </Card>
 
-          <Card padding={4} elevation="low">
-            <VStack gap={3}>
-              <Text type="label" color="accent">Full-Stack Web</Text>
-              <Heading level={3}>Sentinel: Uptime Monitoring</Heading>
-              <Text type="supporting" color="secondary">
-                Next.js 16, React 19, Tailwind CSS v4, TanStack Query, Recharts, Bun
-              </Text>
-              <VStack gap={1.5}>
-                <Text as="p" display="block">- Full frontend for HTTP/HTTPS, TCP, and Ping checks with 24h/7d/30d dashboards and latency trends.</Text>
-                <Text as="p" display="block">- Incident state flow (Detected to Investigating to Resolved) with <Code size="inherit">better-auth</Code> on PostgreSQL/Elysia.js.</Text>
-                <Text as="p" display="block">- Email, Webhook, Slack, and Discord alerting integrations.</Text>
+          <Card padding={4} elevation="low" height="100%">
+            <VStack gap={3} height="100%" justify="between">
+              <VStack gap={3}>
+                <Text type="label" color="accent">Full-Stack Web</Text>
+                <Heading level={3}>Sentinel: Uptime Monitoring</Heading>
+                <Text type="supporting" color="secondary">
+                  Next.js 16, React 19, Tailwind CSS v4, TanStack Query, Recharts, Bun
+                </Text>
+                <VStack gap={1.5}>
+                  <Text as="p" display="block">- Full frontend for HTTP/HTTPS, TCP, and Ping checks with 24h/7d/30d dashboards and latency trends.</Text>
+                  <Text as="p" display="block">- Incident state flow (Detected to Investigating to Resolved) with <Code size="inherit">better-auth</Code> on PostgreSQL/Elysia.js.</Text>
+                  <Text as="p" display="block">- Email, Webhook, Slack, and Discord alerting integrations.</Text>
+                </VStack>
               </VStack>
-              <Button label="Try Browser UDS Lab" variant="secondary" onClick={() => onNavigate("uds-lab")} />
+              <HStack>
+                <Button label="View GitHub" variant="secondary" href="https://github.com/WAZSAM" target="_blank" rel="noopener" />
+              </HStack>
             </VStack>
           </Card>
         </Grid>

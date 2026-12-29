@@ -138,7 +138,7 @@ export function NotesView({
               onToast("Exported notes JSON.");
             }}
           />
-          <Button label="Import JSON" variant="ghost" onClick={() => fileRef.current?.click()} />
+          <Button label="Import JSON" variant="secondary" onClick={() => fileRef.current?.click()} />
           <input
             ref={fileRef}
             type="file"
@@ -196,14 +196,14 @@ export function NotesView({
                           {href}
                         </Link>
                       )}
-                      <CodeBlock code={n.body.trim()} width="100%" hasLanguageLabel={false} />
+                      <CodeBlock code={n.body.trim()} title="Note" width="100%" isWrapped hasLanguageLabel={false} />
                       <Divider />
                       <HStack justify="between" align="center">
                         <Text type="supporting" color="secondary">
                           Saved locally
                         </Text>
-                        <HStack gap={1}>
-                          <Button label="Edit" variant="ghost" size="sm" onClick={() => openEdit(n)} />
+                        <HStack gap={2}>
+                          <Button label="Edit" variant="secondary" size="sm" onClick={() => openEdit(n)} />
                           <Button
                             label="Delete"
                             variant="destructive"
@@ -231,60 +231,62 @@ export function NotesView({
             <Card key={c.title} padding={4} elevation="low">
               <VStack gap={3}>
                 <Heading level={3}>{c.title}</Heading>
-                <CodeBlock code={c.content.trim()} width="100%" hasLanguageLabel={false} />
+                <CodeBlock code={c.content.trim()} title="Reference" width="100%" isWrapped hasLanguageLabel={false} />
               </VStack>
             </Card>
           ))}
         </VStack>
       )}
 
-      <Dialog isOpen={isComposerOpen} onOpenChange={onComposerOpenChange} width={560} purpose="form" padding={5}>
-        <VStack gap={4}>
-          <DialogHeader
-            title={editingId ? "Edit Note" : "Add Note"}
-            onOpenChange={onComposerOpenChange}
-            hasDivider
-          />
-          <form onSubmit={handleSubmit}>
-            <VStack gap={3}>
-              <Grid columns={{ minWidth: 200, max: 2 }} gap={3}>
+      <Dialog isOpen={isComposerOpen} onOpenChange={onComposerOpenChange} width={560} purpose="form" padding={0}>
+        <Card padding={5} elevation="high">
+          <VStack gap={4}>
+            <DialogHeader
+              title={editingId ? "Edit Note" : "Add Note"}
+              onOpenChange={onComposerOpenChange}
+              hasDivider
+            />
+            <form onSubmit={handleSubmit}>
+              <VStack gap={3}>
+                <Grid columns={{ minWidth: 200, max: 2 }} gap={3}>
+                  <TextInput
+                    label="Title"
+                    isRequired
+                    placeholder="ISO-TP Flow Control Notes"
+                    value={title}
+                    onChange={setTitle}
+                  />
+                  <Selector
+                    label="Topic"
+                    options={TOPICS}
+                    value={topic}
+                    onChange={(v) => setTopic(v ?? TOPICS[0])}
+                  />
+                </Grid>
                 <TextInput
-                  label="Title"
+                  label="Resource URL"
+                  type="url"
+                  isOptional
+                  placeholder="https://..."
+                  value={url}
+                  onChange={setUrl}
+                />
+                <TextArea
+                  label="Content & Commands"
                   isRequired
-                  placeholder="ISO-TP Flow Control Notes"
-                  value={title}
-                  onChange={setTitle}
+                  rows={7}
+                  placeholder="Write summaries, candump commands, NRC takeaways, or interview points"
+                  value={body}
+                  onChange={setBody}
                 />
-                <Selector
-                  label="Topic"
-                  options={TOPICS}
-                  value={topic}
-                  onChange={(v) => setTopic(v ?? TOPICS[0])}
-                />
-              </Grid>
-              <TextInput
-                label="Resource URL"
-                type="url"
-                isOptional
-                placeholder="https://..."
-                value={url}
-                onChange={setUrl}
-              />
-              <TextArea
-                label="Content & Commands"
-                isRequired
-                rows={7}
-                placeholder="Write summaries, candump commands, NRC takeaways, or interview points"
-                value={body}
-                onChange={setBody}
-              />
-              <HStack justify="end" gap={2}>
-                <Button label="Cancel" variant="secondary" onClick={() => onComposerOpenChange(false)} />
-                <Button label="Save" type="submit" variant="primary" />
-              </HStack>
-            </VStack>
-          </form>
-        </VStack>
+                <HStack justify="end" gap={2}>
+                  <Button label="Cancel" variant="secondary" onClick={() => onComposerOpenChange(false)} />
+                  <Button label="Save" type="submit" variant="primary" />
+                </HStack>
+              </VStack>
+            </form>
+          </VStack>
+        </Card>
       </Dialog>
     </VStack>
   );
