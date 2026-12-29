@@ -290,8 +290,9 @@
       const f = (p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`;
       return {
         top: `M${f(top[0])} L${f(top[1])} L${f(top[2])} L${f(top[3])} Z`,
-        side: `M${f(top[1])} L${f(bot[0])} L${f(bot[1])} L${f(bot[2])} L${f(top[3])}`,
-        crease: `M${f(top[2])} L${f(bot[1])}`,
+        sideL: `M${f(top[3])} L${f(top[2])} L${f(bot[1])} L${f(bot[2])} Z`,
+        sideR: `M${f(top[2])} L${f(top[1])} L${f(bot[0])} L${f(bot[1])} Z`,
+        rim: `M${f(top[3])} L${f(top[2])} L${f(top[1])}`,
       };
     }
 
@@ -303,20 +304,21 @@
         const p = slabPath(88, 60, z, 11);
         const hi = activeIdx === i || (activeIdx === -1 && i === 2);
         const stroke = hi ? "var(--hl-hi)" : "var(--hl-sil)";
-        const sw = hi ? "1.65" : "1.15";
-        parts.push(`<path d="${p.side}" stroke="var(--hl-crease)" stroke-width="1" stroke-linejoin="round"/>`);
-        parts.push(`<path d="${p.crease}" stroke="var(--hl-crease)" stroke-width="1"/>`);
+        const sw = hi ? "1.6" : "1.1";
+        parts.push(`<path d="${p.sideL}" fill="var(--hl-side-l)" stroke="var(--hl-crease)" stroke-width="0.9" stroke-linejoin="round"/>`);
+        parts.push(`<path d="${p.sideR}" fill="var(--hl-side-r)" stroke="var(--hl-crease)" stroke-width="0.9" stroke-linejoin="round"/>`);
         parts.push(`<path d="${p.top}" fill="var(--surface)" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/>`);
-        // Minimal pin ticks along front edge (geometry only, zero text labels inside drawing)
         if (i === 2) {
           for (let k = -60; k <= 60; k += 24) {
             const a = iso(k, 60, z);
             const b = iso(k, 74, z - 2);
-            parts.push(`<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="${hi ? "var(--hl-hi)" : "var(--hl-sil)"}" stroke-width="1.2" stroke-linecap="round"/>`);
+            parts.push(`<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="${hi ? "var(--hl-hi)" : "var(--hl-sil)"}" stroke-width="1.25" stroke-linecap="round"/>`);
           }
-          // Subtle inner die outline
           const d = slabPath(38, 26, z + 0.5, 0);
-          parts.push(`<path d="${d.top}" stroke="${hi ? "var(--hl-hi)" : "var(--hl-crease)"}" stroke-width="1" stroke-linejoin="round"/>`);
+          parts.push(`<path d="${d.top}" fill="var(--surface-sunk)" stroke="${hi ? "var(--hl-hi)" : "var(--hl-crease)"}" stroke-width="1" stroke-linejoin="round"/>`);
+          const t1 = iso(-24, 0, z + 0.5), t2 = iso(-8, 0, z + 0.5), t3 = iso(0, -11, z + 0.5), t4 = iso(10, 12, z + 0.5), t5 = iso(18, 0, z + 0.5), t6 = iso(26, 0, z + 0.5);
+          const wf = [t1, t2, t3, t4, t5, t6].map((pt) => `${pt[0].toFixed(1)},${pt[1].toFixed(1)}`).join(" ");
+          parts.push(`<polyline points="${wf}" stroke="${hi ? "var(--hl-hi)" : "var(--hl-sil)"}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>`);
         }
       });
       svg.innerHTML = parts.join("");
