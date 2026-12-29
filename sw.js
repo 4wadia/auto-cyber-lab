@@ -1,17 +1,17 @@
 /* AutoCyberLab Service Worker: network-first for code so HTML/CSS/JS stay in sync */
-const CACHE_NAME = "autocyberlab-v10";
+const CACHE_NAME = "autocyberlab-v11";
 const ASSETS = [
   "./",
   "./index.html",
-  "./styles.css?v=10",
-  "./data.js?v=10",
-  "./library.js?v=10",
-  "./app.js?v=10",
+  "./styles.css?v=11",
+  "./data.js?v=11",
+  "./library.js?v=11",
+  "./app.js?v=11",
   "./manifest.webmanifest",
-  "./icon.svg?v=10",
-  "./icon-192.png?v=10",
-  "./icon-512.png?v=10",
-  "./icon-512-maskable.png?v=10",
+  "./icon.svg?v=11",
+  "./icon-192.png?v=11",
+  "./icon-512.png?v=11",
+  "./icon-512-maskable.png?v=11",
 ];
 
 self.addEventListener("install", (event) => {

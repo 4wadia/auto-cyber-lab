@@ -26,11 +26,6 @@
   /* ---------- Theme Toggle (System / Light / Dark) ---------- */
   const THEME_MODES = ["system", "light", "dark"];
   const THEME_LABELS = { system: "System", light: "Light", dark: "Dark" };
-  const THEME_ICONS = {
-    system: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="8.25"/><path d="M12 3.75a8.25 8.25 0 0 1 0 16.5V3.75Z" fill="currentColor" stroke="none"/></svg>',
-    light: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M3 12h2M19 12h2M5.6 18.4L7 17M17 7l1.4-1.4"/></svg>',
-    dark: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"><path d="M20.2 14.1A8.25 8.25 0 1 1 9.9 3.8a6.6 6.6 0 0 0 10.3 10.3Z"/></svg>',
-  };
 
   function applyTheme(mode) {
     const clean = THEME_MODES.includes(mode) ? mode : "system";
@@ -38,9 +33,7 @@
     else document.documentElement.setAttribute("data-theme", clean);
     try { localStorage.setItem(LS.theme, clean); } catch {}
     const lbl = document.getElementById("themeLabel");
-    const ico = document.getElementById("themeIcon");
     if (lbl) lbl.textContent = THEME_LABELS[clean];
-    if (ico) ico.innerHTML = THEME_ICONS[clean];
   }
 
   /* ---------- Fluid Spring Physics Engine (velocity-preserving & interruptible) ---------- */

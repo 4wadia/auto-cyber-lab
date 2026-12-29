@@ -1,27 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#0b3b96"/>
-      <stop offset="52%" stop-color="#0057d8"/>
-      <stop offset="100%" stop-color="#091529"/>
-    </linearGradient>
-    <linearGradient id="shield" x1="0.2" y1="0" x2="0.8" y2="1">
-      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.34"/>
-      <stop offset="100%" stop-color="#a8ccff" stop-opacity="0.16"/>
-    </linearGradient>
-    <linearGradient id="core" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#ffffff"/>
-      <stop offset="100%" stop-color="#e3eeff"/>
+      <stop offset="0%" stop-color="#141820"/>
+      <stop offset="100%" stop-color="#0b0d12"/>
     </linearGradient>
   </defs>
-  <!-- Full-bleed unmasked square background (system applies concentric masking) -->
   <rect width="512" height="512" fill="url(#bg)"/>
-  <!-- Layer 1: Shield silhouette (translucent depth layer) -->
-  <path d="M256 76c-46 28-92 40-132 46-12 2-20 12-20 24v94c0 98 62 164 142 194 6 2 14 2 20 0 80-30 142-96 142-194v-94c0-12-8-22-20-24-40-6-86-18-132-46Z"
-        fill="url(#shield)"/>
-  <!-- Layer 2: Overlapping rounded ECU core die (crisp solid foreground) -->
-  <rect x="166" y="168" width="180" height="170" rx="42" fill="url(#core)"/>
-  <!-- Layer 3: Diagnostic CAN signal pulse inside the core -->
-  <path d="M196 254h26l16-42 28 84 19-54 12 12h19"
-        fill="none" stroke="#004ec4" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="256" y="314" text-anchor="middle"
+        font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
+        font-size="210" font-weight="700" letter-spacing="-8" fill="#f1f3f6">AC</text>
+  <rect x="176" y="356" width="160" height="10" rx="5" fill="#1e6bff"/>
 </svg>
