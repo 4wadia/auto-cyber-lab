@@ -286,7 +286,7 @@ code {
   width: 36px;
   height: 36px;
   border: 0;
-  border-radius: var(--r-pill);
+  border-radius: var(--r-sm);
   background: transparent;
   color: var(--ink-2);
   cursor: pointer;
@@ -321,7 +321,7 @@ code {
 .brand-mark {
   width: 32px;
   height: 32px;
-  border-radius: var(--r-pill);
+  border-radius: var(--r-sm);
   background: var(--accent);
   color: #ffffff;
   display: grid;
@@ -492,7 +492,7 @@ code {
 .view-lead { margin-top: var(--s-2); }
 .view-head-row { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--s-4); flex-wrap: wrap; }
 
-/* ---------- Buttons (clean capsule pills, zero ripple/bounce bloat) ---------- */
+/* ---------- Buttons ---------- */
 .btn-row { display: flex; flex-wrap: wrap; gap: var(--s-2); align-items: center; }
 .btn {
   display: inline-flex;
@@ -503,7 +503,7 @@ code {
   min-width: 44px;
   padding: 0 var(--s-5);
   border: 1px solid transparent;
-  border-radius: var(--r-pill);
+  border-radius: var(--r-sm);
   font: 500 0.9375rem / 1 var(--font);
   cursor: pointer;
   text-decoration: none !important;
@@ -526,7 +526,7 @@ code {
   min-width: 44px;
   padding: 0 var(--s-3);
   border: 1px solid var(--hairline);
-  border-radius: var(--r-pill);
+  border-radius: var(--r-sm);
   background: var(--surface);
   color: var(--ink);
   font: 500 0.8125rem / 1 var(--font);
@@ -663,7 +663,7 @@ button.list-row:active { background: var(--surface-sunk); }
   background: var(--surface);
   border: 1px solid var(--hairline);
   padding: 6px 8px 6px var(--s-4);
-  border-radius: var(--r-pill);
+  border-radius: var(--r-md);
 }
 .switch {
   position: relative;
@@ -697,9 +697,9 @@ button.list-row:active { background: var(--surface-sunk); }
 .field {
   width: 100%;
   min-height: 40px;
-  padding: 0 var(--s-4);
+  padding: 0 var(--s-3);
   border: 1px solid var(--hairline-strong);
-  border-radius: var(--r-pill);
+  border-radius: var(--r-sm);
   background: var(--surface);
   color: var(--ink);
   font: 400 0.9375rem / 1.25 var(--font);
@@ -795,8 +795,8 @@ details.guide-card[open] .guide-chev { transform: rotate(90deg); }
 .topic-pill {
   font-size: 0.75rem;
   font-weight: 500;
-  padding: 2px 10px;
-  border-radius: var(--r-pill);
+  padding: 2px 8px;
+  border-radius: 6px;
   background: var(--surface-sunk);
   color: var(--ink-2);
 }
@@ -818,9 +818,9 @@ details.guide-card[open] .guide-chev { transform: rotate(90deg); }
 .chip-grid { display: flex; flex-wrap: wrap; gap: 6px; }
 .chip {
   min-height: 32px;
-  padding: 5px 12px;
+  padding: 5px 10px;
   border: 1px solid var(--hairline);
-  border-radius: var(--r-pill);
+  border-radius: 6px;
   background: var(--surface-sunk);
   color: var(--ink);
   font: 500 0.75rem / 1.2 var(--font-mono);
@@ -887,7 +887,7 @@ details.guide-card[open] .guide-chev { transform: rotate(90deg); }
 .risk-4 { background: var(--high-bg); color: var(--high-text); }
 .risk-5 { background: var(--bad-bg); color: var(--bad-text); }
 .matrix-legend { display: flex; flex-wrap: wrap; gap: var(--s-2); }
-.leg { font-family: var(--font-mono); font-size: 0.75rem; font-weight: 500; padding: 3px 10px; border-radius: var(--r-pill); }
+.leg { font-family: var(--font-mono); font-size: 0.75rem; font-weight: 500; padding: 3px 8px; border-radius: 6px; }
 
 .table-card { padding: 0; overflow: hidden; }
 .table-wrap { overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
@@ -895,10 +895,10 @@ details.guide-card[open] .guide-chev { transform: rotate(90deg); }
 .data-table th, .data-table td { border-bottom: 1px solid var(--hairline); padding: var(--s-3); text-align: left; vertical-align: top; }
 .data-table tr:last-child td { border-bottom: 0; }
 .data-table th { font-size: 0.75rem; font-weight: 600; color: var(--ink-2); white-space: nowrap; }
-.risk-badge { display: inline-block; font-family: var(--font-mono); font-size: 0.75rem; font-weight: 600; padding: 2px 9px; border-radius: var(--r-pill); }
+.risk-badge { display: inline-block; font-family: var(--font-mono); font-size: 0.75rem; font-weight: 600; padding: 2px 8px; border-radius: 6px; }
 
 /* ---------- Quiz & Flashcards ---------- */
-.score-pill { background: var(--surface); border: 1px solid var(--hairline); border-radius: var(--r-pill); padding: 8px 14px; font-size: 0.8125rem; }
+.score-pill { background: var(--surface); border: 1px solid var(--hairline); border-radius: var(--r-sm); padding: 8px 14px; font-size: 0.8125rem; }
 .quiz-q { font-size: 1.125rem; font-weight: 600; margin: var(--s-3) 0 var(--s-4); }
 .quiz-opts { display: flex; flex-direction: column; gap: var(--s-2); }
 .quiz-opt {
@@ -907,8 +907,8 @@ details.guide-card[open] .guide-chev { transform: rotate(90deg); }
   background: var(--surface-sunk);
   color: var(--ink);
   border: 1px solid var(--hairline);
-  border-radius: var(--r-pill);
-  padding: var(--s-3) var(--s-5);
+  border-radius: var(--r-md);
+  padding: var(--s-3) var(--s-4);
   font: 400 0.9375rem / 1.35 var(--font);
   cursor: pointer;
   transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
@@ -927,7 +927,7 @@ details.guide-card[open] .guide-chev { transform: rotate(90deg); }
 /* ---------- Profile ---------- */
 .bullet-list { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: var(--s-2); font-size: 0.9375rem; color: var(--ink); }
 .tag-cloud { display: flex; flex-wrap: wrap; gap: var(--s-2); }
-.skill-pill { font-family: var(--font-mono); font-size: 0.75rem; background: var(--surface-sunk); color: var(--ink); padding: 6px 12px; border-radius: var(--r-pill); }
+.skill-pill { font-family: var(--font-mono); font-size: 0.75rem; background: var(--surface-sunk); color: var(--ink); padding: 6px 10px; border-radius: 6px; }
 
 /* ---------- Gesture-Driven Sheet ---------- */
 .sheet-backdrop { position: fixed; inset: 0; z-index: 60; background: rgba(0, 0, 0, 0.36); opacity: 0; pointer-events: none; transition: opacity 240ms ease; }
@@ -963,7 +963,7 @@ details.guide-card[open] .guide-chev { transform: rotate(90deg); }
   transform: translate(-50%, 12px);
   background: var(--ink);
   color: var(--bg);
-  border-radius: var(--r-pill);
+  border-radius: var(--r-md);
   padding: 10px 18px;
   font-size: 0.8125rem;
   font-weight: 500;
