@@ -120,7 +120,7 @@ export function CanLabView({ onToast }: { onToast: (msg: string) => void }) {
         <Card padding={4} elevation="low">
           <VStack gap={3}>
             <Heading level={2}>Frame Breakdown</Heading>
-            <List hasDividers density="compact" edge="flush">
+            <List density="compact" edge="flush">
               {[
                 { k: "Arbitration ID", v: `0x${parsed.idHex} (${parsed.id})` },
                 { k: "Frame Type", v: parsed.isExt ? "Extended (29-bit)" : "Standard (11-bit)" },

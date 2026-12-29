@@ -222,7 +222,8 @@ export function TaraView({ rows, onSaveRows, onToast }: TaraProps) {
           {isWide ? (
             <Table<TaraEntry & Record<string, unknown>>
               idKey="id"
-              dividers="rows"
+              dividers="none"
+              isStriped
               density="balanced"
               verticalAlign="top"
               hasHover
@@ -291,7 +292,7 @@ export function TaraView({ rows, onSaveRows, onToast }: TaraProps) {
               ]}
             />
           ) : (
-            <List hasDividers density="balanced" edge="padded">
+            <List density="balanced" edge="padded">
               {rows.map((r) => {
                 const rv = calcRisk(r.impact, r.feasibility);
                 return (

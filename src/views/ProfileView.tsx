@@ -48,7 +48,7 @@ export function ProfileView({ onNavigate }: { onNavigate: (v: ViewId) => void })
       <VStack gap={2}>
         <Text type="label" color="secondary">Details</Text>
         <Card padding={0} elevation="low">
-          <List hasDividers density="balanced" edge="padded">
+          <List density="balanced" edge="padded">
             {isWide ? (
               <>
                 <ListItem label="Location" endContent={<Text weight="medium">Surat, Gujarat (Open to relocate / remote)</Text>} />
@@ -126,7 +126,7 @@ export function ProfileView({ onNavigate }: { onNavigate: (v: ViewId) => void })
       <VStack gap={2}>
         <Text type="label" color="secondary">Certifications</Text>
         <Card padding={0} elevation="low">
-          <List hasDividers density="balanced" edge="padded">
+          <List density="balanced" edge="padded">
             <ListItem
               label="Automotive Cybersecurity with ISO/SAE 21434"
               description="British Standards Institution (BSI), via Coursera"

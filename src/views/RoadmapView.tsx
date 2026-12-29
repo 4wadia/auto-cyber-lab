@@ -59,7 +59,7 @@ export function RoadmapView({ doneMap, onToggle, onReset }: RoadmapProps) {
               </Text>
             </HStack>
             <Card padding={0} elevation="low">
-              <List hasDividers density="balanced" edge="padded">
+              <List density="balanced" edge="padded">
                 {phase.items.map((item) => (
                   <ListItem
                     key={item.id}

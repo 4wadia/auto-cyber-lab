@@ -14,7 +14,7 @@ export const autoCyberTheme = defineTheme({
     neutralStyle: "cool",
     contrast: "standard",
   },
-  radius: { base: 4, multiplier: 1 },
+  radius: { base: 6, multiplier: 1.2 },
   motion: { fast: 140, medium: 220, slow: 480, character: "crisp" },
   tokens: {
     "--color-accent": ["#0057d8", "#2563eb"],
@@ -25,9 +25,13 @@ export const autoCyberTheme = defineTheme({
     "--color-background-card": ["#ffffff", "#1f232b"],
     "--color-background-popover": ["#ffffff", "#252932"],
     "--color-background-muted": ["#eef0f3", "#272c36"],
-    "--color-border": ["rgba(16, 20, 28, 0.08)", "rgba(255, 255, 255, 0.09)"],
+    "--color-border": ["rgba(16, 20, 28, 0.05)", "rgba(255, 255, 255, 0.06)"],
+    "--color-border-control": ["rgba(16, 20, 28, 0.09)", "rgba(255, 255, 255, 0.11)"],
+    "--radius-container": "1.25rem",
+    "--radius-element": "0.75rem",
+    "--radius-inner": "0.5rem",
     "--focus-outline-color": "var(--color-accent)",
-    "--shadow-low": "0 1px 2px light-dark(#10141c0a, #00000040), 0 4px 12px light-dark(#10141c06, #00000024)",
+    "--shadow-low": "0 1px 2px light-dark(rgba(16, 20, 28, 0.04), rgba(0, 0, 0, 0.28)), 0 6px 18px light-dark(rgba(16, 20, 28, 0.05), rgba(0, 0, 0, 0.22))",
   },
   components: {
     button: {
@@ -39,11 +43,12 @@ export const autoCyberTheme = defineTheme({
     card: {
       base: {
         borderRadius: "var(--radius-container)",
+        borderWidth: "0px",
       },
     },
     badge: {
       base: {
-        borderRadius: "6px",
+        borderRadius: "8px",
         fontWeight: "var(--font-weight-medium)",
       },
     },

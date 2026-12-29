@@ -6,7 +6,6 @@ import { Text } from "@astryxdesign/core/Text";
 import { Button } from "@astryxdesign/core/Button";
 import { Card } from "@astryxdesign/core/Card";
 import { List, ListItem } from "@astryxdesign/core/List";
-import { Divider } from "@astryxdesign/core/Divider";
 import { Link } from "@astryxdesign/core/Link";
 import { ACL_DATA } from "../data/curriculum";
 import { EcuDiagram } from "../components/EcuDiagram";
@@ -153,7 +152,7 @@ export function OverviewView({
           Labs and study tools
         </Text>
         <Card padding={0} elevation="low">
-          <List hasDividers density="balanced" edge="padded">
+          <List density="balanced" edge="padded">
             {LAB_ITEMS.map((item) => (
               <ListItem
                 key={item.view}
@@ -188,7 +187,6 @@ export function OverviewView({
         </Card>
       </VStack>
 
-      <Divider />
       <HStack justify="between" align="center" wrap="wrap" gap={3}>
         <Text type="supporting" color="secondary">
           Data stays in your browser localStorage with JSON export and import.

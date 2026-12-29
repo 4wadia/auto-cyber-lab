@@ -15,7 +15,6 @@ import { Table } from "@astryxdesign/core/Table";
 import { List, ListItem } from "@astryxdesign/core/List";
 import { Link } from "@astryxdesign/core/Link";
 import { Button } from "@astryxdesign/core/Button";
-import { Divider } from "@astryxdesign/core/Divider";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { ACL_DATA } from "../data/curriculum";
 import { safeUrl } from "../utils/storage";
@@ -103,7 +102,6 @@ export function LibraryView() {
                   }
                 >
                   <VStack gap={4}>
-                    <Divider />
                     {g.sections.map((s) => (
                       <VStack key={s.heading} gap={2}>
                         <Heading level={4}>{s.heading}</Heading>
@@ -114,7 +112,8 @@ export function LibraryView() {
                           (isWide ? (
                             <Table
                               density="compact"
-                              dividers="rows"
+                              dividers="none"
+                              isStriped
                               verticalAlign="top"
                               idKey="rowId"
                               data={s.table.rows.map((row, ri) => {
@@ -132,7 +131,7 @@ export function LibraryView() {
                             />
                           ) : (
                             <Card variant="muted" padding={0}>
-                              <List hasDividers density="compact" edge="padded">
+                              <List density="compact" edge="padded">
                                 {s.table.rows.map((row, ri) => (
                                   <ListItem
                                     key={ri}
@@ -182,7 +181,6 @@ export function LibraryView() {
 
                     {g.deepLinks.length > 0 && (
                       <VStack gap={2}>
-                        <Divider />
                         <Text type="label" color="secondary">
                           Go deeper (free links)
                         </Text>

@@ -102,29 +102,35 @@ h3 {
   animation: acl-reveal 180ms var(--ease-out) backwards;
 }
 
-/* Seamless Apple-style frosted top bar & tonal sidebar (replaces elevated outer frame) */
+/* Seamless lineless Apple frosted top bar & tonal sidebar (separation by tone + blur) */
 .astryx-app-shell-header {
-  background: color-mix(in srgb, var(--color-background-surface) 80%, transparent);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  border-bottom: 1px solid light-dark(rgba(16, 20, 28, 0.07), rgba(255, 255, 255, 0.08));
+  background: color-mix(in srgb, var(--color-background-surface) 78%, transparent);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  border-bottom: 0;
+  box-shadow: 0 1px 0 light-dark(rgba(16, 20, 28, 0.025), rgba(255, 255, 255, 0.025));
 }
 
 .astryx-app-shell-sidenav {
-  background: color-mix(in srgb, var(--color-background-card) 58%, var(--color-background-surface));
-  border-right: 1px solid light-dark(rgba(16, 20, 28, 0.07), rgba(255, 255, 255, 0.08));
+  background: color-mix(in srgb, var(--color-background-card) 56%, var(--color-background-surface));
+  border-right: 0;
 }
 
-/* Floating Liquid Glass pill navigation bar (functional layer only) */
+/* Remove harsh 1px divider lines inside neutral dialogs & inputs; use soft tonal separation */
+.astryx-card {
+  border-width: 0;
+}
+
+/* Floating Liquid Glass pill navigation bar (lineless glass, depth via blur + shadow + top glow) */
 .acl-pill-nav {
   background: color-mix(in srgb, var(--color-background-card) 78%, transparent);
   backdrop-filter: blur(24px) saturate(180%);
   -webkit-backdrop-filter: blur(24px) saturate(180%);
-  border: 1px solid light-dark(rgba(16, 20, 28, 0.1), rgba(255, 255, 255, 0.14));
+  border: 0;
   box-shadow:
-    inset 0 1px 0 light-dark(rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.14)),
-    0 2px 6px light-dark(rgba(16, 20, 28, 0.06), rgba(0, 0, 0, 0.32)),
-    0 12px 32px light-dark(rgba(16, 20, 28, 0.14), rgba(0, 0, 0, 0.48));
+    inset 0 1px 0 light-dark(rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.16)),
+    0 2px 6px light-dark(rgba(16, 20, 28, 0.05), rgba(0, 0, 0, 0.3)),
+    0 14px 36px light-dark(rgba(16, 20, 28, 0.13), rgba(0, 0, 0, 0.48));
 }
 
 /* On-screen lateral movement uses strong ease-in-out under 300ms */
@@ -168,7 +174,10 @@ h3 {
 
 @media (hover: hover) and (pointer: fine) {
   .acl-choice:hover:not(:disabled) {
-    background-color: var(--color-background-muted) !important;
+    filter: brightness(0.96);
+  }
+  [data-theme="dark"] .acl-choice:hover:not(:disabled) {
+    filter: brightness(1.12);
   }
 }
 

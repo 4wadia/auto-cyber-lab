@@ -4,7 +4,6 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Text } from "@astryxdesign/core/Text";
 import { Button } from "@astryxdesign/core/Button";
-import { Divider } from "@astryxdesign/core/Divider";
 import { mountHairlineEcu, type MountedEcu } from "../hairline/ecuStack";
 
 const STAGE_STYLE: CSSProperties & Record<string, string> = {
@@ -70,8 +69,8 @@ export function EcuDiagram({ themeMode }: EcuDiagramProps) {
   }, []);
 
   return (
-    <Card padding={3} elevation="low">
-      <VStack gap={2}>
+    <Card padding={4} elevation="low">
+      <VStack gap={3}>
         {/* data-hairline="" activates kernel.js's injected SVG stroke/fill stylesheet! */}
         <div
           ref={stageRef}
@@ -87,7 +86,6 @@ export function EcuDiagram({ themeMode }: EcuDiagramProps) {
             aria-label="Three stacked automotive ECU layers: HSM, MCU/AUTOSAR, and UDS/CAN"
           />
         </div>
-        <Divider />
         <HStack justify="between" align="center" gap={2} wrap="wrap">
           <VStack gap={0.5}>
             <Text type="supporting" color="secondary">

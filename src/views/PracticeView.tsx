@@ -9,7 +9,6 @@ import { Badge } from "@astryxdesign/core/Badge";
 import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/SegmentedControl";
 import { Selector } from "@astryxdesign/core/Selector";
 import { CodeBlock } from "@astryxdesign/core/CodeBlock";
-import { Divider } from "@astryxdesign/core/Divider";
 import { ACL_DATA, type QuizQuestion } from "../data/curriculum";
 import { RichText } from "../components/RichText";
 
@@ -140,12 +139,12 @@ export function PracticeView({ bestScore, onUpdateBest }: PracticeProps) {
                     ? "var(--color-border-green, #0d8626)"
                     : isWrong
                       ? "var(--color-border-red, #e3193b)"
-                      : "var(--color-border-control, var(--color-border))";
+                      : "transparent";
                   const bgColor = isCorrect
                     ? "var(--color-success-muted)"
                     : isWrong
                       ? "var(--color-error-muted)"
-                      : "var(--color-background-card)";
+                      : "var(--color-background-muted)";
                   return (
                     <button
                       key={opt}
@@ -302,12 +301,11 @@ export function PracticeView({ bestScore, onUpdateBest }: PracticeProps) {
                   {isOpen && (
                     <div className="acl-reveal">
                       <Card variant="muted" padding={3}>
-                        <VStack gap={2}>
+                        <VStack gap={3}>
                           <Text as="p" display="block">
                             <Text weight="semibold">Flaw: </Text>
                             <RichText text={b.bug} inline />
                           </Text>
-                          <Divider />
                           <Text as="p" display="block">
                             <Text weight="semibold">Hardened Fix: </Text>
                             <RichText text={b.fix} inline />

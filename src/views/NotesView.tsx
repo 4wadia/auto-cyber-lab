@@ -14,7 +14,6 @@ import { Selector } from "@astryxdesign/core/Selector";
 import { CodeBlock } from "@astryxdesign/core/CodeBlock";
 import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
 import { Link } from "@astryxdesign/core/Link";
-import { Divider } from "@astryxdesign/core/Divider";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { ACL_DATA, type StudyNote } from "../data/curriculum";
 import { downloadText, safeUrl } from "../utils/storage";
@@ -197,7 +196,6 @@ export function NotesView({
                         </Link>
                       )}
                       <CodeBlock code={n.body.trim()} title="Note" width="100%" isWrapped hasLanguageLabel={false} />
-                      <Divider />
                       <HStack justify="between" align="center">
                         <Text type="supporting" color="secondary">
                           Saved locally
@@ -243,7 +241,6 @@ export function NotesView({
           <DialogHeader
             title={editingId ? "Edit Note" : "Add Note"}
             onOpenChange={onComposerOpenChange}
-            hasDivider
           />
           <form onSubmit={handleSubmit}>
             <VStack gap={3}>
