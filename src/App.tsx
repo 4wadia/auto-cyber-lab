@@ -241,7 +241,8 @@ function AppInner({ isDesktop }: { isDesktop: boolean }) {
               cursor: "default",
             }}
           >
-            <VStack width="100%" gap={6}>
+            <div key={view} className="acl-view-enter">
+              <VStack width="100%" gap={6}>
               {view === "dashboard" && (
                 <OverviewView
                   roadmapDone={roadmapDone}
@@ -279,7 +280,8 @@ function AppInner({ isDesktop }: { isDesktop: boolean }) {
               <PracticeView bestScore={bestScore} onUpdateBest={handleUpdateBest} />
             )}
             {view === "portfolio" && <ProfileView onNavigate={handleNavigate} />}
-            </VStack>
+              </VStack>
+            </div>
           </div>
         </Center>
       </AppShell>

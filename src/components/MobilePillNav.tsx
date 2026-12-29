@@ -87,6 +87,8 @@ export function MobilePillNav({ activeView, onNavigate }: MobilePillNavProps) {
   }, [activeIdx]);
 
   function handlePointerDown(e: PointerEvent<HTMLDivElement>) {
+    // Ignore secondary touches mid-drag so switching fingers never makes the thumb jump
+    if (dragRef.current.active) return;
     if (e.button !== 0 && e.pointerType === "mouse") return;
     const now = performance.now();
     dragRef.current = {
@@ -104,7 +106,7 @@ export function MobilePillNav({ activeView, onNavigate }: MobilePillNavProps) {
 
   function handlePointerMove(e: PointerEvent<HTMLDivElement>) {
     const d = dragRef.current;
-    if (!d.active) return;
+    if (!d.active || e.pointerId !== d.pointerId) return;
     if (!d.moved && Math.abs(e.clientX - d.startX) < DRAG_THRESHOLD_PX) return;
 
     if (!d.moved) {
@@ -117,9 +119,11 @@ export function MobilePillNav({ activeView, onNavigate }: MobilePillNavProps) {
 
     const now = performance.now();
     const dt = Math.max(now - d.lastT, 8);
-    d.velocity = ((e.clientX - d.lastX) / dt) * 1000;
-    d.lastX = e.clientX;
-    d.lastT = now;
+    if (e.clientX !== d.lastX) {
+      d.velocity = ((e.clientX - d.lastX) / dt) * 1000;
+      d.lastX = e.clientX;
+      d.lastT = now;
+    }
 
     const { pct, idx } = pctFromClientX(e.clientX);
     applyThumbPct(pct);
@@ -129,14 +133,16 @@ export function MobilePillNav({ activeView, onNavigate }: MobilePillNavProps) {
     }
   }
 
-  function finishDrag(clientX: number, cancelled: boolean) {
+  function finishDrag(pointerId: number, clientX: number, cancelled: boolean) {
     const d = dragRef.current;
-    if (!d.active) return;
+    if (!d.active || pointerId !== d.pointerId) return;
     const wasMoved = d.moved;
+    const startX = d.startX;
     const rested = performance.now() - d.lastT > 50;
     const velocity = cancelled || rested ? 0 : d.velocity;
     d.active = false;
     d.moved = false;
+    d.pointerId = -1;
     setIsDragging(false);
     setDragHoverIdx(null);
 
@@ -147,7 +153,9 @@ export function MobilePillNav({ activeView, onNavigate }: MobilePillNavProps) {
 
     suppressClickRef.current = true;
     const { left, tabW } = metrics();
-    const projectedX = clientX - left + project(velocity, 0.99) * 0.35;
+    const offset = clientX - startX;
+    const flickedBack = velocity !== 0 && offset !== 0 && Math.sign(velocity) === -Math.sign(offset) && Math.abs(velocity) > 110;
+    const projectedX = flickedBack ? startX - left : clientX - left + project(velocity, 0.99) * 0.35;
     const nextIdx = Math.max(0, Math.min(MAX_IDX, Math.floor(projectedX / tabW)));
     applyThumbPct(nextIdx * 100);
 
@@ -178,8 +186,8 @@ export function MobilePillNav({ activeView, onNavigate }: MobilePillNavProps) {
         className="acl-pill-nav"
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
-        onPointerUp={(e) => finishDrag(e.clientX, false)}
-        onPointerCancel={(e) => finishDrag(e.clientX, true)}
+        onPointerUp={(e) => finishDrag(e.pointerId, e.clientX, false)}
+        onPointerCancel={(e) => finishDrag(e.pointerId, e.clientX, true)}
         style={{
           position: "relative",
           display: "grid",

@@ -1,4 +1,10 @@
-/* Mobile-native, accessibility, optical typography, and Liquid Glass polish */
+/* Mobile-native, accessibility, optical typography, Liquid Glass, and motion tokens */
+
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
 
 html {
   -webkit-tap-highlight-color: transparent;
@@ -56,6 +62,46 @@ h3 {
   letter-spacing: -0.01em;
 }
 
+/* Single container entrance on view swap (never staggered children inside) */
+@keyframes acl-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes acl-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes acl-fade-only {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.acl-view-enter {
+  animation: acl-enter 200ms var(--ease-out) backwards;
+}
+
+.acl-reveal {
+  animation: acl-reveal 180ms var(--ease-out) backwards;
+}
+
 /* Floating Liquid Glass pill navigation bar (functional layer only) */
 .acl-pill-nav {
   background: color-mix(in srgb, var(--color-background-card) 78%, transparent);
@@ -68,24 +114,25 @@ h3 {
     0 12px 32px light-dark(rgba(16, 20, 28, 0.14), rgba(0, 0, 0, 0.48));
 }
 
+/* On-screen lateral movement uses strong ease-in-out under 300ms */
 .acl-pill-thumb {
   transition:
-    transform 320ms cubic-bezier(0.32, 0.72, 0, 1),
-    opacity 180ms ease;
+    transform 250ms var(--ease-in-out),
+    opacity 160ms ease;
 }
 
 .acl-pill-thumb[data-dragging="true"] {
-  transition: opacity 180ms ease;
+  transition: opacity 160ms ease;
 }
 
 .acl-pill-btn {
   transition:
-    color 180ms ease,
-    transform 100ms ease-out;
+    color 160ms ease,
+    transform 160ms var(--ease-out);
 }
 
 .acl-pill-btn:active {
-  transform: scale(0.95);
+  transform: scale(0.96);
 }
 
 .acl-pill-btn:focus-visible,
@@ -97,13 +144,13 @@ h3 {
 /* Quiz choice rows: instant press, capability-gated hover, non-color labels */
 .acl-choice {
   transition:
-    transform 100ms ease-out,
+    transform 160ms var(--ease-out),
     background-color 140ms ease,
     border-color 140ms ease;
 }
 
 .acl-choice:active:not(:disabled) {
-  transform: scale(0.99);
+  transform: scale(0.985);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -123,8 +170,13 @@ h3 {
   }
 }
 
-/* Accessibility: gentle crossfade instead of sliding/scaling */
+/* Accessibility: collapse movement to gentle opacity fades */
 @media (prefers-reduced-motion: reduce) {
+  .acl-view-enter,
+  .acl-reveal {
+    animation: acl-fade-only 160ms ease backwards;
+  }
+
   .acl-pill-thumb {
     transition: opacity 160ms ease;
   }

@@ -198,26 +198,28 @@ export function PracticeView({ bestScore, onUpdateBest }: PracticeProps) {
                 })}
               </VStack>
               {picked !== null && (
-                <Card variant="muted" padding={3}>
-                  <VStack gap={3}>
-                    <Text as="p" display="block">
-                      <Text weight="semibold">{picked === current.ans ? "Correct. " : "Not quite. "}</Text>
-                      <RichText text={current.exp} inline />
-                    </Text>
-                    <Button
-                      label={qIdx + 1 === deck.length ? "View Score" : "Next Question"}
-                      variant="primary"
-                      onClick={() => {
-                        if (qIdx + 1 === deck.length) {
-                          const pct = Math.round((score / deck.length) * 100);
-                          if (pct > bestScore) onUpdateBest(pct);
-                        }
-                        setPicked(null);
-                        setQIdx((i) => i + 1);
-                      }}
-                    />
-                  </VStack>
-                </Card>
+                <div className="acl-reveal">
+                  <Card variant="muted" padding={3}>
+                    <VStack gap={3}>
+                      <Text as="p" display="block">
+                        <Text weight="semibold">{picked === current.ans ? "Correct. " : "Not quite. "}</Text>
+                        <RichText text={current.exp} inline />
+                      </Text>
+                      <Button
+                        label={qIdx + 1 === deck.length ? "View Score" : "Next Question"}
+                        variant="primary"
+                        onClick={() => {
+                          if (qIdx + 1 === deck.length) {
+                            const pct = Math.round((score / deck.length) * 100);
+                            if (pct > bestScore) onUpdateBest(pct);
+                          }
+                          setPicked(null);
+                          setQIdx((i) => i + 1);
+                        }}
+                      />
+                    </VStack>
+                  </Card>
+                </div>
               )}
             </VStack>
           )}
@@ -229,15 +231,17 @@ export function PracticeView({ bestScore, onUpdateBest }: PracticeProps) {
           <Card padding={6} elevation="low" width="100%">
             <VStack gap={4} align="center">
               <Text type="label" color="accent">{flipped ? "Answer" : current.topic}</Text>
-              {flipped ? (
-                <Text type="large" justify="center" as="p" display="block">
-                  <RichText text={`${current.options[current.ans]}: ${current.exp}`} inline />
-                </Text>
-              ) : (
-                <Heading level={2} justify="center">
-                  <RichText text={current.q} inline />
-                </Heading>
-              )}
+              <div key={`${qIdx}-${flipped ? "a" : "q"}`} className="acl-reveal">
+                {flipped ? (
+                  <Text type="large" justify="center" as="p" display="block">
+                    <RichText text={`${current.options[current.ans]}: ${current.exp}`} inline />
+                  </Text>
+                ) : (
+                  <Heading level={2} justify="center">
+                    <RichText text={current.q} inline />
+                  </Heading>
+                )}
+              </div>
               <Button
                 label={flipped ? "Show Question" : "Reveal Answer"}
                 variant="secondary"
@@ -296,19 +300,21 @@ export function PracticeView({ bestScore, onUpdateBest }: PracticeProps) {
                     language={b.topic.includes("Python") ? "python" : "c"}
                   />
                   {isOpen && (
-                    <Card variant="muted" padding={3}>
-                      <VStack gap={2}>
-                        <Text as="p" display="block">
-                          <Text weight="semibold">Flaw: </Text>
-                          <RichText text={b.bug} inline />
-                        </Text>
-                        <Divider />
-                        <Text as="p" display="block">
-                          <Text weight="semibold">Hardened Fix: </Text>
-                          <RichText text={b.fix} inline />
-                        </Text>
-                      </VStack>
-                    </Card>
+                    <div className="acl-reveal">
+                      <Card variant="muted" padding={3}>
+                        <VStack gap={2}>
+                          <Text as="p" display="block">
+                            <Text weight="semibold">Flaw: </Text>
+                            <RichText text={b.bug} inline />
+                          </Text>
+                          <Divider />
+                          <Text as="p" display="block">
+                            <Text weight="semibold">Hardened Fix: </Text>
+                            <RichText text={b.fix} inline />
+                          </Text>
+                        </VStack>
+                      </Card>
+                    </div>
                   )}
                 </VStack>
               </Card>
