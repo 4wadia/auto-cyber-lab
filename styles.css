@@ -539,18 +539,14 @@ code {
 .stack { display: flex; flex-direction: column; gap: var(--s-4); }
 .stack-sm { display: flex; flex-direction: column; gap: var(--s-3); }
 
-/* Metrics strip (compact grouped hairlines, matches list below) */
-.metrics-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0;
+/* Metrics row (separate compact cards, tight 8px gap) */
+.metrics-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-2); }
+.stat-tile {
   background: var(--surface);
   border: 1px solid var(--hairline);
-  border-radius: var(--r-lg);
-  overflow: hidden;
+  border-radius: var(--r-md);
+  padding: var(--s-3) var(--s-4);
 }
-.stat-tile { padding: var(--s-3) var(--s-4); }
-.stat-tile + .stat-tile { border-left: 1px solid var(--hairline); }
 .stat-val { font-family: var(--font-display); font-size: 1.5rem; line-height: 1.18; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .stat-lbl { font-size: 0.8125rem; color: var(--ink-2); margin-top: 2px; }
 
@@ -989,8 +985,6 @@ details.guide-card[open] .guide-chev { transform: rotate(90deg); }
 @media (max-width: 820px) {
   .hero-split { grid-template-columns: 1fr; }
   .metrics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .stat-tile:nth-child(3) { border-left: 0; }
-  .stat-tile:nth-child(n + 3) { border-top: 1px solid var(--hairline); }
   .grid-2, .form-grid, .signal-form, .timeline { grid-template-columns: 1fr; }
   .tl-item + .tl-item { border-left: 0; padding-left: 0; border-top: 1px solid var(--hairline); padding-top: var(--s-3); }
 }

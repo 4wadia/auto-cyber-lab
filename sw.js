@@ -1,12 +1,12 @@
 /* AutoCyberLab Service Worker: network-first for code so HTML/CSS/JS stay in sync */
-const CACHE_NAME = "autocyberlab-v12";
+const CACHE_NAME = "autocyberlab-v13";
 const ASSETS = [
   "./",
   "./index.html",
-  "./styles.css?v=12",
-  "./data.js?v=12",
-  "./library.js?v=12",
-  "./app.js?v=12",
+  "./styles.css?v=13",
+  "./data.js?v=13",
+  "./library.js?v=13",
+  "./app.js?v=13",
   "./manifest.webmanifest",
   "./icon.svg?v=11",
   "./icon-192.png?v=11",
