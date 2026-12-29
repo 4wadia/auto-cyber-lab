@@ -1,0 +1,286 @@
+import { useState, type FormEvent } from "react";
+import { VStack } from "@astryxdesign/core/VStack";
+import { HStack } from "@astryxdesign/core/HStack";
+import { Grid } from "@astryxdesign/core/Grid";
+import { Heading } from "@astryxdesign/core/Heading";
+import { Text } from "@astryxdesign/core/Text";
+import { Card } from "@astryxdesign/core/Card";
+import { Button } from "@astryxdesign/core/Button";
+import { Badge } from "@astryxdesign/core/Badge";
+import { TextInput } from "@astryxdesign/core/TextInput";
+import { Selector } from "@astryxdesign/core/Selector";
+import { Table } from "@astryxdesign/core/Table";
+import { ACL_DATA, type TaraEntry } from "../data/curriculum";
+import { calcRisk, downloadText, riskBadgeVariant } from "../utils/storage";
+
+interface TaraProps {
+  rows: TaraEntry[];
+  onSaveRows: (next: TaraEntry[]) => void;
+  onToast: (msg: string) => void;
+}
+
+const IMP_LABELS: Record<number, string> = { 4: "Severe", 3: "Major", 2: "Mod", 1: "Negl" };
+
+export function TaraView({ rows, onSaveRows, onToast }: TaraProps) {
+  const [asset, setAsset] = useState("");
+  const [property, setProperty] = useState("Integrity");
+  const [damage, setDamage] = useState("");
+  const [threat, setThreat] = useState("");
+  const [impact, setImpact] = useState("3");
+  const [feasibility, setFeasibility] = useState("3");
+  const [treatment, setTreatment] = useState("Reduce");
+  const [ref, setRef] = useState("ISO 21434 / AIS-189");
+  const [goal, setGoal] = useState("");
+
+  function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    if (!asset.trim() || !damage.trim() || !threat.trim() || !goal.trim()) return;
+    const entry: TaraEntry = {
+      id: `T-${String(rows.length + 1).padStart(2, "0")}`,
+      asset: asset.trim(),
+      property,
+      damage: damage.trim(),
+      threat: threat.trim(),
+      impact: Number(impact),
+      feasibility: Number(feasibility),
+      treatment,
+      ref: ref.trim(),
+      goal: goal.trim(),
+    };
+    onSaveRows([...rows, entry]);
+    setAsset("");
+    setDamage("");
+    setThreat("");
+    setGoal("");
+    setRef("ISO 21434 / AIS-189");
+    onToast("Added threat entry.");
+  }
+
+  function exportMarkdown() {
+    const md = [
+      "# Sample Automotive TARA (ISO/SAE 21434 & AIS-189/190)",
+      "",
+      "**Author:** Parth Wadia | GitHub: https://github.com/WAZSAM",
+      "",
+      "| ID | Asset | Property | Damage Scenario | Threat Scenario & Attack Path | Impact | Feasibility | Risk | Treatment | Security Goal |",
+      "|---|---|---|---|---|---:|---:|---:|---|---|",
+      ...rows.map(
+        (r) =>
+          `| ${r.id} | ${r.asset} | ${r.property} | ${r.damage} | ${r.threat} | ${r.impact} | ${r.feasibility} | R${calcRisk(r.impact, r.feasibility)} | ${r.treatment} | ${r.goal} |`
+      ),
+      "",
+    ].join("\n");
+    downloadText("tara-iso21434.md", md, "text/markdown");
+    onToast("Exported TARA Markdown.");
+  }
+
+  const counts: Record<string, number> = {};
+  rows.forEach((r) => {
+    const k = `${r.impact}-${r.feasibility}`;
+    counts[k] = (counts[k] || 0) + 1;
+  });
+
+  return (
+    <VStack gap={5}>
+      <HStack justify="between" align="end" wrap="wrap" gap={3}>
+        <VStack gap={1}>
+          <Heading level={1}>TARA Builder</Heading>
+          <Text color="secondary">ISO/SAE 21434 &amp; AIS-189/190 threat register with live 4x4 matrix.</Text>
+        </VStack>
+        <HStack gap={2} wrap="wrap">
+          <Button label="Export Markdown" variant="primary" onClick={exportMarkdown} />
+          <Button
+            label="Export JSON"
+            variant="secondary"
+            onClick={() => {
+              downloadText("tara-iso21434.json", JSON.stringify(rows, null, 2), "application/json");
+              onToast("Exported TARA JSON.");
+            }}
+          />
+          <Button
+            label="Load Sample"
+            variant="ghost"
+            onClick={() => {
+              onSaveRows(ACL_DATA.defaultTara);
+              onToast("Loaded sample TARA.");
+            }}
+          />
+        </HStack>
+      </HStack>
+
+      <Grid columns={{ minWidth: 300, max: 2 }} gap={4} align="start">
+        <Card padding={4} elevation="low">
+          <VStack gap={3}>
+            <Heading level={2}>Add Threat Entry</Heading>
+            <form onSubmit={handleSubmit}>
+              <VStack gap={3}>
+                <Grid columns={{ minWidth: 160, max: 2 }} gap={3}>
+                  <TextInput label="Asset / Component" isRequired placeholder="SecurityAccess (0x27)" value={asset} onChange={setAsset} />
+                  <Selector
+                    label="Property"
+                    options={["Integrity", "Confidentiality", "Availability", "Authenticity", "Authorization"]}
+                    value={property}
+                    onChange={(v) => setProperty(v ?? "Integrity")}
+                  />
+                </Grid>
+                <TextInput label="Damage Scenario" isRequired placeholder="Unauthorized session allows unsafe reconfiguration" value={damage} onChange={setDamage} />
+                <TextInput label="Threat Scenario & Path" isRequired placeholder="OBD-II access -> 27 01 -> brute-force 2-byte XOR key" value={threat} onChange={setThreat} />
+                <Grid columns={{ minWidth: 140, max: 2 }} gap={3}>
+                  <Selector
+                    label="Impact"
+                    options={[
+                      { value: "1", label: "1: Negligible" },
+                      { value: "2", label: "2: Moderate" },
+                      { value: "3", label: "3: Major" },
+                      { value: "4", label: "4: Severe" },
+                    ]}
+                    value={impact}
+                    onChange={(v) => setImpact(v ?? "3")}
+                  />
+                  <Selector
+                    label="Feasibility"
+                    options={[
+                      { value: "1", label: "1: Very Low" },
+                      { value: "2", label: "2: Low" },
+                      { value: "3", label: "3: Medium" },
+                      { value: "4", label: "4: High" },
+                    ]}
+                    value={feasibility}
+                    onChange={(v) => setFeasibility(v ?? "3")}
+                  />
+                </Grid>
+                <Grid columns={{ minWidth: 140, max: 2 }} gap={3}>
+                  <Selector
+                    label="Treatment"
+                    options={["Reduce", "Avoid", "Share", "Retain"]}
+                    value={treatment}
+                    onChange={(v) => setTreatment(v ?? "Reduce")}
+                  />
+                  <TextInput label="Standard Ref" value={ref} onChange={setRef} />
+                </Grid>
+                <TextInput label="Security Goal" isRequired placeholder="HMAC/ECDSA challenge-response + NRC 0x37 lockout" value={goal} onChange={setGoal} />
+                <Button label="Add Entry" type="submit" variant="secondary" />
+              </VStack>
+            </form>
+          </VStack>
+        </Card>
+
+        <Card padding={4} elevation="low">
+          <VStack gap={3}>
+            <VStack gap={0.5}>
+              <Heading level={2}>Risk Matrix</Heading>
+              <Text type="supporting" color="secondary">
+                Impact x Feasibility mapped to Risk levels R1 to R5.
+              </Text>
+            </VStack>
+            <Grid columns={5} gap={1.5}>
+              <Text type="code" color="secondary"> </Text>
+              {["F1", "F2", "F3", "F4"].map((f) => (
+                <Text key={f} type="code" color="secondary" justify="center">
+                  {f}
+                </Text>
+              ))}
+              {[4, 3, 2, 1].flatMap((imp) => [
+                <Text key={`lbl-${imp}`} type="code" color="secondary">
+                  {IMP_LABELS[imp]} ({imp})
+                </Text>,
+                ...[1, 2, 3, 4].map((f) => {
+                  const rv = calcRisk(imp, f);
+                  const c = counts[`${imp}-${f}`] || 0;
+                  const cardVar = rv <= 1 ? "green" : rv <= 3 ? "yellow" : rv === 4 ? "orange" : "red";
+                  return (
+                    <Card key={`${imp}-${f}`} variant={cardVar} padding={2}>
+                      <VStack align="center" gap={0.5}>
+                        <Text weight="semibold" hasTabularNumbers>
+                          {c || "."}
+                        </Text>
+                        <Text type="code">R{rv}</Text>
+                      </VStack>
+                    </Card>
+                  );
+                }),
+              ])}
+            </Grid>
+            <HStack gap={2} wrap="wrap">
+              <Badge variant="success" label="R1 Low" />
+              <Badge variant="warning" label="R2-R3 Med" />
+              <Badge variant="error" label="R4 High / R5 Critical" />
+            </HStack>
+          </VStack>
+        </Card>
+      </Grid>
+
+      <VStack gap={2}>
+        <Heading level={2}>Register ({rows.length})</Heading>
+        <Card padding={0} elevation="low">
+          <Table<TaraEntry & Record<string, unknown>>
+            idKey="id"
+            dividers="rows"
+            density="balanced"
+            hasHover
+            data={rows.map((r) => ({ ...r }))}
+            columns={[
+              { key: "id", header: "ID", renderCell: (r) => <Text type="code" weight="medium">{r.id}</Text> },
+              {
+                key: "asset",
+                header: "Asset",
+                renderCell: (r) => (
+                  <VStack gap={0.5}>
+                    <Text weight="medium">{r.asset}</Text>
+                    <Text type="supporting" color="secondary">{r.ref}</Text>
+                  </VStack>
+                ),
+              },
+              { key: "property", header: "Property" },
+              {
+                key: "threat",
+                header: "Threat & Damage",
+                renderCell: (r) => (
+                  <VStack gap={1}>
+                    <Text>{r.threat}</Text>
+                    <Text type="supporting" color="secondary">Damage: {r.damage}</Text>
+                  </VStack>
+                ),
+              },
+              { key: "impact", header: "Imp", renderCell: (r) => <Text type="code">{r.impact}</Text> },
+              { key: "feasibility", header: "Feas", renderCell: (r) => <Text type="code">{r.feasibility}</Text> },
+              {
+                key: "risk",
+                header: "Risk",
+                renderCell: (r) => {
+                  const rv = calcRisk(r.impact, r.feasibility);
+                  return <Badge variant={riskBadgeVariant(rv)} label={`R${rv}`} />;
+                },
+              },
+              {
+                key: "goal",
+                header: "Treatment & Goal",
+                renderCell: (r) => (
+                  <Text>
+                    <Text weight="semibold">{r.treatment}: </Text>
+                    {r.goal}
+                  </Text>
+                ),
+              },
+              {
+                key: "actions",
+                header: "",
+                renderCell: (r) => (
+                  <Button
+                    label="Remove"
+                    variant="destructive"
+                    size="sm"
+                    onClick={() => {
+                      onSaveRows(rows.filter((x) => x.id !== r.id));
+                      onToast("Removed TARA entry.");
+                    }}
+                  />
+                ),
+              },
+            ]}
+          />
+        </Card>
+      </VStack>
+    </VStack>
+  );
+}

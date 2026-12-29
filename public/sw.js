@@ -1,30 +1,16 @@
 /* AutoCyberLab Service Worker: network-first for code so HTML/CSS/JS stay in sync */
-const CACHE_NAME = "autocyberlab-v14";
-const ASSETS = [
-  "./",
-  "./index.html",
-  "./styles.css?v=14",
-  "./data.js?v=14",
-  "./library.js?v=14",
-  "./app.js?v=14",
-  "./manifest.webmanifest",
-  "./icon.svg?v=11",
-  "./icon-192.png?v=11",
-  "./icon-512.png?v=11",
-  "./icon-512-maskable.png?v=11",
-];
+const CACHE_NAME = "autocyberlab-astryx-v1";
 
-self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).then(() => self.skipWaiting())
-  );
+self.addEventListener("install", () => {
+  self.skipWaiting();
 });
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    ).then(() => self.clients.claim())
+    caches
+      .keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
   );
 });
 
@@ -50,7 +36,6 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Icons & static media: cache-first
   event.respondWith(
     caches.match(req).then((cached) => {
       if (cached) return cached;

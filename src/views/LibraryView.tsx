@@ -1,0 +1,219 @@
+import { useState } from "react";
+import { VStack } from "@astryxdesign/core/VStack";
+import { HStack } from "@astryxdesign/core/HStack";
+import { Grid } from "@astryxdesign/core/Grid";
+import { Heading } from "@astryxdesign/core/Heading";
+import { Text } from "@astryxdesign/core/Text";
+import { Card } from "@astryxdesign/core/Card";
+import { Badge } from "@astryxdesign/core/Badge";
+import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/SegmentedControl";
+import { TextInput } from "@astryxdesign/core/TextInput";
+import { Selector } from "@astryxdesign/core/Selector";
+import { Collapsible } from "@astryxdesign/core/Collapsible";
+import { CodeBlock } from "@astryxdesign/core/CodeBlock";
+import { Table } from "@astryxdesign/core/Table";
+import { Link } from "@astryxdesign/core/Link";
+import { Button } from "@astryxdesign/core/Button";
+import { Divider } from "@astryxdesign/core/Divider";
+import { EmptyState } from "@astryxdesign/core/EmptyState";
+import { ACL_DATA } from "../data/curriculum";
+import { safeUrl } from "../utils/storage";
+import { RichText } from "../components/RichText";
+
+const CATEGORIES = [
+  { value: "all", label: "All Categories" },
+  { value: "Programming", label: "Programming" },
+  { value: "Protocols", label: "Protocols" },
+  { value: "Formats & Tooling", label: "Formats & Tooling" },
+  { value: "Architecture", label: "Architecture" },
+];
+
+export function LibraryView() {
+  const [tab, setTab] = useState<string>("guides");
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState<string>("all");
+
+  const q = query.trim().toLowerCase();
+
+  const guides = ACL_DATA.guides.filter((g) => {
+    const okCat = category === "all" || g.category === category;
+    const hay = (g.title + " " + g.summary + " " + g.category + " " + JSON.stringify(g.sections)).toLowerCase();
+    return okCat && (!q || hay.includes(q));
+  });
+
+  const books = ACL_DATA.books.filter((b) => {
+    const hay = (b.title + " " + b.author + " " + b.category + " " + b.why + " " + b.tag).toLowerCase();
+    return !q || hay.includes(q);
+  });
+
+  return (
+    <VStack gap={5}>
+      <VStack gap={1}>
+        <Heading level={1}>Library</Heading>
+        <Text color="secondary">
+          Plain-English guides on C/C++, Python, CAN FD, LIN, Ethernet, AUTOSAR, dSPACE, file formats, and free links to go deeper.
+        </Text>
+      </VStack>
+
+      <HStack gap={3} wrap="wrap" align="end">
+        <SegmentedControl label="Library section" value={tab} onChange={setTab}>
+          <SegmentedControlItem value="guides" label="Guides (8)" />
+          <SegmentedControlItem value="books" label="Books & Free (12)" />
+        </SegmentedControl>
+        <TextInput
+          label="Search library"
+          isLabelHidden
+          type="search"
+          placeholder="Search guides, .dbc, AUTOSAR"
+          value={query}
+          onChange={setQuery}
+        />
+        <Selector
+          label="Filter category"
+          isLabelHidden
+          options={CATEGORIES}
+          value={category}
+          onChange={(v) => setCategory(v ?? "all")}
+        />
+      </HStack>
+
+      {tab === "guides" ? (
+        guides.length ? (
+          <VStack gap={3}>
+            {guides.map((g, idx) => (
+              <Card key={g.id} padding={4} elevation="low">
+                <Collapsible
+                  defaultIsOpen={idx === 0 && !q}
+                  trigger={
+                    <VStack gap={1}>
+                      <HStack gap={2} align="center" wrap="wrap">
+                        <Badge variant="neutral" label={g.category} />
+                        <Text type="supporting" color="secondary">
+                          {g.level}
+                        </Text>
+                      </HStack>
+                      <Heading level={3}>{g.title}</Heading>
+                      <Text type="supporting" color="secondary">
+                        {g.summary}
+                      </Text>
+                    </VStack>
+                  }
+                >
+                  <VStack gap={4}>
+                    <Divider />
+                    {g.sections.map((s) => (
+                      <VStack key={s.heading} gap={2}>
+                        <Heading level={4}>{s.heading}</Heading>
+                        {s.text && (
+                          <Text as="p" display="block">
+                            <RichText text={s.text} />
+                          </Text>
+                        )}
+                        {s.table && (
+                          <Table
+                            density="compact"
+                            dividers="rows"
+                            idKey="rowId"
+                            data={s.table.rows.map((row, ri) => {
+                              const rec: Record<string, string> = { rowId: String(ri) };
+                              s.table!.headers.forEach((h, hi) => {
+                                rec[h] = row[hi] ?? "";
+                              });
+                              return rec;
+                            })}
+                            columns={s.table.headers.map((h) => ({
+                              key: h,
+                              header: h,
+                              renderCell: (item: Record<string, string>) => <RichText text={item[h] ?? ""} />,
+                            }))}
+                          />
+                        )}
+                        {s.code && (
+                          <CodeBlock
+                            code={s.code}
+                            width="100%"
+                            language={s.code.includes("import can") ? "python" : "c"}
+                          />
+                        )}
+                      </VStack>
+                    ))}
+
+                    {g.questions.length > 0 && (
+                      <Card variant="muted" padding={3}>
+                        <VStack gap={2}>
+                          <Text type="label" color="accent">
+                            Interview questions to practice
+                          </Text>
+                          {g.questions.map((qq) => (
+                            <Text key={qq} as="p" display="block">
+                              <RichText text={`- ${qq}`} />
+                            </Text>
+                          ))}
+                        </VStack>
+                      </Card>
+                    )}
+
+                    {g.deepLinks.length > 0 && (
+                      <VStack gap={2}>
+                        <Divider />
+                        <Text type="label" color="secondary">
+                          Go deeper (free links)
+                        </Text>
+                        {g.deepLinks
+                          .filter((l) => safeUrl(l.url))
+                          .map((l) => (
+                            <Text key={l.label} as="p" display="block" type="supporting">
+                              <Link href={safeUrl(l.url)} isExternalLink hasUnderline>
+                                {l.label}
+                              </Link>
+                              <Text color="secondary">: {l.note}</Text>
+                            </Text>
+                          ))}
+                      </VStack>
+                    )}
+                  </VStack>
+                </Collapsible>
+              </Card>
+            ))}
+          </VStack>
+        ) : (
+          <EmptyState title="No guides match your search" isCompact />
+        )
+      ) : books.length ? (
+        <Grid columns={{ minWidth: 280, max: 2 }} gap={4}>
+          {books.map((b) => {
+            const url = safeUrl(b.url);
+            return (
+              <Card key={b.title} padding={4} elevation="low">
+                <VStack gap={2}>
+                  <HStack justify="between" align="center" wrap="wrap" gap={2}>
+                    <Badge variant="neutral" label={b.category} />
+                    <Text type="code" color="secondary">
+                      {b.tag}
+                    </Text>
+                  </HStack>
+                  <Heading level={3}>{b.title}</Heading>
+                  <Text type="supporting" color="secondary">
+                    by {b.author}
+                  </Text>
+                  <Text as="p" display="block">
+                    {b.why}
+                  </Text>
+                  {url ? (
+                    <Button label="Open resource" variant="secondary" size="sm" href={url} target="_blank" rel="noopener" />
+                  ) : (
+                    <Text type="supporting" color="secondary">
+                      Print / O'Reilly / library
+                    </Text>
+                  )}
+                </VStack>
+              </Card>
+            );
+          })}
+        </Grid>
+      ) : (
+        <EmptyState title="No books or resources match your search" isCompact />
+      )}
+    </VStack>
+  );
+}

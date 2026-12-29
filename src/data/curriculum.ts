@@ -1,0 +1,1510 @@
+/* AutoCyberLab curriculum & library data (migrated verbatim from v14) */
+
+export interface PlanWeek { week: string; title: string; desc: string }
+export interface RoadmapItem { id: string; title: string; desc: string }
+export interface RoadmapPhase { id: string; tag: string; title: string; desc: string; items: RoadmapItem[] }
+export interface StudyNote { id: string; title: string; topic: string; url: string; updated: string; body: string }
+export interface CheatSheet { title: string; content: string }
+export interface CanSample { label: string; frame: string }
+export interface TaraEntry { id: string; asset: string; property: string; damage: string; threat: string; impact: number; feasibility: number; treatment: string; ref: string; goal: string }
+export interface QuizQuestion { topic: string; q: string; options: string[]; ans: number; exp: string }
+export interface GuideTable { headers: string[]; rows: string[][] }
+export interface GuideSection { heading: string; text?: string; code?: string; table?: GuideTable }
+export interface DeepLink { label: string; url: string; note: string }
+export interface Guide { id: string; category: string; title: string; level: string; summary: string; sections: GuideSection[]; questions: string[]; deepLinks: DeepLink[] }
+export interface Book { title: string; author: string; tag: string; category: string; why: string; url: string }
+export interface SpotBug { id: string; topic: string; title: string; code: string; bug: string; fix: string }
+export interface DbcSample { label: string; line: string; frame: string; startByte: number; length: number; endian: "be" | "le"; factor: number; offset: number }
+
+export const ACL_DATA = {
+  "fourWeekPlan": [
+    {
+      "week": "WEEK 1",
+      "title": "Deploy Hub + C & UDS Core",
+      "desc": "Check in on GitHub Pages. Share your UDS_HIL_ECU_SIMULATOR writeup. Practice pointers, bitmasks, and byte order in C every day."
+    },
+    {
+      "week": "WEEK 2",
+      "title": "Protocols & Tooling Labs",
+      "desc": "Use can-utils, ICSim, and Wireshark CAN/ISO-TP views. Practice UDS flashing services (0x34/0x36/0x37) and NRC codes daily."
+    },
+    {
+      "week": "WEEK 3",
+      "title": "TARA + AIS-189/190 Portfolio",
+      "desc": "Build a sample TARA in the TARA Builder for a Telematics or Body Controller ECU mapped to ISO/SAE 21434 and AIS-189/190. Export Markdown."
+    },
+    {
+      "week": "WEEK 4",
+      "title": "Fuzzer + Firmware + Outreach",
+      "desc": "Write a Python UDS fuzzer against your ECU simulator, save a binwalk/Ghidra note, then add the live site URL to your resume and emails."
+    }
+  ],
+  "roadmap": [
+    {
+      "id": "p1",
+      "tag": "Priority 1 · High impact",
+      "title": "Embedded C & Memory Safety",
+      "desc": "Move from basic C syntax to reading and auditing real ECU code.",
+      "items": [
+        {
+          "id": "c1",
+          "title": "Pointers, pointer math, and const",
+          "desc": "Explain char* vs uint8_t*, dangling pointers, and pass-by-reference in driver code."
+        },
+        {
+          "id": "c2",
+          "title": "Bit operations, bitfields, and byte order",
+          "desc": "Set/clear/mask bits, pull CAN signals out of bytes, and tell Big Endian (Motorola) from Little Endian (Intel)."
+        },
+        {
+          "id": "c3",
+          "title": "Structs, volatile, static, and stack vs heap",
+          "desc": "Why hardware registers need volatile and why ECUs avoid malloc."
+        },
+        {
+          "id": "c4",
+          "title": "Spot common C security bugs",
+          "desc": "Buffer overflow (strcpy/memcpy without length checks), integer overflow, and signed/unsigned mismatches."
+        },
+        {
+          "id": "c5",
+          "title": "Harden your own C SecurityAccess code",
+          "desc": "Replace XOR seed/key with constant-time compare and keep the lockout counter across resets."
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "tag": "Priority 2 · Car protocols",
+      "title": "Protocols, Diagnostics & Linux Tools",
+      "desc": "Go beyond 4 CAN services to cover what entry-level roles in India test.",
+      "items": [
+        {
+          "id": "p2_1",
+          "title": "CAN 2.0 vs CAN FD and arbitration",
+          "desc": "11-bit vs 29-bit IDs, dominant/recessive bits, bit stuffing, and error frames."
+        },
+        {
+          "id": "p2_2",
+          "title": "ISO-TP (ISO 15765-2) multi-frame messages",
+          "desc": "Single Frame (0x0), First Frame (0x1), Consecutive Frame (0x2), Flow Control (0x3)."
+        },
+        {
+          "id": "p2_3",
+          "title": "UDS flashing and security services",
+          "desc": "0x2E WriteDID, 0x31 RoutineControl, 0x34 RequestDownload, 0x36 TransferData, 0x37 TransferExit."
+        },
+        {
+          "id": "p2_4",
+          "title": "DoIP (ISO 13400), LIN, and Auto Ethernet / SOME/IP",
+          "desc": "Know when cars use DoIP on TCP 13400 vs CAN, plus basic SOME/IP service discovery."
+        },
+        {
+          "id": "p2_5",
+          "title": "can-utils, ICSim, and Wireshark",
+          "desc": "Practice candump, cansend, canplayer, and cangen on vcan0; read ISO-TP and UDS in Wireshark."
+        },
+        {
+          "id": "p2_6",
+          "title": "Vector CANoe and CAPL basics",
+          "desc": "Go through free Vector e-learning so you can talk about CAPL scripts and DBC files."
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "tag": "Priority 3 · Defense",
+      "title": "Cryptography, Secure Boot & AUTOSAR Security",
+      "desc": "Learn the real defenses that replace weak XOR seed/key checks.",
+      "items": [
+        {
+          "id": "cr1",
+          "title": "Symmetric vs asymmetric crypto",
+          "desc": "AES-128/256 (CBC, GCM, CMAC), SHA-256, and HMAC vs RSA/ECC/ECDSA, and where ECUs use each."
+        },
+        {
+          "id": "cr2",
+          "title": "Secure Boot and Hardware Root of Trust",
+          "desc": "Read-only Boot ROM checks the bootloader signature, which checks the app firmware."
+        },
+        {
+          "id": "cr3",
+          "title": "HSM, SHE, and ARM TrustZone",
+          "desc": "Why secret keys belong in isolated hardware storage instead of flash readable over JTAG."
+        },
+        {
+          "id": "cr4",
+          "title": "AUTOSAR SecOC",
+          "desc": "Short CMAC over payload plus a Freshness Value counter to stop spoofing and replay."
+        },
+        {
+          "id": "cr5",
+          "title": "Signed OTA updates and PKI",
+          "desc": "Code signing, anti-rollback counters, X.509 certificates, and TLS 1.3 between TCU and server."
+        }
+      ]
+    },
+    {
+      "id": "p4",
+      "tag": "Priority 4 · India rules",
+      "title": "ISO/SAE 21434, UNECE R155/R156 & AIS-189/190",
+      "desc": "Small automotive security teams in India work on these documents every week.",
+      "items": [
+        {
+          "id": "st1",
+          "title": "ISO/SAE 21434 steps and outputs",
+          "desc": "Item Definition -> TARA -> CS Goals -> CS Concept -> Requirements -> Testing -> CS Case -> PSIRT."
+        },
+        {
+          "id": "st2",
+          "title": "UNECE WP.29 R155 (CSMS) and R156 (SUMS)",
+          "desc": "Type-approval rules for Cybersecurity and Software Update management."
+        },
+        {
+          "id": "st3",
+          "title": "India AIS-189 and AIS-190",
+          "desc": "How Indian carmakers and EV makers meet CSMS (AIS-189) and SUMS (AIS-190) rules."
+        },
+        {
+          "id": "st4",
+          "title": "Publish 1 sample TARA",
+          "desc": "Export a clean Markdown TARA from the TARA Builder tab and link it on GitHub or your resume."
+        }
+      ]
+    },
+    {
+      "id": "p5",
+      "tag": "Priority 5 · Hands-on testing",
+      "title": "Fuzzing, Firmware & Hardware Security",
+      "desc": "Practical proof-of-work for car pentesting roles (HackersEra, Defender Labs, ISECURION, CyMobility).",
+      "items": [
+        {
+          "id": "of1",
+          "title": "Write a Python UDS fuzzer",
+          "desc": "Send varied SIDs, sub-functions, DIDs, and lengths to UDS_HIL_ECU_SIMULATOR and log odd replies."
+        },
+        {
+          "id": "of2",
+          "title": "Basic static firmware checks",
+          "desc": "Try file, strings, entropy checks, binwalk, and loading a sample ARM/ELF file in Ghidra."
+        },
+        {
+          "id": "of3",
+          "title": "Hardware debug ports (concepts)",
+          "desc": "UART shells, JTAG/SWD dumping, SPI flash reads, and turning debug ports off."
+        },
+        {
+          "id": "of4",
+          "title": "Android Automotive / IVI basics",
+          "desc": "adb basics, APK checks, exported components, and unsafe local storage."
+        }
+      ]
+    }
+  ],
+  "defaultNotes": [
+    {
+      "id": "n-seed-1",
+      "title": "can-utils Quick Commands (Linux / WSL)",
+      "topic": "UDS / CAN",
+      "url": "https://github.com/linux-can/can-utils",
+      "updated": "2026-12-28",
+      "body": "# Bring up virtual CAN interface\nsudo modprobe vcan\nsudo ip link add dev vcan0 type vcan\nsudo ip link set up vcan0\n\n# Monitor, send, replay, generate CAN traffic\ncandump vcan0\ncansend vcan0 7E0#0210030000000000\ncangen vcan0 -g 50 -I 123 -L 8\ncanplayer -I capture.log"
+    },
+    {
+      "id": "n-seed-2",
+      "title": "Why XOR Seed/Key Fails (SecurityAccess Notes)",
+      "topic": "ISO 21434 / AIS",
+      "url": "https://github.com/WAZSAM/UDS_HIL_ECU_SIMULATOR",
+      "updated": "2026-12-28",
+      "body": "Finding from UDS_HIL_ECU_SIMULATOR:\n- Lockout (NRC 0x37 requiredTimeDelayNotExpired) slows online brute-force attempts.\n- Residual risk: a weak 2-byte XOR seed/key (e.g., key = seed ^ constant) can be recovered in 1–2 pairs if observed on CAN or extracted from firmware.\n- Proper fix: cryptographic challenge-response (HMAC-SHA256 / AES-CMAC / ECDSA) with secret stored inside HSM + constant-time comparison + persistent attempt counter across ECU resets."
+    },
+    {
+      "id": "n-seed-3",
+      "title": "AIS-189 & AIS-190 Talking Points for Indian Interviews",
+      "topic": "ISO 21434 / AIS",
+      "url": "",
+      "updated": "2026-12-28",
+      "body": "- AIS-189 mirrors UNECE R155: Cybersecurity Management System (CSMS) across vehicle lifecycle (concept, dev, production, ops, decommissioning).\n- AIS-190 mirrors UNECE R156: Software Update Management System (SUMS) ensuring secure, authentic, rollback-safe OTA updates.\n- ISO/SAE 21434 provides the engineering process framework (TARA, cybersecurity goals, V&V, CS case) that helps demonstrate compliance."
+    }
+  ],
+  "cheatsheets": [
+    {
+      "title": "UDS (ISO 14229) Common Service IDs (SIDs) & NRCs",
+      "content": "Common Request SIDs (Positive Response = SID + 0x40):\n  0x10  DiagnosticSessionControl   -> 0x50   (01 Default, 02 Programming, 03 Extended)\n  0x11  ECUReset                   -> 0x51   (01 Hard, 02 KeyOffOn, 03 Soft)\n  0x14  ClearDiagnosticInformation -> 0x54\n  0x19  ReadDTCInformation         -> 0x59   (02 reportDTCByStatusMask)\n  0x22  ReadDataByIdentifier       -> 0x62   (F190 VIN, F187 Part#, F195 SW Ver)\n  0x27  SecurityAccess             -> 0x67   (Odd = RequestSeed, Even = SendKey)\n  0x2E  WriteDataByIdentifier      -> 0x6E\n  0x31  RoutineControl             -> 0x71   (01 Start, 02 Stop, 03 RequestResults)\n  0x34  RequestDownload            -> 0x74   (Flashing start)\n  0x36  TransferData               -> 0x76   (Flashing payload)\n  0x37  RequestTransferExit        -> 0x77   (Flashing end)\n  0x3E  TesterPresent              -> 0x7E   (Keep non-default session alive)\n\nNegative Response Format: 7F <OriginalSID> <NRC>\n  0x11  serviceNotSupported\n  0x12  subFunctionNotSupported\n  0x13  incorrectMessageLengthOrInvalidFormat\n  0x22  conditionsNotCorrect\n  0x24  requestSequenceError\n  0x31  requestOutOfRange\n  0x33  securityAccessDenied\n  0x35  invalidKey\n  0x36  exceededNumberOfAttempts\n  0x37  requiredTimeDelayNotExpired\n  0x78  requestCorrectlyReceived-ResponsePending\n  0x7E  subFunctionNotSupportedInActiveSession\n  0x7F  serviceNotSupportedInActiveSession"
+    },
+    {
+      "title": "CAN 2.0 & ISO-TP (ISO 15765-2) Frame Anatomy",
+      "content": "CAN Arbitration:\n  - Lower Arbitration ID = HIGHER bus priority (0 = dominant, 1 = recessive).\n  - Standard ID: 11-bit (0x000–0x7FF). Extended ID: 29-bit (0x00000000–0x1FFFFFFF).\n  - Classic CAN payload: 0–8 bytes. CAN FD payload: up to 64 bytes.\n\nISO-TP PCI First Nibble (Byte 0 upper 4 bits):\n  0x0_  Single Frame (SF):      length = lower nibble (0–7 bytes)\n  0x1_  First Frame (FF):       12-bit total length = ((b0 & 0x0F) << 8) | b1\n  0x2_  Consecutive Frame (CF): sequence number = lower nibble (0x0–0xF wrapping)\n  0x3_  Flow Control (FC):      0=CTS (ContinueToSend), 1=Wait, 2=Overflow"
+    },
+    {
+      "title": "ISO/SAE 21434 TARA Flow & Attack Potential Factors",
+      "content": "1. Asset Identification (data, SW, interfaces, HW) + Cybersecurity Properties (C, I, A)\n2. Damage Scenarios + Impact Rating: Negligible (1) | Moderate (2) | Major (3) | Severe (4)\n3. Threat Scenarios + Attack Paths (e.g., OBD-II -> UDS 0x27 -> brute-force)\n4. Attack Feasibility Rating (Attack Potential factors):\n   - Elapsed Time\n   - Specialist Expertise\n   - Knowledge of Item / Component\n   - Window of Opportunity\n   - Equipment\n5. Risk Determination (Impact x Feasibility -> Risk 1..5)\n6. Risk Treatment Decision: Reduce | Avoid | Share | Retain\n7. Cybersecurity Goals -> Cybersecurity Claims / Requirements"
+    },
+    {
+      "title": "AUTOSAR SecOC & Secure Boot Cheat-Sheet",
+      "content": "Secure Boot (Chain of Trust):\n  Immutable Boot ROM -> verifies signature of Flash Bootloader (FBL)\n                     -> verifies signature of Application SW & Calibration\n  Uses asymmetric signature (ECDSA/RSA) verified with public key in OTP/HSM.\n\nSecOC (Secure Onboard Communication):\n  Frame = [Authentic Payload] + [Freshness Value (truncated)] + [MAC (truncated CMAC)]\n  - MAC protects integrity & authenticity (stops spoofing).\n  - Freshness Value (counter/timestamp) stops replay attacks.\n  - Keys live inside HSM / SHE, never in plain application flash."
+    }
+  ],
+  "canSamples": [
+    {
+      "label": "UDS Ext Session",
+      "frame": "7E0#0210030000000000"
+    },
+    {
+      "label": "UDS Seed Response",
+      "frame": "7E8#046701A1B2000000"
+    },
+    {
+      "label": "NRC 0x37 Lockout",
+      "frame": "7E8#037F273700000000"
+    },
+    {
+      "label": "ISO-TP First Frame (VIN)",
+      "frame": "7E8#101462F19057415A"
+    },
+    {
+      "label": "Vehicle Speed Example",
+      "frame": "244#0000177000000000"
+    },
+    {
+      "label": "Extended 29-bit OBD",
+      "frame": "18DAF110#03410D3C00000000"
+    }
+  ],
+  "defaultTara": [
+    {
+      "id": "T-01",
+      "asset": "UDS SecurityAccess (0x27)",
+      "property": "Authorization",
+      "damage": "Unauthorized ECU unlocking allows security-gated writes or firmware reflashing.",
+      "threat": "Attacker connects to OBD-II, sends 27 01, brute-forces weak 2-byte XOR key via 27 02.",
+      "impact": 4,
+      "feasibility": 3,
+      "treatment": "Reduce",
+      "ref": "ISO 21434 / AIS-189",
+      "goal": "Replace XOR seed/key with HMAC-SHA256 or ECDSA challenge-response and enforce NRC 0x37 exponential lockout."
+    },
+    {
+      "id": "T-02",
+      "asset": "In-Vehicle CAN Bus",
+      "property": "Integrity",
+      "damage": "Spoofed brake/speed/cluster frames mislead driver or affect vehicle control.",
+      "threat": "Compromised node or physical tap injects high-priority (low ID) forged CAN frames.",
+      "impact": 4,
+      "feasibility": 2,
+      "treatment": "Reduce",
+      "ref": "ISO 21434 / SecOC",
+      "goal": "Deploy AUTOSAR SecOC (AES-CMAC + Freshness Value) on safety-relevant signals and gateway filtering."
+    },
+    {
+      "id": "T-03",
+      "asset": "OTA Update Package",
+      "property": "Authenticity",
+      "damage": "Malicious or downgraded firmware installed across fleet (supply-chain/rollback risk).",
+      "threat": "MITM or compromised update server delivers unsigned or older vulnerable firmware image.",
+      "impact": 4,
+      "feasibility": 2,
+      "treatment": "Reduce",
+      "ref": "UNECE R156 / AIS-190",
+      "goal": "Enforce cryptographic code signing (ECDSA), TLS 1.3 transport, Secure Boot verification, and anti-rollback counters."
+    },
+    {
+      "id": "T-04",
+      "asset": "ECU Diagnostic Flash / DIDs",
+      "property": "Confidentiality",
+      "damage": "Exposure of VIN, calibration parameters, or proprietary logic enables targeted attacks.",
+      "threat": "Unauthenticated diagnostic scanning enumerates readable DIDs (0x22) and routines (0x31).",
+      "impact": 2,
+      "feasibility": 4,
+      "treatment": "Reduce",
+      "ref": "ISO 21434 Cl. 15",
+      "goal": "Gate sensitive DIDs and routines behind Extended/Programming session and SecurityAccess."
+    }
+  ],
+  "quizBank": [
+    {
+      "topic": "UDS / CAN",
+      "q": "In UDS (ISO 14229), what is the positive response SID for a request with SID 0x27 (SecurityAccess)?",
+      "options": [
+        "0x27",
+        "0x67",
+        "0x7F",
+        "0xA7"
+      ],
+      "ans": 1,
+      "exp": "Positive responses always equal Request SID + 0x40. 0x27 + 0x40 = 0x67."
+    },
+    {
+      "topic": "UDS / CAN",
+      "q": "Which Negative Response Code (NRC) tells the tester that the ECU lockout timer has NOT expired yet?",
+      "options": [
+        "0x33 securityAccessDenied",
+        "0x35 invalidKey",
+        "0x36 exceededNumberOfAttempts",
+        "0x37 requiredTimeDelayNotExpired"
+      ],
+      "ans": 3,
+      "exp": "NRC 0x37 means requiredTimeDelayNotExpired. The ECU sends it while waiting out the lockout delay after too many wrong keys (0x36)."
+    },
+    {
+      "topic": "UDS / CAN",
+      "q": "On a CAN bus, if Node A transmits ID 0x100 and Node B transmits ID 0x200 at the exact same instant, which wins arbitration?",
+      "options": [
+        "Node B (0x200)",
+        "Node A (0x100)",
+        "Both collide and drop",
+        "Random backoff"
+      ],
+      "ans": 1,
+      "exp": "Lower CAN ID wins arbitration because 0 is dominant and 1 is recessive. 0x100 puts a dominant 0 on the bus earlier than 0x200."
+    },
+    {
+      "topic": "UDS / CAN",
+      "q": "What does ISO-TP PCI byte 0x10 0x14 represent in a CAN payload?",
+      "options": [
+        "Single Frame of 16 bytes",
+        "First Frame with total length 0x014 (20 bytes)",
+        "Consecutive Frame #4",
+        "Flow Control Wait"
+      ],
+      "ans": 1,
+      "exp": "Upper nibble 0x1 signals First Frame (FF). The remaining 12 bits (0x014) give the total multi-frame message length: 20 bytes."
+    },
+    {
+      "topic": "UDS / CAN",
+      "q": "What does a response frame `7F 2E 33` mean?",
+      "options": [
+        "WriteDID succeeded",
+        "WriteDID rejected: securityAccessDenied",
+        "ReadDID rejected: invalidKey",
+        "RoutineControl unsupported"
+      ],
+      "ans": 1,
+      "exp": "0x7F = negative response, 0x2E = WriteDataByIdentifier, 0x33 = securityAccessDenied (ECU needs SecurityAccess unlock first)."
+    },
+    {
+      "topic": "UDS / CAN",
+      "q": "Which UDS service is used periodically to keep a non-default diagnostic session from timing out?",
+      "options": [
+        "0x10 DiagnosticSessionControl",
+        "0x11 ECUReset",
+        "0x3E TesterPresent",
+        "0x19 ReadDTCInformation"
+      ],
+      "ans": 2,
+      "exp": "TesterPresent (0x3E, often 0x3E 0x80 with suppressPosRspMsgIndicationBit) resets the S3Server session timeout."
+    },
+    {
+      "topic": "UDS / CAN",
+      "q": "Which protocol carries UDS diagnostics over Automotive Ethernet (commonly TCP port 13400)?",
+      "options": [
+        "LIN",
+        "DoIP (ISO 13400)",
+        "FlexRay",
+        "J1939"
+      ],
+      "ans": 1,
+      "exp": "Diagnostics over Internet Protocol (DoIP, ISO 13400) encapsulates UDS messages over Ethernet/TCP port 13400 (and TLS for secure DoIP)."
+    },
+    {
+      "topic": "UDS / CAN",
+      "q": "Which sequence of UDS services represents a typical firmware flashing transfer?",
+      "options": [
+        "0x19 → 0x14 → 0x22",
+        "0x34 → 0x36 → 0x37",
+        "0x27 → 0x3E → 0x10",
+        "0x22 → 0x2E → 0x11"
+      ],
+      "ans": 1,
+      "exp": "0x34 RequestDownload starts the transfer, 0x36 TransferData sends blocks, and 0x37 RequestTransferExit completes it."
+    },
+    {
+      "topic": "ISO 21434 / AIS",
+      "q": "Which Indian Automotive Industry Standards mirror UNECE R155 (CSMS) and R156 (SUMS)?",
+      "options": [
+        "AIS-140 & AIS-156",
+        "AIS-189 & AIS-190",
+        "AIS-004 & AIS-038",
+        "ISO 9001 & ISO 27001"
+      ],
+      "ans": 1,
+      "exp": "AIS-189 covers Cybersecurity Management Systems (CSMS, mirroring R155) and AIS-190 covers Software Update Management Systems (SUMS, mirroring R156)."
+    },
+    {
+      "topic": "ISO 21434 / AIS",
+      "q": "In ISO/SAE 21434 TARA, what two ratings are combined to compute the Risk value?",
+      "options": [
+        "Likelihood and Cost",
+        "Impact Rating and Attack Feasibility Rating",
+        "Severity and Controllability",
+        "ASIL and Exposure"
+      ],
+      "ans": 1,
+      "exp": "TARA multiplies/maps Damage Scenario Impact Rating with Attack Path Feasibility Rating to derive Risk (1 to 5). Severity/Exposure/Controllability belong to ISO 26262 safety."
+    },
+    {
+      "topic": "ISO 21434 / AIS",
+      "q": "Which four risk treatment decisions exist in ISO/SAE 21434?",
+      "options": [
+        "Fix, Ignore, Defer, Accept",
+        "Reduce, Avoid, Share, Retain",
+        "Block, Detect, Respond, Recover",
+        "Encrypt, Sign, Hash, Tokenize"
+      ],
+      "ans": 1,
+      "exp": "ISO/SAE 21434 defines four risk treatment decisions: Reduce (mitigate), Avoid (remove feature/source), Share (contract/insurance), and Retain (accept residual risk)."
+    },
+    {
+      "topic": "ISO 21434 / AIS",
+      "q": "Why does adding exponential lockout (NRC 0x37) NOT completely eliminate risk for a weak XOR seed/key?",
+      "options": [
+        "Lockout disables CAN completely",
+        "It only slows online guessing; weak math remains a residual risk if algorithm/pairs are exposed",
+        "NRC 0x37 leaks the key",
+        "XOR is FIPS-approved"
+      ],
+      "ans": 1,
+      "exp": "Lockout slows down brute-force guessing, but a simple XOR rule still lets someone find the secret from captured pairs or firmware."
+    },
+    {
+      "topic": "ISO 21434 / AIS",
+      "q": "What is the role of a PSIRT in automotive cybersecurity?",
+      "options": [
+        "Writing AUTOSAR drivers",
+        "Managing product vulnerability reports, triage, advisories, and coordinated fixes post-production",
+        "Manufacturing PCBs",
+        "Running factory end-of-line tests"
+      ],
+      "ans": 1,
+      "exp": "Product Security Incident Response Team (PSIRT) handles post-SOP vulnerability monitoring, triage, coordination, and remediation under CSMS."
+    },
+    {
+      "topic": "Crypto / AUTOSAR",
+      "q": "In AUTOSAR SecOC, what is the purpose of the Freshness Value alongside the MAC?",
+      "options": [
+        "Compress the CAN payload",
+        "Prevent replay attacks of previously valid authenticated messages",
+        "Increase baud rate",
+        "Replace arbitration IDs"
+      ],
+      "ans": 1,
+      "exp": "A MAC alone stops forgery, but an attacker can still replay an old valid message. Including a Freshness Value (counter/timestamp) rejects stale replays."
+    },
+    {
+      "topic": "Crypto / AUTOSAR",
+      "q": "What verifies the application firmware signature during Secure Boot?",
+      "options": [
+        "The user's OBD-II dongle",
+        "An immutable Root of Trust / trusted bootloader using a stored public key",
+        "The infotainment browser",
+        "Plaintext CRC-16"
+      ],
+      "ans": 1,
+      "exp": "A CRC only detects accidental corruption. Secure Boot uses an immutable Root of Trust (ROM/HSM) to verify a cryptographic signature with a trusted public key."
+    },
+    {
+      "topic": "Crypto / AUTOSAR",
+      "q": "Why should secret symmetric keys or private signing keys NOT be stored in regular ECU application flash?",
+      "options": [
+        "Flash is too slow",
+        "They can be dumped via debug interfaces (JTAG/SWD) or firmware vulnerabilities",
+        "Flash loses data on power-off",
+        "Compilers block keys"
+      ],
+      "ans": 1,
+      "exp": "Secrets belong inside an HSM/SHE or secure enclave with hardware access isolation, not readable general-purpose flash."
+    },
+    {
+      "topic": "Crypto / AUTOSAR",
+      "q": "Which pair correctly distinguishes symmetric vs asymmetric cryptography in vehicles?",
+      "options": [
+        "AES-CMAC (symmetric) vs ECDSA (asymmetric)",
+        "SHA-256 (symmetric) vs Base64 (asymmetric)",
+        "XOR (asymmetric) vs CRC32 (symmetric)",
+        "TLS (symmetric) vs CAN (asymmetric)"
+      ],
+      "ans": 0,
+      "exp": "AES/AES-CMAC uses a shared secret key (fast for SecOC); ECDSA uses a private/public key pair (ideal for firmware signing & Secure Boot)."
+    },
+    {
+      "topic": "Crypto / AUTOSAR",
+      "q": "Which property does a CRC (Cyclic Redundancy Check) NOT provide?",
+      "options": [
+        "Accidental bit-error detection",
+        "Cryptographic authenticity against an intentional attacker",
+        "Fast hardware calculation",
+        "Frame integrity against noise"
+      ],
+      "ans": 1,
+      "exp": "Anyone can recompute a valid CRC over forged data. Intentional tampering requires a MAC or digital signature."
+    },
+    {
+      "topic": "Embedded C",
+      "q": "Why is the `volatile` keyword important for memory-mapped hardware registers in Embedded C?",
+      "options": [
+        "It encrypts the variable",
+        "It prevents the compiler from optimizing away or caching reads/writes that hardware can change",
+        "It moves the variable to heap",
+        "It makes operations atomic"
+      ],
+      "ans": 1,
+      "exp": "`volatile` tells the compiler the value may change outside normal program flow (e.g., peripheral registers or ISRs), forcing actual memory access."
+    },
+    {
+      "topic": "Embedded C",
+      "q": "Which C function call poses an obvious buffer overflow risk when handling untrusted UDS payload bytes?",
+      "options": [
+        "memcpy(dst, src, min(len, sizeof(dst)))",
+        "strcpy(dst, untrusted_input)",
+        "snprintf(dst, sizeof(dst), \"%s\", s)",
+        "memcmp(a, b, len)"
+      ],
+      "ans": 1,
+      "exp": "`strcpy` performs no bounds check and copies until a null byte, overflowing `dst` if `untrusted_input` is longer than `dst`."
+    },
+    {
+      "topic": "Embedded C",
+      "q": "Why should SecurityAccess key comparison in C avoid returning early on the first mismatched byte?",
+      "options": [
+        "Early return corrupts CAN framing",
+        "Timing side-channels can leak how many leading bytes matched",
+        "Compilers reject early return",
+        "It breaks NRC 0x11"
+      ],
+      "ans": 1,
+      "exp": "Constant-time comparison prevents attackers from measuring response-time differences to guess keys byte by byte."
+    },
+    {
+      "topic": "Pentesting / Hardware",
+      "q": "Which command-line tool is commonly used first to scan firmware binaries for embedded filesystems and compressed blobs?",
+      "options": [
+        "nmap",
+        "binwalk",
+        "ping",
+        "ipconfig"
+      ],
+      "ans": 1,
+      "exp": "`binwalk` detects magic signatures of embedded bootloaders, kernels, SquashFS/JFFS2 filesystems, and archives inside firmware images."
+    },
+    {
+      "topic": "Pentesting / Hardware",
+      "q": "Which hardware interface on an ECU PCB most commonly exposes an interactive Linux/bootloader serial console if left enabled?",
+      "options": [
+        "UART",
+        "Ethernet PHY",
+        "LED anode",
+        "CAN_H alone"
+      ],
+      "ans": 0,
+      "exp": "Exposed UART TX/RX/GND test pads often expose boot logs and sometimes U-Boot or root shells on production/dev boards."
+    },
+    {
+      "topic": "Pentesting / Hardware",
+      "q": "When fuzzing a UDS ECU simulator, what is the smartest way to detect potential bugs?",
+      "options": [
+        "Check only HTTP 200 codes",
+        "Log crashes, timeouts/no responses, unexpected positive responses while locked, and abnormal NRC sequences",
+        "Send only valid 10 01 frames",
+        "Disconnect vcan0"
+      ],
+      "ans": 1,
+      "exp": "Effective UDS fuzzing monitors crashes, resets, hang/timeouts, state bypasses (locked -> accepted), and malformed NRC handling."
+    },
+    {
+      "topic": "UDS / CAN",
+      "q": "What is the maximum payload size of a single CAN FD frame, and what bit switches to the faster data rate?",
+      "options": [
+        "16 bytes, RTR bit",
+        "64 bytes, BRS (Bit Rate Switch) bit",
+        "32 bytes, IDE bit",
+        "1500 bytes, ACK bit"
+      ],
+      "ans": 1,
+      "exp": "CAN FD carries up to 64 bytes per frame and uses the BRS bit to accelerate the data phase while keeping arbitration classic-speed."
+    },
+    {
+      "topic": "UDS / CAN",
+      "q": "In CAN FD, how many data bytes does DLC = 12 (0xC) represent?",
+      "options": [
+        "12 bytes",
+        "16 bytes",
+        "24 bytes",
+        "64 bytes"
+      ],
+      "ans": 2,
+      "exp": "CAN FD DLC mapping above 8 is non-linear: 9→12, 10→16, 11→20, 12→24, 13→32, 14→48, 15→64 bytes."
+    },
+    {
+      "topic": "UDS / CAN",
+      "q": "Which statement accurately describes the LIN bus?",
+      "options": [
+        "Dual-channel 10 Mbps fiber optic",
+        "Low-cost single-wire (~20 kbps), 1 Master / multiple Slaves, UART-based",
+        "Multi-master CSMA/CD Ethernet",
+        "Requires TLS 1.3 natively"
+      ],
+      "ans": 1,
+      "exp": "LIN is a 12V single-wire master-slave sub-bus (up to 20 kbps) used for comfort electronics like windows, mirrors, and wipers."
+    },
+    {
+      "topic": "UDS / CAN",
+      "q": "What TCP port does unencrypted DoIP (ISO 13400) typically use for vehicle diagnostics over Ethernet?",
+      "options": [
+        "80",
+        "443",
+        "13400",
+        "30490"
+      ],
+      "ans": 2,
+      "exp": "DoIP uses TCP/UDP port 13400 (and 3496 for DoIP over TLS). Port 30490 is commonly used by SOME/IP Service Discovery."
+    },
+    {
+      "topic": "UDS / CAN",
+      "q": "In Automotive Ethernet, what is SOME/IP used for?",
+      "options": [
+        "Charging the EV battery",
+        "Service-oriented RPC communication & publish/subscribe between ECUs",
+        "Replacing CAN arbitration resistors",
+        "Flashing raw JTAG pins"
+      ],
+      "ans": 1,
+      "exp": "SOME/IP (Scalable service-Oriented MiddlewarE over IP) lets SDV/Adaptive AUTOSAR ECUs discover and call services over Ethernet."
+    },
+    {
+      "topic": "Formats & Tooling",
+      "q": "Which file format defines CAN message IDs, signal start bits, lengths, endianness, factors, and units?",
+      "options": [
+        ".dbc",
+        ".pdf",
+        ".wav",
+        ".csv"
+      ],
+      "ans": 0,
+      "exp": "A `.dbc` (Database CAN) file maps raw CAN hex payloads to human-readable physical signals used in CANoe, Wireshark, and `cantools`."
+    },
+    {
+      "topic": "Formats & Tooling",
+      "q": "What is the main difference between `.hex` / `.s19` and a raw `.bin` firmware file?",
+      "options": [
+        "`.hex`/`.s19` store ASCII records with target memory addresses and checksums; `.bin` is raw contiguous bytes",
+        "`.bin` only works on Windows",
+        "`.hex` is encrypted by default",
+        "There is no difference"
+      ],
+      "ans": 0,
+      "exp": "Intel HEX (`.hex`) and Motorola S-Record (`.s19`) wrap bytes in ASCII lines containing start addresses and checksums for flash loaders."
+    },
+    {
+      "topic": "Formats & Tooling",
+      "q": "Which pair of diagnostic file formats describes UDS services, DIDs, DTCs, and NRCs for testers?",
+      "options": [
+        ".jpg / .png",
+        ".odx / .pdx (and .cdd)",
+        ".mp4 / .mf4",
+        ".ldf / .c"
+      ],
+      "ans": 1,
+      "exp": "`.odx` (XML diagnostic data), `.pdx` (packaged ODX archive), and Vector `.cdd` describe an ECU's UDS diagnostic interface."
+    },
+    {
+      "topic": "Formats & Tooling",
+      "q": "What is the difference between SIL and HIL in the automotive V-model?",
+      "options": [
+        "SIL runs compiled code on a PC without ECU hardware; HIL connects the real ECU hardware to a real-time rig",
+        "HIL has no hardware",
+        "SIL only tests paint color",
+        "They are identical"
+      ],
+      "ans": 0,
+      "exp": "SIL (Software-in-the-Loop, e.g., dSPACE VEOS) tests virtual ECU code on a PC; HIL (e.g., dSPACE SCALEXIO) tests the physical ECU wired to simulated sensors/buses."
+    },
+    {
+      "topic": "Formats & Tooling",
+      "q": "In dSPACE tools, which one runs Python-based automated tests?",
+      "options": [
+        "AutomationDesk",
+        "Photoshop",
+        "Wireshark",
+        "TargetLink"
+      ],
+      "ans": 0,
+      "exp": "dSPACE AutomationDesk automates SIL/HIL regression tests in Python; ControlDesk handles interactive signal monitoring and `.mf4` logs."
+    },
+    {
+      "topic": "Crypto / AUTOSAR",
+      "q": "In Classic AUTOSAR, which module routes crypto requests from CSM to either software crypto or an HSM driver?",
+      "options": [
+        "CanIf",
+        "CryIf (Crypto Interface)",
+        "Dem",
+        "RTE"
+      ],
+      "ans": 1,
+      "exp": "The Classic AUTOSAR crypto path is Application/SecOC/Dcm → **CSM** → **CryIf** → **Crypto Driver (SW or HSM)**."
+    },
+    {
+      "topic": "Crypto / AUTOSAR",
+      "q": "What is the role of AUTOSAR IdsM (Intrusion Detection System Manager)?",
+      "options": [
+        "Control windshield wipers",
+        "Collect and filter security events (SEv) on ECUs to forward alerts toward a VSOC",
+        "Replace the bootloader",
+        "Generate `.dbc` files"
+      ],
+      "ans": 1,
+      "exp": "IdsM collects security events (failed SecurityAccess, bad SecOC MACs) and sends qualified alerts (QSEv) to an IdsR / VSOC for R155 monitoring."
+    },
+    {
+      "topic": "Crypto / AUTOSAR",
+      "q": "Which statement correctly contrasts Classic AUTOSAR vs Adaptive AUTOSAR?",
+      "options": [
+        "Classic uses C++ on Linux; Adaptive uses C on bare metal",
+        "Classic targets static real-time MCUs in C; Adaptive targets POSIX SoCs (Linux/QNX) in C++ with dynamic services",
+        "Adaptive has no cybersecurity features",
+        "Both require Python"
+      ],
+      "ans": 1,
+      "exp": "Classic runs statically on RTOS/MCUs in C (hard real-time); Adaptive runs dynamically on POSIX OSes in C++ for SDV central compute/ADAS."
+    },
+    {
+      "topic": "Embedded C",
+      "q": "Why do many safety-critical Embedded C++ automotive builds disable exceptions and RTTI (`-fno-exceptions -fno-rtti`)?",
+      "options": [
+        "C++ lacks integers",
+        "To preserve deterministic execution time, smaller ROM footprint, and predictable memory usage",
+        "Because CAN doesn't allow classes",
+        "To enable buffer overflows"
+      ],
+      "ans": 1,
+      "exp": "Exceptions and RTTI add binary overhead and non-deterministic unwind paths, so real-time ECU projects often rely on return codes/`enum class` instead."
+    },
+    {
+      "topic": "Embedded C",
+      "q": "In C++ for ECUs, why is `std::array<uint8_t, 8>` preferred over a raw C array?",
+      "options": [
+        "It allocates on the heap",
+        "It carries fixed size safely with zero heap overhead and prevents silent pointer decay",
+        "It encrypts CAN payloads automatically",
+        "It disables bounds warnings"
+      ],
+      "ans": 1,
+      "exp": "`std::array` has zero runtime memory overhead, stays on the stack/Flash, and exposes `.size()` cleanly without decaying to a raw pointer."
+    },
+    {
+      "topic": "Pentesting / Hardware",
+      "q": "Which hardware debug interface allows full Flash/key extraction if readout protection (RDP) is NOT locked down?",
+      "options": [
+        "JTAG / SWD",
+        "HDMI",
+        "USB audio",
+        "CAN termination resistor"
+      ],
+      "ans": 0,
+      "exp": "Leaving JTAG or SWD unlocked on production MCUs allows attackers to halt the CPU, dump Flash, and extract secrets."
+    },
+    {
+      "topic": "Pentesting / Hardware",
+      "q": "In Python, which library parses `.dbc` files to encode and decode CAN signals by name?",
+      "options": [
+        "cantools",
+        "matplotlib",
+        "flask",
+        "pillow"
+      ],
+      "ans": 0,
+      "exp": "`cantools` parses `.dbc`/`.arxml` databases and pairs cleanly with `python-can` to decode live `candump`/SocketCAN frames."
+    }
+  ],
+  "guides": [
+    {
+      "id": "c-embedded",
+      "category": "Programming",
+      "title": "C and Embedded C",
+      "level": "Core",
+      "summary": "Where data lives on a microcontroller, how pointers and bits work, and the common C bugs that break ECU security.",
+      "sections": [
+        {
+          "heading": "1. Where code and variables live on an ECU",
+          "text": "An ECU microcontroller stores your code and fixed constants in **Flash** (stays saved when power turns off). Running variables live in **SRAM** (clears when power turns off). Most car firmware avoids `malloc` and `free` because carving up memory at runtime can run out of space or fragment it, which causes crashes while the car is running.",
+          "code": "// Where each piece lives in Embedded C\nconst uint8_t FW_VERSION[4] = {1, 4, 2, 0}; // Flash (read-only)\nstatic uint32_t tx_count = 0;              // SRAM (kept while powered)\n// Variables inside a function live on the stack (small fixed size)"
+        },
+        {
+          "heading": "2. Pointers, bits, and byte order",
+          "text": "A pointer holds the memory address of a variable instead of its value. Car protocols pack several readings into one byte, so you need to read and flip single bits.\n\nWhen a number uses 2 or more bytes, check the byte order:\n- **Big Endian (Motorola):** biggest byte comes first (like writing `0x12 0x34` for `0x1234`).\n- **Little Endian (Intel):** smallest byte comes first (bytes arrive as `0x34 0x12`).",
+          "code": "uint8_t flags = 0x00;\nflags |=  (1U << 3);         // turn bit 3 ON\nflags &= ~(1U << 3);         // turn bit 3 OFF\nflags ^=  (1U << 2);         // flip bit 2\nuint8_t bit3 = (flags >> 3) & 1U; // read bit 3 (0 or 1)\n\n// Join two CAN bytes [b0, b1] into a 16-bit number\nuint16_t raw_be = ((uint16_t)b[0] << 8) | b[1]; // Big Endian\nuint16_t raw_le = ((uint16_t)b[1] << 8) | b[0]; // Little Endian"
+        },
+        {
+          "heading": "3. volatile, const, and static",
+          "text": "- **`volatile`**: tells the compiler this value can change behind its back (from hardware or an interrupt). Read it fresh from memory every time.\n- **`const`**: marks data read-only so code cannot overwrite it by mistake. On microcontrollers it usually sits in Flash.\n- **`static`**: outside a function, only this `.c` file can see the variable. Inside a function, the variable remembers its value between calls.",
+          "code": "#define CAN_STATUS_REG (*(volatile uint32_t *)0x40006400U)\nvolatile uint8_t g_rx_ready = 0; // changed by interrupt, checked in main()"
+        },
+        {
+          "heading": "4. Common security bugs in automotive C",
+          "text": "When you review a short UDS handler in C, check these five things first:\n1. Reading `buf[1]` or `buf[2]` without checking if `len` is big enough.\n2. Copying input with `strcpy`, `sprintf`, or `memcpy` without limiting the length.\n3. Signed/unsigned bugs or integer overflow when adding `offset + len`.\n4. Checking secret keys with early return or `memcmp` (response time can leak how many bytes matched).\n5. Resetting the failed-attempt lockout counter when the ECU reboots.",
+          "code": "// Safer: check exact length, then compare every byte\nif (req_len != 4U) return NRC_INCORRECT_LENGTH; // 0x13\nuint8_t diff = 0;\nfor (size_t i = 0; i < 4U; i++) {\n  diff |= (uint8_t)(sent_key[i] ^ expected_key[i]);\n}\nreturn (diff == 0U) ? OK : NRC_INVALID_KEY;"
+        }
+      ],
+      "questions": [
+        "What is the difference between `const int *p` and `int * const p`?",
+        "Why do you need `volatile` for a flag shared between an interrupt and `main()`?",
+        "How do you check `offset + len <= buf_size` without integer overflow?"
+      ],
+      "deepLinks": [
+        {
+          "label": "Beej's Guide to C Programming",
+          "url": "https://beej.us/guide/bgc/",
+          "note": "Free, plain-English walkthrough of pointers, structs, and memory."
+        },
+        {
+          "label": "cppreference C documentation",
+          "url": "https://cppreference.com",
+          "note": "Look up exact C standard types, integer limits, and library rules."
+        },
+        {
+          "label": "The Car Hacker's Handbook",
+          "url": "https://opengarages.org/handbook/",
+          "note": "Free chapters showing how C concepts tie into real ECU code."
+        }
+      ]
+    },
+    {
+      "id": "embedded-cpp",
+      "category": "Programming",
+      "title": "Embedded C++ (and Adaptive AUTOSAR)",
+      "level": "Important",
+      "summary": "Where vehicles use C++ instead of C, the safer C++ features to learn first, and which features ECU builds turn off.",
+      "sections": [
+        {
+          "heading": "1. Where C++ shows up in a car",
+          "text": "Small, hard real-time ECUs (brakes, engine, body lights) mostly use **Embedded C**. Bigger computers inside the car (Adaptive AUTOSAR, ADAS, infotainment, telematics, and PC testing tools) use **C++14, C++17, or C++20**."
+        },
+        {
+          "heading": "2. Safer replacements for raw C habits",
+          "text": "- **References (`T&` or `const T&`):** pass an existing object without allowing `NULL`.\n- **`std::array<uint8_t, 8>`:** a fixed-size array that still knows its own `.size()`, with zero heap allocation.\n- **`enum class`:** keeps UDS codes grouped under their own type so you do not mix them up with random integers.\n- **`constexpr`:** asks the compiler to calculate values during build time instead of while the car is driving.\n- **RAII:** tie cleanup to an object's lifetime so sockets, locks, and CAN handles close automatically when a function exits.",
+          "code": "enum class UdsNrc : uint8_t {\n  InvalidKey = 0x35,\n  ExceededAttempts = 0x36,\n  TimeDelayNotExpired = 0x37\n};\n\nconstexpr uint8_t positiveSid(uint8_t req) {\n  return static_cast<uint8_t>(req + 0x40U);\n}"
+        },
+        {
+          "heading": "3. Features many ECU projects turn off",
+          "text": "Tight microcontroller builds often pass `-fno-exceptions -fno-rtti` to the compiler and avoid `new`/`delete` after startup. That keeps binary size smaller and makes timing predictable."
+        }
+      ],
+      "questions": [
+        "Why do many embedded teams disable C++ exceptions and RTTI?",
+        "What is RAII in simple terms, and what bug does it prevent?",
+        "How is `std::array` different from `std::vector` in how it uses memory?"
+      ],
+      "deepLinks": [
+        {
+          "label": "LearnCpp.com",
+          "url": "https://www.learncpp.com/",
+          "note": "Free step-by-step C++ lessons with simple examples."
+        },
+        {
+          "label": "cppreference C++ reference",
+          "url": "https://cppreference.com",
+          "note": "Details on `std::array`, `enum class`, `constexpr`, and memory rules."
+        },
+        {
+          "label": "AUTOSAR official site",
+          "url": "https://www.autosar.org/",
+          "note": "Adaptive AUTOSAR specs showing where C++ fits in vehicles."
+        }
+      ]
+    },
+    {
+      "id": "python-auto",
+      "category": "Programming",
+      "title": "Python for Car Testing and Security",
+      "level": "Core",
+      "summary": "The Python packages used to talk to CAN, build UDS requests, read DBC files, test ECUs, and log fuzzing results.",
+      "sections": [
+        {
+          "heading": "1. Main Python packages to know",
+          "text": "- **`python-can`**: sends and reads CAN and CAN FD frames on Linux SocketCAN (`vcan0`, `can0`), Vector, PCAN, or Kvaser adapters.\n- **`can-isotp`**: splits and joins long messages across several CAN frames (ISO 15765-2).\n- **`udsoncan`**: speaks ISO 14229 UDS requests like `SecurityAccess`, `ReadDID`, and flashing.\n- **`cantools`**: opens `.dbc` files so you can turn raw hex bytes into readable numbers like speed in km/h.\n- **`scapy`**: builds and inspects Ethernet, VLAN, DoIP, and SOME/IP packets.\n- **`pytest`**: runs repeatable pass/fail security tests automatically."
+        },
+        {
+          "heading": "2. Packing bytes for a simple CAN/UDS script",
+          "text": "`struct.pack` turns Python integers into raw bytes in the exact byte order you ask for (`>` means Big Endian, `<` means Little Endian, `B` is 1 byte, `H` is 2 bytes).",
+          "code": "import can, struct\n\nbus = can.interface.Bus(channel=\"vcan0\", interface=\"socketcan\")\n\n# Build a UDS 27 02 frame with a 2-byte key (Big Endian)\nkey = 0x1234\npayload = struct.pack(\">BBBH\", 0x04, 0x27, 0x02, key).ljust(8, b\"\\x00\")\nmsg = can.Message(arbitration_id=0x7E0, data=payload, is_extended_id=False)\nbus.send(msg)"
+        },
+        {
+          "heading": "3. What to log when fuzzing an ECU",
+          "text": "Write down every request you sent, the session and lock state right before it, the reply (or timeout), whether the ECU rebooted, and any time a locked ECU accepted a protected command."
+        }
+      ],
+      "questions": [
+        "How do you unpack a 2-byte Big Endian number in Python with `struct`?",
+        "What does each of `python-can`, `can-isotp`, and `udsoncan` handle?",
+        "What signs show a bug when fuzzing a UDS ECU?"
+      ],
+      "deepLinks": [
+        {
+          "label": "python-can docs",
+          "url": "https://python-can.readthedocs.io",
+          "note": "Setup and examples for SocketCAN, virtual buses, and USB adapters."
+        },
+        {
+          "label": "udsoncan docs",
+          "url": "https://udsoncan.readthedocs.io",
+          "note": "Client guide for every common ISO 14229 UDS service."
+        },
+        {
+          "label": "cantools docs",
+          "url": "https://cantools.readthedocs.io",
+          "note": "How to load `.dbc` files and decode CAN messages in Python."
+        },
+        {
+          "label": "linux-can / can-utils",
+          "url": "https://github.com/linux-can/can-utils",
+          "note": "Command-line tools (`candump`, `cansend`, `cangen`) to test on Linux."
+        }
+      ]
+    },
+    {
+      "id": "protocols-all",
+      "category": "Protocols",
+      "title": "CAN, CAN FD, LIN, FlexRay, and Ethernet",
+      "level": "Core",
+      "summary": "Plain comparison of the main networks inside a vehicle, how fast they run, how they are wired, and where security fails.",
+      "sections": [
+        {
+          "heading": "1. Side-by-side bus comparison",
+          "table": {
+            "headers": [
+              "Protocol",
+              "Speed",
+              "Payload",
+              "Wiring",
+              "Typical use",
+              "Security issue"
+            ],
+            "rows": [
+              [
+                "CAN 2.0A/B",
+                "Up to 1 Mbps",
+                "0-8 bytes",
+                "2-wire twisted pair",
+                "Engine, brakes, body, diagnostics",
+                "No built-in login or encryption; spoofing, replay, and low-ID flooding"
+              ],
+              [
+                "CAN FD",
+                "Up to 5-8 Mbps (data)",
+                "0-64 bytes",
+                "2-wire twisted pair",
+                "ADAS, EV battery (BMS), gateways",
+                "Fits SecOC auth tags plus freshness counters in one frame"
+              ],
+              [
+                "LIN",
+                "Up to 20 kbps",
+                "1-8 bytes",
+                "1 wire (12V), 1 master",
+                "Windows, wipers, mirrors, seats",
+                "No auth; easy to tap or inject frames on the wire"
+              ],
+              [
+                "FlexRay",
+                "Up to 10 Mbps",
+                "Up to 254 bytes",
+                "Dual twisted pair",
+                "Older chassis and steer-by-wire",
+                "Being replaced by Automotive Ethernet in newer cars"
+              ],
+              [
+                "Auto Ethernet",
+                "100M / 1G / 10GBASE-T1",
+                "Up to 1500B (UDP/TCP)",
+                "Single twisted pair",
+                "Central computer, cameras, DoIP, SOME/IP, OTA",
+                "Open ports, VLAN mistakes, weak TLS/MACsec setup, SOME/IP spoofing"
+              ]
+            ]
+          }
+        },
+        {
+          "heading": "2. What changes in CAN FD",
+          "text": "CAN FD keeps the same slower speed during arbitration (so older chips stay compatible), then switches to a faster speed for the data bytes using the **BRS (Bit Rate Switch)** bit. Payload grows from 8 bytes up to **64 bytes**:\n\n`DLC 0-8 -> 0-8 bytes | 9 -> 12 | 10 -> 16 | 11 -> 20 | 12 -> 24 | 13 -> 32 | 14 -> 48 | 15 -> 64 bytes`.\n\n**Why security cares:** 8 bytes is too cramped for both real data and a crypto tag. 64 bytes makes **AUTOSAR SecOC** practical."
+        },
+        {
+          "heading": "3. How LIN works",
+          "text": "LIN is a cheap **single-wire** bus for simple comfort parts that do not affect safety. One **Master** calls devices on a fixed schedule: `Break -> Sync (0x55) -> Protected ID (6-bit ID + 2 parity bits)`. Only the matching **Slave** replies with 1 to 8 bytes and a checksum."
+        },
+        {
+          "heading": "4. Automotive Ethernet, DoIP, and SOME/IP",
+          "text": "Newer cars group ECUs into zones wired with **Automotive Ethernet**. Three names to know:\n- **DoIP (ISO 13400):** sends UDS diagnostics over TCP port **13400** (or TLS port **3496**).\n- **SOME/IP:** lets ECUs advertise and call services over IP (Service Discovery uses UDP **30490**).\n- **MACsec (802.1AE) / TLS / IPsec:** encrypts and authenticates Ethernet traffic."
+        }
+      ],
+      "questions": [
+        "What does the BRS bit do in CAN FD, and what sizes map to DLC 12, 13, 14, and 15?",
+        "Why does LIN not need arbitration like CAN?",
+        "Which port does DoIP use by default, and which port is used with TLS?"
+      ],
+      "deepLinks": [
+        {
+          "label": "Linux Kernel SocketCAN docs",
+          "url": "https://www.kernel.org/doc/html/latest/networking/can.html",
+          "note": "How Linux represents CAN interfaces and raw/ISO-TP sockets."
+        },
+        {
+          "label": "CSS Electronics CAN & DBC guides",
+          "url": "https://www.csselectronics.com/",
+          "note": "Beginner-friendly explanations of CAN, CAN FD, J1939, and DBC files."
+        },
+        {
+          "label": "Vector E-Learning",
+          "url": "https://elearning.vector.com/",
+          "note": "Free lessons on CAN, CAN FD, LIN, Automotive Ethernet, and UDS."
+        },
+        {
+          "label": "ICSim (virtual car cluster)",
+          "url": "https://github.com/zombieCraig/ICSim",
+          "note": "Practice reading and spoofing virtual CAN traffic with zero hardware."
+        }
+      ]
+    },
+    {
+      "id": "file-formats",
+      "category": "Formats & Tooling",
+      "title": "Automotive File Formats",
+      "level": "Job Ready",
+      "summary": "Quick lookup for .dbc, .ldf, .arxml, .odx/.cdd, .asc/.blf, .mf4, .hex/.s19, .elf/.bin, and .pcap.",
+      "sections": [
+        {
+          "heading": "1. File extension reference",
+          "table": {
+            "headers": [
+              "Extension",
+              "What it stores",
+              "Readable text?",
+              "Common use"
+            ],
+            "rows": [
+              [
+                ".dbc",
+                "CAN message IDs, signals, bit positions, scale factor, units",
+                "Yes",
+                "Decoding traffic in CANoe, Wireshark, cantools"
+              ],
+              [
+                ".ldf",
+                "LIN schedule, frame IDs, slave signals",
+                "Yes",
+                "LIN simulation and decoding"
+              ],
+              [
+                ".arxml",
+                "AUTOSAR XML configs (SWC, RTE, BSW, SecOC, Crypto)",
+                "Yes (XML)",
+                "DaVinci Configurator, EB tresos, ISOLAR"
+              ],
+              [
+                ".cdd / .odx / .pdx",
+                "UDS services, DIDs, DTCs, and NRCs for an ECU",
+                "ODX: XML; PDX: ZIP",
+                "Diagnostic tools and pentest scoping"
+              ],
+              [
+                ".asc / .blf",
+                "Timestamped CAN/LIN/Ethernet captures",
+                "ASC: Yes; BLF: Binary",
+                "Replaying captures and checking incidents"
+              ],
+              [
+                ".mf4 / .mdf",
+                "High-speed multi-bus and sensor recordings",
+                "Binary",
+                "dSPACE, ETAS, ADAS/HIL logs"
+              ],
+              [
+                ".hex / .s19",
+                "Firmware bytes with target addresses and checksums",
+                "Yes (ASCII hex)",
+                "ECU flashing and bootloader testing"
+              ],
+              [
+                ".elf / .bin / .map",
+                "Compiled binary, raw flash dump, symbol address map",
+                "MAP: Yes; rest binary",
+                "Ghidra reverse engineering and memory checks"
+              ],
+              [
+                ".pcap / .pcapng",
+                "Network packet capture (Ethernet, DoIP, SOME/IP, SocketCAN)",
+                "Binary",
+                "Wireshark packet inspection"
+              ]
+            ]
+          }
+        },
+        {
+          "heading": "2. How to read one line in a .dbc file",
+          "text": "`BO_` starts a CAN message; `SG_` defines one signal inside it:\n- `BO_ <ID> <MsgName>: <LenBytes> <SenderECU>`\n- `SG_ <Name> : <StartBit>|<Length>@<Order><Sign> (<Factor>,<Offset>) [<Min>|<Max>] \"<Unit>\" <Receiver>`\n- Order: `0` = Big Endian (Motorola), `1` = Little Endian (Intel). Sign: `+` unsigned, `-` signed.",
+          "code": "BO_ 580 VehicleStatus: 8 VCU\n SG_ VehicleSpeed : 7|16@0+ (0.01,0) [0|300] \"km/h\" Cluster,TCU\n SG_ BatterySOC   : 23|8@0+ (0.5,0) [0|100] \"%\" Cluster"
+        }
+      ],
+      "questions": [
+        "How is a `.hex` or `.s19` firmware file different from a raw `.bin` dump?",
+        "What useful info does an `.odx` or `.pdx` file give a tester?",
+        "In a DBC `SG_` line, what do `@0+` and `@1-` mean?"
+      ],
+      "deepLinks": [
+        {
+          "label": "CSS Electronics DBC intro",
+          "url": "https://www.csselectronics.com/",
+          "note": "Step-by-step guide to reading DBC files with real CAN logs."
+        },
+        {
+          "label": "cantools docs",
+          "url": "https://cantools.readthedocs.io",
+          "note": "Parse `.dbc` and `.arxml` files right from Python."
+        },
+        {
+          "label": "Ghidra (free RE tool)",
+          "url": "https://ghidra-sre.org/",
+          "note": "Inspect `.elf` and `.bin` ECU firmware dumps."
+        }
+      ]
+    },
+    {
+      "id": "autosar-deep",
+      "category": "Architecture",
+      "title": "AUTOSAR Classic, Adaptive, and Security Modules",
+      "level": "Core",
+      "summary": "How AUTOSAR layers fit together, the four security modules you hear in interviews, and when teams pick Classic vs Adaptive.",
+      "sections": [
+        {
+          "heading": "1. Classic AUTOSAR layers",
+          "code": "+----------------------------------------------------------+\n|        Application Layer  (SWCs - Software Components)   |\n+----------------------------------------------------------+\n|            RTE  (Runtime Environment - connects SWCs)    |\n+----------------------------------------------------------+\n|  Services Layer   | OS, COM, Dcm (UDS), Dem (DTC),       |\n|                   | CSM (Crypto), SecOC, IdsM, NvM       |\n+----------------------------------------------------------+\n|  ECU Abstraction  | CanIf, EthIf, CryIf, MemIf, IoHwAb   |\n+----------------------------------------------------------+\n|  MCAL             | CanDrv, EthDrv, CryptoDrv(HSM), Fls  |\n+----------------------------------------------------------+\n|  Microcontroller Hardware (TriCore / Cortex-R + HSM)     |\n+----------------------------------------------------------+"
+        },
+        {
+          "heading": "2. Four AUTOSAR security modules to know",
+          "text": "- **CSM (Crypto Service Manager):** shared API for hashing, AES, CMAC, ECDSA, and random numbers.\n- **CryIf (Crypto Interface):** passes crypto jobs from CSM to either a software library or an **HSM driver**.\n- **SecOC (Secure Onboard Communication):** attaches a short **MAC + Freshness Value (counter)** to messages so attackers cannot fake or replay them.\n- **IdsM (Intrusion Detection System Manager):** gathers security events (like failed `SecurityAccess` tries or bad SecOC MACs) and sends qualified alerts to an **IdsR / VSOC**."
+        },
+        {
+          "heading": "3. Classic vs Adaptive AUTOSAR",
+          "text": "- **Classic AUTOSAR:** bare-metal or RTOS microcontroller, fixed config at compile time, written in **C**, used for strict timing (brakes, BMS, airbag).\n- **Adaptive AUTOSAR:** runs on **Linux or QNX** SoCs, discovers services at runtime (SOME/IP), written in **C++14/17**, supports **IAM**, TLS/IPsec, and OTA updates (UCM)."
+        }
+      ],
+      "questions": [
+        "Trace a crypto call from SecOC through CSM, CryIf, and the Crypto Driver.",
+        "How does IdsM support UNECE R155 monitoring?",
+        "When does a carmaker pick Adaptive AUTOSAR instead of Classic?"
+      ],
+      "deepLinks": [
+        {
+          "label": "AUTOSAR official standards",
+          "url": "https://www.autosar.org/",
+          "note": "Free public specifications for Classic, Adaptive, SecOC, CSM, and IdsM."
+        },
+        {
+          "label": "Vector E-Learning",
+          "url": "https://elearning.vector.com/",
+          "note": "Intro courses explaining AUTOSAR layers visually."
+        }
+      ]
+    },
+    {
+      "id": "dspace-hil",
+      "category": "Formats & Tooling",
+      "title": "dSPACE, Vector, ETAS, and the V-Model",
+      "level": "Job Ready",
+      "summary": "How ECUs move from math model (MIL) to virtual code (SIL) to real hardware rigs (HIL), plus common tool names.",
+      "sections": [
+        {
+          "heading": "1. Testing steps (MIL to HIL)",
+          "code": "MIL (Model-in-the-Loop)     -> Math model only (Simulink/Stateflow)\nSIL (Software-in-the-Loop)  -> Compiled C/C++ running on a PC (e.g. dSPACE VEOS)\nPIL (Processor-in-the-Loop) -> Code running on target chip with simulated car\nHIL (Hardware-in-the-Loop)  -> Real ECU wired to a rig faking sensors and buses",
+          "text": "Your Python `UDS_HIL_ECU_SIMULATOR` sits near the **SIL / virtual bench** stage. Knowing that helps you explain clearly where your project fits."
+        },
+        {
+          "heading": "2. Common dSPACE tools",
+          "text": "- **SCALEXIO:** real-time **HIL rig** that simulates engines, batteries, sensors, and CAN/LIN/Ethernet traffic.\n- **MicroAutoBox III:** rugged box used inside test cars for rapid prototyping.\n- **ControlDesk:** screen to watch live signals, tweak values, and save `.mf4` logs.\n- **VEOS:** runs virtual ECUs on a PC for SIL testing with no hardware needed.\n- **AutomationDesk:** runs automated test scripts in **Python** (similar idea to `pytest`).\n- **TargetLink:** turns Simulink models into C code."
+        },
+        {
+          "heading": "3. Other tool makers you will see",
+          "text": "- **Vector:** CANoe (test and simulation with **CAPL** scripts), CANalyzer, DaVinci (AUTOSAR), vTESTstudio.\n- **ETAS (Bosch):** INCA (calibration), ISOLAR-AB (AUTOSAR), ESCRYPT CycurHSM.\n- **PEAK / Kvaser / Intrepid:** USB-to-CAN adapters for desk testing and pentesting."
+        }
+      ],
+      "questions": [
+        "Explain SIL vs PIL vs HIL in one sentence each.",
+        "What is the difference between dSPACE ControlDesk and AutomationDesk?",
+        "How do teams run cybersecurity tests on a HIL bench?"
+      ],
+      "deepLinks": [
+        {
+          "label": "dSPACE official site",
+          "url": "https://www.dspace.com/",
+          "note": "Docs and overviews for SCALEXIO, VEOS, ControlDesk, and AutomationDesk."
+        },
+        {
+          "label": "Vector E-Learning",
+          "url": "https://elearning.vector.com/",
+          "note": "Free modules on CANoe, CAPL, and ECU testing."
+        }
+      ]
+    },
+    {
+      "id": "ecu-hardware",
+      "category": "Architecture",
+      "title": "ECU Hardware Basics",
+      "level": "Core",
+      "summary": "Inside an ECU board: microcontroller, bootloader, interrupts, watchdog timer, and debug ports (UART, SPI, I2C, JTAG/SWD).",
+      "sections": [
+        {
+          "heading": "1. Main parts inside an ECU",
+          "text": "An ECU combines a **microcontroller or SoC** (ARM Cortex-M/R/A, Infineon TriCore AURIX, NXP S32K/S32G, Renesas RH850) with a **CAN/LIN/Ethernet transceiver**, power chips, I/O pins, and often an **HSM (Hardware Security Module)** for isolated crypto keys."
+        },
+        {
+          "heading": "2. Board-level buses and security risks",
+          "table": {
+            "headers": [
+              "Interface",
+              "Pins",
+              "Normal job",
+              "Security risk"
+            ],
+            "rows": [
+              [
+                "UART",
+                "TX, RX, GND",
+                "Debug logs and serial console",
+                "Open U-Boot or Linux root shell if left active"
+              ],
+              [
+                "SPI",
+                "SCLK, MOSI, MISO, CS",
+                "External flash memory, TPM, transceivers",
+                "Read firmware straight off the flash chip"
+              ],
+              [
+                "I2C",
+                "SDA, SCL",
+                "EEPROM, sensors, small auth chips",
+                "Read or spoof saved settings and sensor data"
+              ],
+              [
+                "JTAG / SWD",
+                "TCK/SWCLK, TMS/SWDIO, TDO, TDI",
+                "Chip debugging and flashing",
+                "Full memory and key dump if readout lock is off"
+              ]
+            ]
+          }
+        },
+        {
+          "heading": "3. Bootloader, interrupts, and watchdog",
+          "text": "- **Flash Bootloader (FBL):** small locked code that runs first on power-on, checks the firmware signature (**Secure Boot**), and handles **UDS flashing (`0x34/0x36/0x37`)**.\n- **Interrupts (ISRs):** pause normal code right away when something happens (like a CAN frame arriving). Keep them short and mark shared flags `volatile`.\n- **Watchdog Timer (WDT):** reboots the ECU if code freezes. Fuzzers watch for unexpected resets for this reason."
+        }
+      ],
+      "questions": [
+        "How do carmakers lock JTAG/SWD on production ECUs?",
+        "Why might a UDS fuzzer cause a Watchdog reboot?",
+        "What is the wiring difference between SPI and I2C?"
+      ],
+      "deepLinks": [
+        {
+          "label": "The Car Hacker's Handbook",
+          "url": "https://opengarages.org/handbook/",
+          "note": "Covers ECU hardware, UART/JTAG probing, and firmware extraction."
+        },
+        {
+          "label": "Ghidra official site",
+          "url": "https://ghidra-sre.org/",
+          "note": "Free NSA reverse-engineering tool for reading dumped ECU firmware."
+        }
+      ]
+    }
+  ],
+  "books": [
+    {
+      "title": "The Car Hacker's Handbook",
+      "author": "Craig Smith",
+      "tag": "Free Online",
+      "category": "Automotive Security",
+      "why": "Practical introduction to CAN bus, SocketCAN, ICSim, UDS diagnostics, ECU reverse engineering, and threat modeling.",
+      "url": "https://opengarages.org/handbook/"
+    },
+    {
+      "title": "Automotive Cybersecurity Engineering Handbook",
+      "author": "Dennis Kengo Oka",
+      "tag": "Book",
+      "category": "ISO 21434 & CSMS",
+      "why": "Walks through ISO/SAE 21434, UNECE WP.29 R155, TARA, connected car setups, and security testing.",
+      "url": ""
+    },
+    {
+      "title": "Making Embedded Systems",
+      "author": "Elecia White",
+      "tag": "Book",
+      "category": "Embedded C & MCU",
+      "why": "Plain explanations of microcontrollers, interrupts, memory maps, SPI/I2C/UART, timers, and clean C/C++.",
+      "url": ""
+    },
+    {
+      "title": "The C Programming Language (2nd Ed.)",
+      "author": "Brian Kernighan & Dennis Ritchie",
+      "tag": "Classic Book",
+      "category": "C Basics",
+      "why": "Short book covering pointers, bitwise ops, arrays, structs, and memory layout directly.",
+      "url": ""
+    },
+    {
+      "title": "Effective Modern C++",
+      "author": "Scott Meyers",
+      "tag": "Book",
+      "category": "C++14 / C++17",
+      "why": "Covers C++11/14/17 patterns commonly used in Adaptive AUTOSAR, ADAS, and car software tools.",
+      "url": ""
+    },
+    {
+      "title": "Serious Cryptography",
+      "author": "Jean-Philippe Aumasson",
+      "tag": "Book",
+      "category": "Cryptography",
+      "why": "Light on heavy math. Explains AES, GCM, CMAC, HMAC, RSA, ECDSA, TLS, and why XOR schemes fail.",
+      "url": ""
+    },
+    {
+      "title": "The Ghidra Book",
+      "author": "Chris Eagle & Kara Nance",
+      "tag": "Book",
+      "category": "Reverse Engineering",
+      "why": "Step-by-step guide to disassembling and reading ECU firmware binaries with Ghidra.",
+      "url": ""
+    },
+    {
+      "title": "Mastering Embedded Linux Programming",
+      "author": "Chris Simmonds",
+      "tag": "Book",
+      "category": "IVI / Adaptive AUTOSAR",
+      "why": "Good for Automotive Linux, infotainment units, Yocto, U-Boot bootloaders, kernel drivers, and telematics.",
+      "url": ""
+    },
+    {
+      "title": "Vector E-Learning",
+      "author": "Vector Informatik",
+      "tag": "Free Official",
+      "category": "CAN / LIN / AUTOSAR",
+      "why": "Free interactive modules on CAN, CAN FD, LIN, Automotive Ethernet, UDS, AUTOSAR, and car security.",
+      "url": "https://elearning.vector.com/"
+    },
+    {
+      "title": "AUTOSAR Public Standards",
+      "author": "AUTOSAR Consortium",
+      "tag": "Free Official",
+      "category": "AUTOSAR",
+      "why": "Official specs for Classic and Adaptive architecture, SecOC, CSM, CryIf, and IdsM.",
+      "url": "https://www.autosar.org/"
+    },
+    {
+      "title": "dSPACE Knowledge Base",
+      "author": "dSPACE GmbH",
+      "tag": "Free Official",
+      "category": "HIL / SIL Testing",
+      "why": "Product docs and notes covering SCALEXIO, MicroAutoBox, ControlDesk, VEOS, and HIL security testing.",
+      "url": "https://www.dspace.com/"
+    },
+    {
+      "title": "linux-can / can-utils",
+      "author": "Open Source (GitHub)",
+      "tag": "Free Practice",
+      "category": "Hands-On Labs",
+      "why": "Practice candump, cansend, canplayer, and cangen inside WSL or Linux with no hardware.",
+      "url": "https://github.com/linux-can/can-utils"
+    }
+  ],
+  "spotBugs": [
+    {
+      "id": "b1",
+      "topic": "Embedded C / UDS",
+      "title": "Missing length check in UDS ReadDID",
+      "code": "void handle_uds(uint8_t *req, size_t len) {\n  uint8_t did_hi = req[1];\n  uint8_t did_lo = req[2];\n  // ... process ReadDataByIdentifier (0x22)\n}",
+      "bug": "It never checks if `len == 3` before reading `req[1]` and `req[2]`. A short request like `22` or `22 F1` reads past the end of the buffer.",
+      "fix": "Check `if (req == NULL || len != 3U) { send_nrc(0x22, 0x13); return; }` (NRC 0x13 means wrong length or format)."
+    },
+    {
+      "id": "b2",
+      "topic": "Embedded C / Auth",
+      "title": "Weak XOR key and early return timing leak",
+      "code": "bool check_key(uint8_t seed[4], uint8_t key[4]) {\n  for (int i = 0; i < 4; i++) {\n    if (key[i] != (seed[i] ^ 0xA5))\n      return false; // exits early!\n  }\n  return true;\n}",
+      "bug": "Two bugs: (1) XOR with a fixed value `0xA5` can be found from a single seed/key pair; (2) returning early leaks how many leading bytes matched by measuring reply time.",
+      "fix": "Use HSM-backed HMAC-SHA256, AES-CMAC, or ECDSA and compare every byte with `diff |= a[i] ^ b[i]` before returning."
+    },
+    {
+      "id": "b3",
+      "topic": "Embedded C / Memory",
+      "title": "Unbounded strcpy on WriteVIN (0x2E)",
+      "code": "void write_vin(const char *input) {\n  char vin[17];\n  strcpy(vin, input);\n  save_to_nvm(vin, 17);\n}",
+      "bug": "`strcpy` does not limit how many bytes it copies. An input longer than 16 chars plus a null byte writes past `vin` on the stack.",
+      "fix": "Check `input_len == 17U` and copy with `memcpy(vin, input, 17U)`."
+    },
+    {
+      "id": "b4",
+      "topic": "Embedded C / ISR",
+      "title": "Missing volatile on CAN RX flag",
+      "code": "uint8_t can_rx_ready = 0;\n\nvoid CAN_RX_ISR(void) {\n  can_rx_ready = 1;\n}\n\nvoid main_loop(void) {\n  while (!can_rx_ready) { } // can hang with -O2\n}",
+      "bug": "Without `volatile`, the compiler thinks `can_rx_ready` never changes inside `main_loop` and can turn the loop into an infinite wait.",
+      "fix": "Write `volatile uint8_t can_rx_ready = 0;`, or use an atomic flag or RTOS queue."
+    },
+    {
+      "id": "b5",
+      "topic": "AUTOSAR / SecOC",
+      "title": "MAC without a Freshness Value",
+      "code": "// CAN Frame sent periodically by Brake ECU:\n// [brake_cmd (4B)] [AES_CMAC_trunc(brake_cmd) (4B)]",
+      "bug": "An attacker cannot edit the bytes, but there is no counter or timestamp (Freshness Value). They can record an old valid frame and send it again later.",
+      "fix": "Include `data_id || brake_cmd || freshness_value` inside the MAC and reject old counter values (how AUTOSAR SecOC works)."
+    },
+    {
+      "id": "b6",
+      "topic": "Python / Fuzzing",
+      "title": "Fuzzer misses an auth bypass reply",
+      "code": "resp = send_uds([0x2E, 0xF1, 0x90] + list(b\"HACKED\"))\nif resp is None:\n    log(\"ECU timed out\")",
+      "bug": "It only logs timeouts. If a locked ECU accepts the write and sends `0x6E F1 90`, the script ignores a serious authentication bypass.",
+      "fix": "Expect NRC `0x7F 0x2E 0x33` (or `0x7F`) while locked. Flag any `0x6E` positive reply, timeout, or unexpected reset."
+    }
+  ],
+  "dbcSamples": [
+    {
+      "label": "EV VehicleSpeed (BE)",
+      "line": "SG_ VehicleSpeed : 7|16@0+ (0.01,0) [0|300] \"km/h\" Cluster",
+      "frame": "244#1770640000000000",
+      "startByte": 0,
+      "length": 2,
+      "endian": "be",
+      "factor": 0.01,
+      "offset": 0
+    },
+    {
+      "label": "Battery SOC (1B)",
+      "line": "SG_ BatterySOC : 23|8@0+ (0.5,0) [0|100] \"%\" Cluster",
+      "frame": "244#1770A00000000000",
+      "startByte": 2,
+      "length": 1,
+      "endian": "be",
+      "factor": 0.5,
+      "offset": 0
+    },
+    {
+      "label": "Motor RPM (LE)",
+      "line": "SG_ MotorRPM : 0|16@1+ (0.25,0) [0|16000] \"rpm\" VCU",
+      "frame": "180#E803000000000000",
+      "startByte": 0,
+      "length": 2,
+      "endian": "le",
+      "factor": 0.25,
+      "offset": 0
+    }
+  ]
+} as {
+  fourWeekPlan: PlanWeek[];
+  roadmap: RoadmapPhase[];
+  defaultNotes: StudyNote[];
+  cheatsheets: CheatSheet[];
+  canSamples: CanSample[];
+  defaultTara: TaraEntry[];
+  quizBank: QuizQuestion[];
+  guides: Guide[];
+  books: Book[];
+  spotBugs: SpotBug[];
+  dbcSamples: DbcSample[];
+};
