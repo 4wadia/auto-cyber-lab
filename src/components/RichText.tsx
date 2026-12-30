@@ -57,7 +57,7 @@ export function RichText({ text, inline = false }: { text: string; inline?: bool
     .split("\n")
     .filter((l, idx, arr) => !(l.trim() === "" && (idx === 0 || idx === arr.length - 1)));
   return (
-    <VStack gap={1.5}>
+    <VStack gap={2}>
       {lines.map((line, idx) => {
         const trimmed = line.trim();
         if (!trimmed) return null;

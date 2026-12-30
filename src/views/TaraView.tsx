@@ -170,13 +170,13 @@ export function TaraView({ rows, onSaveRows, onToast }: TaraProps) {
 
         <Card padding={4} elevation="low">
           <VStack gap={3}>
-            <VStack gap={0.5}>
+            <VStack gap={1}>
               <Heading level={2}>Risk Matrix</Heading>
               <Text type="supporting" color="secondary">
                 Impact x Feasibility mapped to Risk levels R1 to R5.
               </Text>
             </VStack>
-            <Grid columns={5} gap={1.5}>
+            <Grid columns={5} gap={2} align="center">
               <Text type="code" color="secondary"> </Text>
               {["F1", "F2", "F3", "F4"].map((f) => (
                 <Text key={f} type="code" color="secondary" justify="center">
@@ -193,7 +193,7 @@ export function TaraView({ rows, onSaveRows, onToast }: TaraProps) {
                   const cardVar = rv <= 1 ? "green" : rv <= 3 ? "yellow" : rv === 4 ? "orange" : "red";
                   return (
                     <Card key={`${imp}-${f}`} variant={cardVar} padding={2} minHeight={62}>
-                      <VStack align="center" justify="center" height="100%" gap={0.5}>
+                      <VStack align="center" justify="center" height="100%" gap={1}>
                         <Text weight="semibold" hasTabularNumbers>
                           {c > 0 ? String(c) : "\u00A0"}
                         </Text>
@@ -207,10 +207,10 @@ export function TaraView({ rows, onSaveRows, onToast }: TaraProps) {
               ])}
             </Grid>
             <HStack gap={2} wrap="wrap">
-              <Card variant="green" padding={1.5}><Text type="code">R1 Low</Text></Card>
-              <Card variant="yellow" padding={1.5}><Text type="code">R2-R3 Med</Text></Card>
-              <Card variant="orange" padding={1.5}><Text type="code">R4 High</Text></Card>
-              <Card variant="red" padding={1.5}><Text type="code">R5 Critical</Text></Card>
+              <Card variant="green" padding={2}><Text type="code">R1 Low</Text></Card>
+              <Card variant="yellow" padding={2}><Text type="code">R2-R3 Med</Text></Card>
+              <Card variant="orange" padding={2}><Text type="code">R4 High</Text></Card>
+              <Card variant="red" padding={2}><Text type="code">R5 Critical</Text></Card>
             </HStack>
           </VStack>
         </Card>
@@ -218,7 +218,7 @@ export function TaraView({ rows, onSaveRows, onToast }: TaraProps) {
 
       <VStack gap={2}>
         <Heading level={2}>Register ({rows.length})</Heading>
-        <Card padding={0} elevation="low">
+        <Card padding={2} elevation="low">
           {isWide ? (
             <Table<TaraEntry & Record<string, unknown>>
               idKey="id"
@@ -235,7 +235,7 @@ export function TaraView({ rows, onSaveRows, onToast }: TaraProps) {
                   header: "Asset & Property",
                   width: pixel(190),
                   renderCell: (r) => (
-                    <VStack gap={0.5}>
+                    <VStack gap={1}>
                       <Text weight="medium">{r.asset}</Text>
                       <Text type="supporting" color="secondary">{r.property}</Text>
                       <Text type="supporting" color="secondary">{r.ref}</Text>
@@ -257,7 +257,7 @@ export function TaraView({ rows, onSaveRows, onToast }: TaraProps) {
                   header: "Score",
                   width: pixel(88),
                   renderCell: (r) => (
-                    <VStack gap={0.5}>
+                    <VStack gap={1}>
                       <Text type="code">I:{r.impact} F:{r.feasibility}</Text>
                       <Badge variant={riskBadgeVariant(calcRisk(r.impact, r.feasibility))} label={`R${calcRisk(r.impact, r.feasibility)}`} />
                     </VStack>

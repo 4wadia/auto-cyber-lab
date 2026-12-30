@@ -47,7 +47,7 @@ export function ProfileView({ onNavigate }: { onNavigate: (v: ViewId) => void })
 
       <VStack gap={2}>
         <Text type="label" color="secondary">Details</Text>
-        <Card padding={0} elevation="low">
+        <Card padding={2} elevation="low">
           <List density="balanced" edge="padded">
             {isWide ? (
               <>
@@ -81,7 +81,7 @@ export function ProfileView({ onNavigate }: { onNavigate: (v: ViewId) => void })
                 <Text type="supporting" color="secondary">
                   Python, C, <Code size="inherit">python-can</Code>, <Code size="inherit">pytest</Code>, SocketCAN
                 </Text>
-                <VStack gap={1.5}>
+                <VStack gap={2}>
                   <Text as="p" display="block">- Simulated ECU on virtual CAN with 4 ISO 14229 services and positive/negative (NRC) responses.</Text>
                   <Text as="p" display="block">- 12 automated <Code size="inherit">pytest</Code> tests covering valid, invalid, locked, and unlocked access paths.</Text>
                   <Text as="p" display="block">- Brute-forced a 2-byte <Code size="inherit">SecurityAccess</Code> key on a C variant, then added attempt limits &amp; exponential lockout (<Code size="inherit">NRC 0x37</Code>).</Text>
@@ -109,7 +109,7 @@ export function ProfileView({ onNavigate }: { onNavigate: (v: ViewId) => void })
                 <Text type="supporting" color="secondary">
                   Next.js 16, React 19, Tailwind CSS v4, TanStack Query, Recharts, Bun
                 </Text>
-                <VStack gap={1.5}>
+                <VStack gap={2}>
                   <Text as="p" display="block">- Full frontend for HTTP/HTTPS, TCP, and Ping checks with 24h/7d/30d dashboards and latency trends.</Text>
                   <Text as="p" display="block">- Incident state flow (Detected to Investigating to Resolved) with <Code size="inherit">better-auth</Code> on PostgreSQL/Elysia.js.</Text>
                   <Text as="p" display="block">- Email, Webhook, Slack, and Discord alerting integrations.</Text>
@@ -125,7 +125,7 @@ export function ProfileView({ onNavigate }: { onNavigate: (v: ViewId) => void })
 
       <VStack gap={2}>
         <Text type="label" color="secondary">Certifications</Text>
-        <Card padding={0} elevation="low">
+        <Card padding={2} elevation="low">
           <List density="balanced" edge="padded">
             <ListItem
               label="Automotive Cybersecurity with ISO/SAE 21434"

@@ -8,6 +8,7 @@ import { CheckboxInput } from "@astryxdesign/core/CheckboxInput";
 import { Button } from "@astryxdesign/core/Button";
 import { List, ListItem } from "@astryxdesign/core/List";
 import { ACL_DATA } from "../data/curriculum";
+import { useMediaQuery } from "../utils/useMediaQuery";
 
 interface RoadmapProps {
   doneMap: Record<string, boolean>;
@@ -16,6 +17,7 @@ interface RoadmapProps {
 }
 
 export function RoadmapView({ doneMap, onToggle, onReset }: RoadmapProps) {
+  const isWide = useMediaQuery("(min-width: 640px)");
   const allIds = ACL_DATA.roadmap.flatMap((p) => p.items.map((i) => i.id));
   const doneCount = allIds.filter((id) => doneMap[id]).length;
   const pct = allIds.length ? Math.round((doneCount / allIds.length) * 100) : 0;
@@ -27,8 +29,8 @@ export function RoadmapView({ doneMap, onToggle, onReset }: RoadmapProps) {
           <Heading level={1}>Roadmap</Heading>
           <Text color="secondary">Ordered by hiring impact for entry-level roles in India.</Text>
         </VStack>
-        <Card padding={4} elevation="low" width={280}>
-          <VStack gap={2}>
+        <Card padding={4} elevation="low" width={isWide ? 280 : "100%"}>
+          <VStack gap={3}>
             <HStack justify="between" align="center">
               <Text type="supporting" color="secondary">
                 Checklist Progress
@@ -38,7 +40,9 @@ export function RoadmapView({ doneMap, onToggle, onReset }: RoadmapProps) {
               </Text>
             </HStack>
             <ProgressBar label="Roadmap progress" value={pct} max={100} isLabelHidden />
-            <Button label="Reset Checklist" variant="ghost" size="sm" onClick={onReset} />
+            <HStack justify="end">
+              <Button label="Reset Checklist" variant="ghost" size="sm" onClick={onReset} />
+            </HStack>
           </VStack>
         </Card>
       </HStack>
@@ -48,7 +52,7 @@ export function RoadmapView({ doneMap, onToggle, onReset }: RoadmapProps) {
         return (
           <VStack key={phase.id} gap={2}>
             <HStack justify="between" align="end" gap={2}>
-              <VStack gap={0.5}>
+              <VStack gap={1}>
                 <Text type="supporting" color="accent" weight="medium">
                   {phase.tag}
                 </Text>
@@ -58,7 +62,7 @@ export function RoadmapView({ doneMap, onToggle, onReset }: RoadmapProps) {
                 {pDone}/{phase.items.length}
               </Text>
             </HStack>
-            <Card padding={0} elevation="low">
+            <Card padding={2} elevation="low">
               <List density="balanced" edge="padded">
                 {phase.items.map((item) => (
                   <ListItem

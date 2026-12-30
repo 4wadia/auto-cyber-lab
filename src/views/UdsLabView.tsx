@@ -335,7 +335,7 @@ export function UdsLabView({ onToast }: { onToast: (msg: string) => void }) {
               <Heading level={2}>ECU State</Heading>
               <Grid columns={2} gap={2}>
                 <Card variant="muted" padding={3}>
-                  <VStack gap={0.5}>
+                  <VStack gap={1}>
                     <Text type="supporting" color="secondary">Session</Text>
                     <Text type="code" weight="medium">{sessionName(ecu.session)}</Text>
                   </VStack>
@@ -350,13 +350,13 @@ export function UdsLabView({ onToast }: { onToast: (msg: string) => void }) {
                   </VStack>
                 </Card>
                 <Card variant="muted" padding={3}>
-                  <VStack gap={0.5}>
+                  <VStack gap={1}>
                     <Text type="supporting" color="secondary">Current Seed</Text>
                     <Text type="code" weight="medium">{ecu.seed !== null ? `0x${hex(ecu.seed, 4)}` : "None"}</Text>
                   </VStack>
                 </Card>
                 <Card variant="muted" padding={3}>
-                  <VStack gap={0.5}>
+                  <VStack gap={1}>
                     <Text type="supporting" color="secondary">Failed Attempts</Text>
                     <Text type="code" weight="medium">
                       {ecu.attempts}
@@ -365,13 +365,13 @@ export function UdsLabView({ onToast }: { onToast: (msg: string) => void }) {
                   </VStack>
                 </Card>
                 <Card variant="muted" padding={3}>
-                  <VStack gap={0.5}>
+                  <VStack gap={1}>
                     <Text type="supporting" color="secondary">Stored DTCs</Text>
                     <Text type="code" weight="medium">{ecu.dtcs.length}</Text>
                   </VStack>
                 </Card>
                 <Card variant="muted" padding={3}>
-                  <VStack gap={0.5}>
+                  <VStack gap={1}>
                     <Text type="supporting" color="secondary">VIN (F190)</Text>
                     <Text type="code" weight="medium">{ecu.vin.slice(0, 14)}</Text>
                   </VStack>
@@ -385,17 +385,19 @@ export function UdsLabView({ onToast }: { onToast: (msg: string) => void }) {
               <Heading level={2}>Send Request</Heading>
               <form onSubmit={handleForm}>
                 <HStack gap={2} align="end">
-                  <TextInput
-                    label="UDS hex request bytes"
-                    isLabelHidden
-                    value={hexInput}
-                    onChange={setHexInput}
-                    placeholder="10 03"
-                  />
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <TextInput
+                      label="UDS hex request bytes"
+                      isLabelHidden
+                      value={hexInput}
+                      onChange={setHexInput}
+                      placeholder="10 03"
+                    />
+                  </div>
                   <Button label="Send" type="submit" variant="primary" />
                 </HStack>
               </form>
-              <HStack gap={1.5} wrap="wrap">
+              <HStack gap={2} wrap="wrap">
                 {UDS_QUICK.map((q) => (
                   <Button
                     key={q.cmd}
@@ -420,7 +422,7 @@ export function UdsLabView({ onToast }: { onToast: (msg: string) => void }) {
           <Card padding={4} elevation="low">
             <VStack gap={3}>
               <HStack justify="between" align="center" wrap="wrap" gap={2}>
-                <VStack gap={0.5}>
+                <VStack gap={1}>
                   <Heading level={2}>CAN / UDS Console</Heading>
                   <Text type="code" color="secondary">TX 0x7E0, RX 0x7E8</Text>
                 </VStack>

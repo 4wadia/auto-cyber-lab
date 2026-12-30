@@ -158,15 +158,17 @@ export function NotesView({
 
       {tab === "custom" ? (
         <VStack gap={4}>
-          <HStack gap={3} wrap="wrap" align="end">
-            <TextInput
-              label="Search notes"
-              isLabelHidden
-              type="search"
-              placeholder="Search"
-              value={search}
-              onChange={setSearch}
-            />
+          <HStack gap={3} wrap="wrap" align="center">
+            <div style={{ flex: 1, minWidth: 160 }}>
+              <TextInput
+                label="Search notes"
+                isLabelHidden
+                type="search"
+                placeholder="Search"
+                value={search}
+                onChange={setSearch}
+              />
+            </div>
             <Selector
               label="Filter by topic"
               isLabelHidden

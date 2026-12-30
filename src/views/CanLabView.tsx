@@ -89,17 +89,19 @@ export function CanLabView({ onToast }: { onToast: (msg: string) => void }) {
 
       <Card padding={4} elevation="low">
         <VStack gap={3}>
-          <HStack gap={2} align="end" wrap="wrap">
-            <TextInput
-              label="Raw Frame (ID#DATA)"
-              value={rawFrame}
-              onChange={setRawFrame}
-              placeholder="123#1122334455667788"
-              onEnter={() => decode(rawFrame)}
-            />
+          <HStack gap={2} align="end">
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <TextInput
+                label="Raw Frame (ID#DATA)"
+                value={rawFrame}
+                onChange={setRawFrame}
+                placeholder="123#1122334455667788"
+                onEnter={() => decode(rawFrame)}
+              />
+            </div>
             <Button label="Decode" variant="primary" onClick={() => decode(rawFrame)} />
           </HStack>
-          <HStack gap={1.5} wrap="wrap">
+          <HStack gap={2} wrap="wrap">
             {ACL_DATA.canSamples.map((s) => (
               <Button
                 key={s.label}
@@ -183,7 +185,7 @@ export function CanLabView({ onToast }: { onToast: (msg: string) => void }) {
           <Text type="supporting" color="secondary">
             Load a sample <Code size="inherit">.dbc</Code> signal definition to populate the decoder and extractor:
           </Text>
-          <HStack gap={1.5} wrap="wrap">
+          <HStack gap={2} wrap="wrap">
             {ACL_DATA.dbcSamples.map((s) => (
               <Button
                 key={s.label}

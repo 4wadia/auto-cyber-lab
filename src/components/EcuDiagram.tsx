@@ -87,7 +87,7 @@ export function EcuDiagram({ themeMode }: EcuDiagramProps) {
           />
         </div>
         <HStack justify="between" align="center" gap={2} wrap="wrap">
-          <VStack gap={0.5}>
+          <VStack gap={1}>
             <Text type="supporting" color="secondary">
               {label}
             </Text>

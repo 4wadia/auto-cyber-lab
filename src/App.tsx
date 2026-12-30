@@ -186,7 +186,7 @@ function AppInner({ isDesktop }: { isDesktop: boolean }) {
       <AppShell
         variant="surface"
         height="fill"
-        contentPadding={isDesktop ? 5 : 4}
+        contentPadding={isDesktop ? 6 : 4}
         mobileNav={false}
         sideNav={isDesktop ? sideNavContent : undefined}
         topNav={

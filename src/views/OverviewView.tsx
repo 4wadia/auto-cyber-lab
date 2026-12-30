@@ -105,8 +105,8 @@ export function OverviewView({
 
       {/* Four separate compact metric cards with a tight gap (8px) */}
       <Grid columns={{ minWidth: 140, max: 4 }} gap={2}>
-        <Card padding={3} elevation="low">
-          <VStack gap={0.5}>
+        <Card padding={4} elevation="low">
+          <VStack gap={1}>
             <Text type="display-3" weight="semibold" hasTabularNumbers>
               {pct}%
             </Text>
@@ -115,8 +115,8 @@ export function OverviewView({
             </Text>
           </VStack>
         </Card>
-        <Card padding={3} elevation="low">
-          <VStack gap={0.5}>
+        <Card padding={4} elevation="low">
+          <VStack gap={1}>
             <Text type="display-3" weight="semibold" hasTabularNumbers>
               {notesCount}
             </Text>
@@ -125,8 +125,8 @@ export function OverviewView({
             </Text>
           </VStack>
         </Card>
-        <Card padding={3} elevation="low">
-          <VStack gap={0.5}>
+        <Card padding={4} elevation="low">
+          <VStack gap={1}>
             <Text type="display-3" weight="semibold" hasTabularNumbers>
               {taraCount}
             </Text>
@@ -135,8 +135,8 @@ export function OverviewView({
             </Text>
           </VStack>
         </Card>
-        <Card padding={3} elevation="low">
-          <VStack gap={0.5}>
+        <Card padding={4} elevation="low">
+          <VStack gap={1}>
             <Text type="display-3" weight="semibold" hasTabularNumbers>
               {bestScore}%
             </Text>
@@ -151,7 +151,7 @@ export function OverviewView({
         <Text type="label" color="secondary">
           Labs and study tools
         </Text>
-        <Card padding={0} elevation="low">
+        <Card padding={2} elevation="low">
           <List density="balanced" edge="padded">
             {LAB_ITEMS.map((item) => (
               <ListItem

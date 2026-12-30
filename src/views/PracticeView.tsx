@@ -59,13 +59,13 @@ export function PracticeView({ bestScore, onUpdateBest }: PracticeProps) {
 
   return (
     <VStack gap={5}>
-      <HStack justify="between" align="end" wrap="wrap" gap={3}>
-        <VStack gap={1}>
+      <VStack gap={1}>
+        <HStack justify="between" align="center" gap={2}>
           <Heading level={1}>Quiz &amp; Cards</Heading>
-          <Text color="secondary">Interview drills across UDS, CAN, ISO 21434, Crypto &amp; Embedded C.</Text>
-        </VStack>
-        <Badge variant="neutral" label={`Best: ${bestScore}%`} />
-      </HStack>
+          <Badge variant="neutral" label={`Best: ${bestScore}%`} />
+        </HStack>
+        <Text color="secondary">Interview drills across UDS, CAN, ISO 21434, Crypto &amp; Embedded C.</Text>
+      </VStack>
 
       <HStack gap={3} wrap="wrap" align="end">
         <SegmentedControl
@@ -160,7 +160,7 @@ export function PracticeView({ bestScore, onUpdateBest }: PracticeProps) {
                       }}
                       style={{
                         display: "flex",
-                        alignItems: "flex-start",
+                        alignItems: "center",
                         justifyContent: "space-between",
                         gap: 12,
                         width: "100%",
@@ -183,14 +183,18 @@ export function PracticeView({ bestScore, onUpdateBest }: PracticeProps) {
                         <RichText text={opt} inline />
                       </span>
                       {isCorrect && (
-                        <Text type="supporting" weight="semibold" color="primary">
-                          Correct
-                        </Text>
+                        <span style={{ flexShrink: 0 }}>
+                          <Text type="supporting" weight="semibold" color="primary">
+                            Correct
+                          </Text>
+                        </span>
                       )}
                       {isWrong && (
-                        <Text type="supporting" weight="semibold" color="primary">
-                          Wrong
-                        </Text>
+                        <span style={{ flexShrink: 0 }}>
+                          <Text type="supporting" weight="semibold" color="primary">
+                            Wrong
+                          </Text>
+                        </span>
                       )}
                     </button>
                   );

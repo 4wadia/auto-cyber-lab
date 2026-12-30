@@ -57,26 +57,30 @@ export function LibraryView() {
         </Text>
       </VStack>
 
-      <HStack gap={3} wrap="wrap" align="end">
+      <HStack gap={3} wrap="wrap" align="center">
         <SegmentedControl label="Library section" value={tab} onChange={setTab}>
           <SegmentedControlItem value="guides" label="Guides (8)" />
           <SegmentedControlItem value="books" label="Books & Free (12)" />
         </SegmentedControl>
-        <TextInput
-          label="Search library"
-          isLabelHidden
-          type="search"
-          placeholder="Search"
-          value={query}
-          onChange={setQuery}
-        />
-        <Selector
-          label="Filter category"
-          isLabelHidden
-          options={CATEGORIES}
-          value={category}
-          onChange={(v) => setCategory(v ?? "all")}
-        />
+        <div style={{ flex: 1, minWidth: 160 }}>
+          <TextInput
+            label="Search library"
+            isLabelHidden
+            type="search"
+            placeholder="Search"
+            value={query}
+            onChange={setQuery}
+          />
+        </div>
+        {tab === "guides" && (
+          <Selector
+            label="Filter category"
+            isLabelHidden
+            options={CATEGORIES}
+            value={category}
+            onChange={(v) => setCategory(v ?? "all")}
+          />
+        )}
       </HStack>
 
       {tab === "guides" ? (
@@ -130,14 +134,14 @@ export function LibraryView() {
                               }))}
                             />
                           ) : (
-                            <Card variant="muted" padding={0}>
+                            <Card variant="muted" padding={2}>
                               <List density="compact" edge="padded">
                                 {s.table.rows.map((row, ri) => (
                                   <ListItem
                                     key={ri}
                                     label={<Text weight="semibold">{row[0]}</Text>}
                                     description={
-                                      <VStack gap={0.5}>
+                                      <VStack gap={1}>
                                         {s.table!.headers.slice(1).map((h, hi) => (
                                           <Text key={h} type="supporting" display="block">
                                             <Text color="secondary">{h}: </Text>
