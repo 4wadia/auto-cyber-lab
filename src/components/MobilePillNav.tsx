@@ -4,8 +4,8 @@ import type { ViewId } from "../views/OverviewView";
 const MOBILE_TABS: Array<{ id: ViewId; label: string }> = [
   { id: "dashboard", label: "Home" },
   { id: "library", label: "Learn" },
+  { id: "hil-lab", label: "Test" },
   { id: "uds-lab", label: "UDS" },
-  { id: "tara-lab", label: "TARA" },
   { id: "practice", label: "Quiz" },
 ];
 

@@ -37,7 +37,7 @@ export function ProfileView({ onNavigate }: { onNavigate: (v: ViewId) => void })
       <VStack gap={2}>
         <Heading level={1}>Parth Wadia</Heading>
         <Text type="large" color="secondary">
-          Entry-level automotive cybersecurity engineer, BCA graduate (VNSGU, 2026), Surat, Gujarat
+          Entry-level AutoHIL, test automation, and automotive cybersecurity learner. BCA graduate (VNSGU, 2026), Surat, Gujarat.
         </Text>
         <HStack gap={2} wrap="wrap">
           <Button label="GitHub" variant="primary" href="https://github.com/WAZSAM" target="_blank" rel="noopener" />
@@ -47,7 +47,7 @@ export function ProfileView({ onNavigate }: { onNavigate: (v: ViewId) => void })
 
       <VStack gap={2}>
         <Text type="label" color="secondary">Details</Text>
-        <Card padding={2} elevation="low">
+        <Card padding={3} elevation="low">
           <List density="balanced" edge="padded">
             {isWide ? (
               <>
@@ -73,10 +73,10 @@ export function ProfileView({ onNavigate }: { onNavigate: (v: ViewId) => void })
       <VStack gap={2}>
         <Text type="label" color="secondary">Projects</Text>
         <Grid columns={{ minWidth: 280, max: 2 }} gap={4}>
-          <Card padding={4} elevation="low" height="100%">
+          <Card padding={5} elevation="low" height="100%">
             <VStack gap={3} height="100%" justify="between">
               <VStack gap={3}>
-                <Text type="label" color="accent">Automotive Security</Text>
+                <Text type="label" color="accent">Diagnostic Testing &amp; Security</Text>
                 <Heading level={3}>UDS ECU Simulator &amp; Security Testing</Heading>
                 <Text type="supporting" color="secondary">
                   Python, C, <Code size="inherit">python-can</Code>, <Code size="inherit">pytest</Code>, SocketCAN
@@ -96,12 +96,13 @@ export function ProfileView({ onNavigate }: { onNavigate: (v: ViewId) => void })
                   target="_blank"
                   rel="noopener"
                 />
-                <Button label="Try Browser UDS Lab" variant="primary" onClick={() => onNavigate("uds-lab")} />
+                <Button label="Try CAPL & Test Lab" variant="primary" onClick={() => onNavigate("hil-lab")} />
+                <Button label="Try Browser UDS Lab" variant="secondary" onClick={() => onNavigate("uds-lab")} />
               </HStack>
             </VStack>
           </Card>
 
-          <Card padding={4} elevation="low" height="100%">
+          <Card padding={5} elevation="low" height="100%">
             <VStack gap={3} height="100%" justify="between">
               <VStack gap={3}>
                 <Text type="label" color="accent">Full-Stack Web</Text>
@@ -125,7 +126,7 @@ export function ProfileView({ onNavigate }: { onNavigate: (v: ViewId) => void })
 
       <VStack gap={2}>
         <Text type="label" color="secondary">Certifications</Text>
-        <Card padding={2} elevation="low">
+        <Card padding={3} elevation="low">
           <List density="balanced" edge="padded">
             <ListItem
               label="Automotive Cybersecurity with ISO/SAE 21434"
@@ -143,7 +144,7 @@ export function ProfileView({ onNavigate }: { onNavigate: (v: ViewId) => void })
 
       <VStack gap={2}>
         <Text type="label" color="secondary">Skills</Text>
-        <Card padding={4} elevation="low">
+        <Card padding={5} elevation="low">
           <HStack gap={2} wrap="wrap">
             {SKILLS.map((s) => (
               <Badge key={s} variant="neutral" label={s} />

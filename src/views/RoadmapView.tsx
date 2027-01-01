@@ -27,9 +27,9 @@ export function RoadmapView({ doneMap, onToggle, onReset }: RoadmapProps) {
       <HStack justify="between" align="end" wrap="wrap" gap={4}>
         <VStack gap={1}>
           <Heading level={1}>Roadmap</Heading>
-          <Text color="secondary">Ordered by hiring impact for entry-level roles in India.</Text>
+          <Text color="secondary">Five ordered Track 03 phases for fast OEM and Tier-1 HIL entry.</Text>
         </VStack>
-        <Card padding={4} elevation="low" width={isWide ? 280 : "100%"}>
+        <Card padding={5} elevation="low" width={isWide ? 280 : "100%"}>
           <VStack gap={3}>
             <HStack justify="between" align="center">
               <Text type="supporting" color="secondary">
@@ -62,7 +62,7 @@ export function RoadmapView({ doneMap, onToggle, onReset }: RoadmapProps) {
                 {pDone}/{phase.items.length}
               </Text>
             </HStack>
-            <Card padding={2} elevation="low">
+            <Card padding={3} elevation="low">
               <List density="balanced" edge="padded">
                 {phase.items.map((item) => (
                   <ListItem

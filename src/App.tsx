@@ -17,6 +17,7 @@ import { OverviewView, type ViewId } from "./views/OverviewView";
 import { RoadmapView } from "./views/RoadmapView";
 import { LibraryView } from "./views/LibraryView";
 import { NotesView } from "./views/NotesView";
+import { HilLabView } from "./views/HilLabView";
 import { UdsLabView } from "./views/UdsLabView";
 import { CanLabView } from "./views/CanLabView";
 import { TaraView } from "./views/TaraView";
@@ -38,6 +39,7 @@ const VIEW_TITLES: Record<ViewId, string> = {
   roadmap: "Roadmap",
   library: "Library",
   notes: "Notes",
+  "hil-lab": "CAPL & Test Lab",
   "uds-lab": "UDS Simulator",
   "can-lab": "CAN Decoder",
   "tara-lab": "TARA Builder",
@@ -159,27 +161,28 @@ function AppInner({ isDesktop }: { isDesktop: boolean }) {
   const sideNavContent = (
     <SideNav
       collapsible
-      header={<SideNavHeading heading="AutoCyberLab" subheading="Parth Wadia" />}
+      header={<SideNavHeading heading="AutoCyberLab" subheading="Track 03: AutoHIL" />}
     >
-      <SideNavSection title="Study">
+      <SideNavSection title="Track 03: AutoHIL">
         <SideNavItem label="Overview" isSelected={view === "dashboard"} onClick={() => handleNavigate("dashboard")} />
         <SideNavItem label="Roadmap" isSelected={view === "roadmap"} onClick={() => handleNavigate("roadmap")} />
         <SideNavItem label="Library" isSelected={view === "library"} onClick={() => handleNavigate("library")} />
         <SideNavItem label="Notes" isSelected={view === "notes"} onClick={() => handleNavigate("notes")} />
       </SideNavSection>
-      <SideNavSection title="Interactive Labs">
+      <SideNavSection title="Test & Validation Labs">
+        <SideNavItem label="CAPL & Test Lab" isSelected={view === "hil-lab"} onClick={() => handleNavigate("hil-lab")} />
         <SideNavItem label="UDS Simulator" isSelected={view === "uds-lab"} onClick={() => handleNavigate("uds-lab")} />
         <SideNavItem label="CAN Decoder" isSelected={view === "can-lab"} onClick={() => handleNavigate("can-lab")} />
         <SideNavItem label="TARA Builder" isSelected={view === "tara-lab"} onClick={() => handleNavigate("tara-lab")} />
       </SideNavSection>
-      <SideNavSection title="Prep & Profile">
+      <SideNavSection title="Job Prep">
         <SideNavItem label="Quiz & Cards" isSelected={view === "practice"} onClick={() => handleNavigate("practice")} />
         <SideNavItem label="Profile" isSelected={view === "portfolio"} onClick={() => handleNavigate("portfolio")} />
       </SideNavSection>
     </SideNav>
   );
 
-  const isPrimaryMobileView = ["dashboard", "library", "uds-lab", "tara-lab", "practice"].includes(view);
+  const isPrimaryMobileView = ["dashboard", "library", "hil-lab", "uds-lab", "practice"].includes(view);
 
   return (
     <Theme theme={autoCyberTheme} mode={themeMode}>
@@ -237,7 +240,7 @@ function AppInner({ isDesktop }: { isDesktop: boolean }) {
             style={{
               width: "100%",
               maxWidth: 1120,
-              paddingBottom: isDesktop ? 24 : 112,
+              paddingBottom: isDesktop ? 32 : 112,
               cursor: "default",
             }}
           >
@@ -271,6 +274,7 @@ function AppInner({ isDesktop }: { isDesktop: boolean }) {
                 onToast={notify}
               />
             )}
+            {view === "hil-lab" && <HilLabView onToast={notify} />}
             {view === "uds-lab" && <UdsLabView onToast={notify} />}
             {view === "can-lab" && <CanLabView onToast={notify} />}
             {view === "tara-lab" && (

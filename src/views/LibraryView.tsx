@@ -23,6 +23,7 @@ import { RichText } from "../components/RichText";
 
 const CATEGORIES = [
   { value: "all", label: "All Categories" },
+  { value: "HIL & Testing", label: "HIL & Testing" },
   { value: "Programming", label: "Programming" },
   { value: "Protocols", label: "Protocols" },
   { value: "Formats & Tooling", label: "Formats & Tooling" },
@@ -53,14 +54,14 @@ export function LibraryView() {
       <VStack gap={1}>
         <Heading level={1}>Library</Heading>
         <Text color="secondary">
-          Plain-English guides on C/C++, Python, CAN FD, LIN, Ethernet, AUTOSAR, dSPACE, file formats, and free links to go deeper.
+          Plain-English guides on Real-Time HIL, VEOS, CAPL, Python automation, CAN FD, AUTOSAR, C/C++, and free official docs.
         </Text>
       </VStack>
 
       <HStack gap={3} wrap="wrap" align="center">
         <SegmentedControl label="Library section" value={tab} onChange={setTab}>
-          <SegmentedControlItem value="guides" label="Guides (8)" />
-          <SegmentedControlItem value="books" label="Books & Free (12)" />
+          <SegmentedControlItem value="guides" label={`Guides (${ACL_DATA.guides.length})`} />
+          <SegmentedControlItem value="books" label={`Books & Free (${ACL_DATA.books.length})`} />
         </SegmentedControl>
         <div style={{ flex: 1, minWidth: 160 }}>
           <TextInput
@@ -85,13 +86,13 @@ export function LibraryView() {
 
       {tab === "guides" ? (
         guides.length ? (
-          <VStack gap={3}>
+          <VStack gap={4}>
             {guides.map((g, idx) => (
-              <Card key={g.id} padding={4} elevation="low">
+              <Card key={g.id} padding={5} elevation="low">
                 <Collapsible
                   defaultIsOpen={idx === 0 && !q}
                   trigger={
-                    <VStack gap={1}>
+                    <VStack gap={2}>
                       <HStack gap={2} align="center" wrap="wrap">
                         <Badge variant="neutral" label={g.category} />
                         <Text type="supporting" color="secondary">
@@ -105,9 +106,9 @@ export function LibraryView() {
                     </VStack>
                   }
                 >
-                  <VStack gap={4}>
+                  <VStack gap={6}>
                     {g.sections.map((s) => (
-                      <VStack key={s.heading} gap={2}>
+                      <VStack key={s.heading} gap={3}>
                         <Heading level={4}>{s.heading}</Heading>
                         {s.text && (
                           <RichText text={s.text} />
@@ -134,7 +135,7 @@ export function LibraryView() {
                               }))}
                             />
                           ) : (
-                            <Card variant="muted" padding={2}>
+                            <Card variant="muted" padding={3}>
                               <List density="compact" edge="padded">
                                 {s.table.rows.map((row, ri) => (
                                   <ListItem
@@ -168,8 +169,8 @@ export function LibraryView() {
                     ))}
 
                     {g.questions.length > 0 && (
-                      <Card variant="muted" padding={3}>
-                        <VStack gap={2}>
+                      <Card variant="muted" padding={4}>
+                        <VStack gap={3}>
                           <Text type="label" color="accent">
                             Interview questions to practice
                           </Text>
@@ -184,20 +185,22 @@ export function LibraryView() {
                     )}
 
                     {g.deepLinks.length > 0 && (
-                      <VStack gap={2}>
+                      <VStack gap={3}>
                         <Text type="label" color="secondary">
                           Go deeper (free links)
                         </Text>
-                        {g.deepLinks
-                          .filter((l) => safeUrl(l.url))
-                          .map((l) => (
-                            <Text key={l.label} as="p" display="block" type="supporting">
-                              <Link href={safeUrl(l.url)} isExternalLink hasUnderline>
-                                {l.label}
-                              </Link>
-                              <Text color="secondary">: {l.note}</Text>
-                            </Text>
-                          ))}
+                        <VStack gap={2}>
+                          {g.deepLinks
+                            .filter((l) => safeUrl(l.url))
+                            .map((l) => (
+                              <Text key={l.label} as="p" display="block" type="supporting">
+                                <Link href={safeUrl(l.url)} isExternalLink hasUnderline>
+                                  {l.label}
+                                </Link>
+                                <Text color="secondary">: {l.note}</Text>
+                              </Text>
+                            ))}
+                        </VStack>
                       </VStack>
                     )}
                   </VStack>
@@ -213,7 +216,7 @@ export function LibraryView() {
           {books.map((b) => {
             const url = safeUrl(b.url);
             return (
-              <Card key={b.title} padding={4} elevation="low" height="100%">
+              <Card key={b.title} padding={5} elevation="low" height="100%">
                 <VStack gap={3} height="100%" justify="between">
                   <VStack gap={2}>
                     <HStack justify="between" align="center" wrap="wrap" gap={2}>

@@ -4,9 +4,9 @@
  * staggered outward on the 700ms lift curve. Built strictly on HL (kernel.js).
  */
 export const ECU_LAYERS = [
-  { id: "hsm", name: "HSM / Secure Boot", spec: "Root of Trust, ECDSA", zBase: 0 },
-  { id: "mcu", name: "MCU / AUTOSAR Core", spec: "C/C++, CSM, SecOC, IdsM", zBase: 26 },
-  { id: "can", name: "UDS / CAN Interface", spec: "ISO 14229, 0x27 lockout", zBase: 54 },
+  { id: "hil", name: "Real-Time HIL / I/O & FIU", spec: "SCALEXIO, NI, Fault Injection", zBase: 0 },
+  { id: "veos", name: "VEOS / Virtual ECU (SiL)", spec: "FMU/FMI, vECU, AUTOSAR", zBase: 26 },
+  { id: "test", name: "CAN FD / CAPL / UDS Test", spec: "ISO 14229, pytest automation", zBase: 54 },
 ] as const;
 
 export const ECU_TOUR: Array<[number, number] | null> = [
@@ -253,7 +253,7 @@ export function mountHairlineEcu(
     });
 
     if (a >= 0) onReadout(ECU_LAYERS[a].name, ECU_LAYERS[a].spec);
-    else onReadout("Move over the ECU layers", "ISO 14229 / 21434");
+    else onReadout("Move over the HIL stack", "HIL / VEOS / ISO 14229");
     loop.wake();
   }
 

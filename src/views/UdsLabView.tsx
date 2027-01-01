@@ -330,7 +330,7 @@ export function UdsLabView({ onToast }: { onToast: (msg: string) => void }) {
 
       <Grid columns={{ minWidth: 300, max: 2 }} gap={4} align="start">
         <VStack gap={4}>
-          <Card padding={4} elevation="low">
+          <Card padding={5} elevation="low">
             <VStack gap={3}>
               <Heading level={2}>ECU State</Heading>
               <Grid columns={2} gap={2}>
@@ -380,7 +380,7 @@ export function UdsLabView({ onToast }: { onToast: (msg: string) => void }) {
             </VStack>
           </Card>
 
-          <Card padding={4} elevation="low">
+          <Card padding={5} elevation="low">
             <VStack gap={3}>
               <Heading level={2}>Send Request</Heading>
               <form onSubmit={handleForm}>
@@ -419,7 +419,7 @@ export function UdsLabView({ onToast }: { onToast: (msg: string) => void }) {
         </VStack>
 
         <VStack gap={4}>
-          <Card padding={4} elevation="low">
+          <Card padding={5} elevation="low">
             <VStack gap={3}>
               <HStack justify="between" align="center" wrap="wrap" gap={2}>
                 <VStack gap={1}>
@@ -439,7 +439,7 @@ export function UdsLabView({ onToast }: { onToast: (msg: string) => void }) {
             </VStack>
           </Card>
 
-          <Card padding={4} elevation="low">
+          <Card padding={5} elevation="low">
             <VStack gap={3}>
               <Heading level={2}>Key Attack Demo</Heading>
               <Text type="supporting" color="secondary">

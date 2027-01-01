@@ -1,5 +1,5 @@
 /* AutoCyberLab Service Worker: network-first for code so HTML/CSS/JS stay in sync */
-const CACHE_NAME = "autocyberlab-astryx-v1";
+const CACHE_NAME = "autocyberlab-astryx-v2";
 
 self.addEventListener("install", () => {
   self.skipWaiting();

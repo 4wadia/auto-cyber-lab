@@ -87,7 +87,7 @@ export function CanLabView({ onToast }: { onToast: (msg: string) => void }) {
         <Text color="secondary">Inspect arbitration priority, ISO-TP headers, 64-bit layout, and scaled signals.</Text>
       </VStack>
 
-      <Card padding={4} elevation="low">
+      <Card padding={5} elevation="low">
         <VStack gap={3}>
           <HStack gap={2} align="end">
             <div style={{ flex: 1, minWidth: 0 }}>
@@ -119,7 +119,7 @@ export function CanLabView({ onToast }: { onToast: (msg: string) => void }) {
       </Card>
 
       <Grid columns={{ minWidth: 300, max: 2 }} gap={4}>
-        <Card padding={4} elevation="low">
+        <Card padding={5} elevation="low">
           <VStack gap={3}>
             <Heading level={2}>Frame Breakdown</Heading>
             <List density="compact" edge="flush">
@@ -154,7 +154,7 @@ export function CanLabView({ onToast }: { onToast: (msg: string) => void }) {
           </VStack>
         </Card>
 
-        <Card padding={4} elevation="low">
+        <Card padding={5} elevation="low">
           <VStack gap={3}>
             <Heading level={2}>64-Bit Matrix</Heading>
             <VStack gap={2}>
@@ -179,7 +179,7 @@ export function CanLabView({ onToast }: { onToast: (msg: string) => void }) {
         </Card>
       </Grid>
 
-      <Card padding={4} elevation="low">
+      <Card padding={5} elevation="low">
         <VStack gap={3}>
           <Heading level={2}>Signal Extractor</Heading>
           <Text type="supporting" color="secondary">

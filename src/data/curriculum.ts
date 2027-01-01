@@ -1,6 +1,7 @@
 /* AutoCyberLab curriculum & library data (migrated verbatim from v14) */
 
 export interface PlanWeek { week: string; title: string; desc: string }
+export interface CareerStage { stage: string; role: string; horizon: string; stack: string; outcomes: string }
 export interface RoadmapItem { id: string; title: string; desc: string }
 export interface RoadmapPhase { id: string; tag: string; title: string; desc: string; items: RoadmapItem[] }
 export interface StudyNote { id: string; title: string; topic: string; url: string; updated: string; body: string }
@@ -17,191 +18,217 @@ export interface SpotBug { id: string; topic: string; title: string; code: strin
 export interface DbcSample { label: string; line: string; frame: string; startByte: number; length: number; endian: "be" | "le"; factor: number; offset: number }
 
 export const ACL_DATA = {
+  "careerLadder": [
+    {
+      "stage": "Stage 1",
+      "role": "HIL Test Engineer",
+      "horizon": "Entry · 0-2 yrs",
+      "stack": "CAN / CAN FD, DBC, CAPL, UDS (ISO 14229), FIU, Python",
+      "outcomes": "Execute SiL/HIL regression suites, write CAPL testcases and pytest checks, log .blf/.mf4 traces, and file crisp bug tickets."
+    },
+    {
+      "stage": "Stage 2",
+      "role": "Automation Lead",
+      "horizon": "Mid · 2-5 yrs",
+      "stack": "pytest frameworks, AutomationDesk, VEOS CI, ODX/CDD, XCP/CCP",
+      "outcomes": "Build reusable nightly pipelines on VEOS and SCALEXIO rigs, map requirements to ASPICE SWE.5/SWE.6, and cut manual test hours."
+    },
+    {
+      "stage": "Stage 3",
+      "role": "Validation Architect",
+      "horizon": "Senior · 5+ yrs",
+      "stack": "Multi-ECU HIL benches, FMU/FMI, ISO 26262, ISO/SAE 21434, DoIP",
+      "outcomes": "Design the SiL-to-HIL test pyramid, sign off safety and security fault reactions, and orchestrate virtual labs for SDV programs."
+    }
+  ],
   "fourWeekPlan": [
     {
-      "week": "WEEK 1",
-      "title": "Deploy Hub + C & UDS Core",
-      "desc": "Check in on GitHub Pages. Share your UDS_HIL_ECU_SIMULATOR writeup. Practice pointers, bitmasks, and byte order in C every day."
+      "week": "Week 1",
+      "title": "CAN, CAN FD and DBC Core",
+      "desc": "Master classic CAN arbitration, CAN FD BRS/DLC mapping, ISO-TP, and .dbc scaling in the CAN Decoder and Linux can-utils."
     },
     {
-      "week": "WEEK 2",
-      "title": "Protocols & Tooling Labs",
-      "desc": "Use can-utils, ICSim, and Wireshark CAN/ISO-TP views. Practice UDS flashing services (0x34/0x36/0x37) and NRC codes daily."
+      "week": "Week 2",
+      "title": "CAPL and UDS Test Cases",
+      "desc": "Run all 8 scenarios in the CAPL & Test Lab and verify UDS 0x10/0x22/0x27/0x2E/0x19 positive and NRC responses."
     },
     {
-      "week": "WEEK 3",
-      "title": "TARA + AIS-189/190 Portfolio",
-      "desc": "Build a sample TARA in the TARA Builder for a Telematics or Body Controller ECU mapped to ISO/SAE 21434 and AIS-189/190. Export Markdown."
+      "week": "Week 3",
+      "title": "Python Test Automation",
+      "desc": "Write repeatable python-can, cantools, and pytest scripts with fixtures, teardown safety, timeouts, and Markdown/JUnit logs."
     },
     {
-      "week": "WEEK 4",
-      "title": "Fuzzer + Firmware + Outreach",
-      "desc": "Write a Python UDS fuzzer against your ECU simulator, save a binwalk/Ghidra note, then add the live site URL to your resume and emails."
+      "week": "Week 4",
+      "title": "VEOS, SCALEXIO and Interviews",
+      "desc": "Practice explaining SiL vs HIL, FIU faults, XCP, and ASPICE SWE.4 to SWE.6 using your UDS Simulator repo and live site URL."
     }
   ],
   "roadmap": [
     {
       "id": "p1",
-      "tag": "Priority 1 · High impact",
-      "title": "Embedded C & Memory Safety",
-      "desc": "Move from basic C syntax to reading and auditing real ECU code.",
+      "tag": "Priority 1 · Bus core",
+      "title": "CAN, CAN FD, DBC and UDS Diagnostics",
+      "desc": "Every OEM and Tier-1 HIL interview checks these fundamentals first.",
       "items": [
         {
-          "id": "c1",
-          "title": "Pointers, pointer math, and const",
-          "desc": "Explain char* vs uint8_t*, dangling pointers, and pass-by-reference in driver code."
+          "id": "hil1_1",
+          "title": "CAN 2.0 vs CAN FD arbitration, BRS and DLC map",
+          "desc": "11-bit vs 29-bit IDs, dominant/recessive bits, error frames, and DLC 9-15 (12 to 64 bytes)."
         },
         {
-          "id": "c2",
-          "title": "Bit operations, bitfields, and byte order",
-          "desc": "Set/clear/mask bits, pull CAN signals out of bytes, and tell Big Endian (Motorola) from Little Endian (Intel)."
+          "id": "hil1_2",
+          "title": "Read .dbc files, byte order and scaling",
+          "desc": "Decode Motorola (Big Endian) and Intel (Little Endian) signals using factor and offset."
         },
         {
-          "id": "c3",
-          "title": "Structs, volatile, static, and stack vs heap",
-          "desc": "Why hardware registers need volatile and why ECUs avoid malloc."
+          "id": "hil1_3",
+          "title": "ISO-TP (ISO 15765-2) multi-frame transfers",
+          "desc": "Single Frame (0x0), First Frame (0x1), Consecutive Frame (0x2), and Flow Control (0x3)."
         },
         {
-          "id": "c4",
-          "title": "Spot common C security bugs",
-          "desc": "Buffer overflow (strcpy/memcpy without length checks), integer overflow, and signed/unsigned mismatches."
+          "id": "hil1_4",
+          "title": "UDS (ISO 14229) services and NRC codes",
+          "desc": "Test 0x10, 0x22, 0x2E, 0x27, 0x19, 0x14, 0x31, 0x3E, plus flashing services 0x34/0x36/0x37."
         },
         {
-          "id": "c5",
-          "title": "Harden your own C SecurityAccess code",
-          "desc": "Replace XOR seed/key with constant-time compare and keep the lockout counter across resets."
+          "id": "hil1_5",
+          "title": "DoIP (ISO 13400), LIN and Auto Ethernet awareness",
+          "desc": "Know TCP 13400 for DoIP, UDP 30490 for SOME/IP SD, and 20 kbps LIN schedule tables."
         }
       ]
     },
     {
       "id": "p2",
-      "tag": "Priority 2 · Car protocols",
-      "title": "Protocols, Diagnostics & Linux Tools",
-      "desc": "Go beyond 4 CAN services to cover what entry-level roles in India test.",
+      "tag": "Priority 2 · Test scripting",
+      "title": "CAPL and Vector CANoe Testing",
+      "desc": "The daily scripting workflow on most OEM/Tier-1 test benches.",
       "items": [
         {
-          "id": "p2_1",
-          "title": "CAN 2.0 vs CAN FD and arbitration",
-          "desc": "11-bit vs 29-bit IDs, dominant/recessive bits, bit stuffing, and error frames."
+          "id": "hil2_1",
+          "title": "CAPL event handlers and timers",
+          "desc": "Use on start, on message, on signal, on timer, setTimerCyclic, and output() cleanly."
         },
         {
-          "id": "p2_2",
-          "title": "ISO-TP (ISO 15765-2) multi-frame messages",
-          "desc": "Single Frame (0x0), First Frame (0x1), Consecutive Frame (0x2), Flow Control (0x3)."
+          "id": "hil2_2",
+          "title": "CAPL testcase checks and waits",
+          "desc": "Write deterministic testcase blocks with testWaitForMessage, testWaitForTimeout, testStepPass, and testStepFail."
         },
         {
-          "id": "p2_3",
-          "title": "UDS flashing and security services",
-          "desc": "0x2E WriteDID, 0x31 RoutineControl, 0x34 RequestDownload, 0x36 TransferData, 0x37 TransferExit."
+          "id": "hil2_3",
+          "title": "Diagnostic requests with .cdd / .odx",
+          "desc": "Trigger diagSendRequest, testWaitForDiagResponse, and check NRCs with diagGetLastResponseCode."
         },
         {
-          "id": "p2_4",
-          "title": "DoIP (ISO 13400), LIN, and Auto Ethernet / SOME/IP",
-          "desc": "Know when cars use DoIP on TCP 13400 vs CAN, plus basic SOME/IP service discovery."
-        },
-        {
-          "id": "p2_5",
-          "title": "can-utils, ICSim, and Wireshark",
-          "desc": "Practice candump, cansend, canplayer, and cangen on vcan0; read ISO-TP and UDS in Wireshark."
-        },
-        {
-          "id": "p2_6",
-          "title": "Vector CANoe and CAPL basics",
-          "desc": "Go through free Vector e-learning so you can talk about CAPL scripts and DBC files."
+          "id": "hil2_4",
+          "title": "Trace analysis (.blf / .asc) and defect reporting",
+          "desc": "Pinpoint exact timestamps, attach failing frames and repro steps, and file clear bug reports."
         }
       ]
     },
     {
       "id": "p3",
-      "tag": "Priority 3 · Defense",
-      "title": "Cryptography, Secure Boot & AUTOSAR Security",
-      "desc": "Learn the real defenses that replace weak XOR seed/key checks.",
+      "tag": "Priority 3 · Automation",
+      "title": "Python Automation (python-can, cantools, pytest)",
+      "desc": "Turn manual bench checks into repeatable CI-ready test suites.",
       "items": [
         {
-          "id": "cr1",
-          "title": "Symmetric vs asymmetric crypto",
-          "desc": "AES-128/256 (CBC, GCM, CMAC), SHA-256, and HMAC vs RSA/ECC/ECDSA, and where ECUs use each."
+          "id": "hil3_1",
+          "title": "python-can for SocketCAN, PCAN and Vector",
+          "desc": "Send/receive classic and CAN FD frames (fd=True, bitrate_switch=True) with reliable timeouts."
         },
         {
-          "id": "cr2",
-          "title": "Secure Boot and Hardware Root of Trust",
-          "desc": "Read-only Boot ROM checks the bootloader signature, which checks the app firmware."
+          "id": "hil3_2",
+          "title": "cantools for .dbc encoding and decoding",
+          "desc": "Load .dbc databases by signal name instead of hardcoding magic byte offsets."
         },
         {
-          "id": "cr3",
-          "title": "HSM, SHE, and ARM TrustZone",
-          "desc": "Why secret keys belong in isolated hardware storage instead of flash readable over JTAG."
+          "id": "hil3_3",
+          "title": "udsoncan and can-isotp test helpers",
+          "desc": "Automate ReadDID, WriteDID, DTC verification, and SecurityAccess lockout assertions."
         },
         {
-          "id": "cr4",
-          "title": "AUTOSAR SecOC",
-          "desc": "Short CMAC over payload plus a Freshness Value counter to stop spoofing and replay."
+          "id": "hil3_4",
+          "title": "pytest fixtures, parametrize and safe teardown",
+          "desc": "Use try/finally and yield fixtures so FIU relays and KL30 supplies always reset after failures."
         },
         {
-          "id": "cr5",
-          "title": "Signed OTA updates and PKI",
-          "desc": "Code signing, anti-rollback counters, X.509 certificates, and TLS 1.3 between TCU and server."
+          "id": "hil3_5",
+          "title": "Nightly regression reports and UDS fuzzing",
+          "desc": "Export JUnit XML / HTML / Markdown summaries and monitor timeouts, crashes, and unexpected 0x6E writes."
         }
       ]
     },
     {
       "id": "p4",
-      "tag": "Priority 4 · India rules",
-      "title": "ISO/SAE 21434, UNECE R155/R156 & AIS-189/190",
-      "desc": "Small automotive security teams in India work on these documents every week.",
+      "tag": "Priority 4 · Virtual & Rig",
+      "title": "VEOS (SiL), Real-Time HIL (SCALEXIO) and FIU",
+      "desc": "Understand both shift-left virtual ECUs and physical real-time test rigs.",
       "items": [
         {
-          "id": "st1",
-          "title": "ISO/SAE 21434 steps and outputs",
-          "desc": "Item Definition -> TARA -> CS Goals -> CS Concept -> Requirements -> Testing -> CS Case -> PSIRT."
+          "id": "hil4_1",
+          "title": "V-model: MIL, SiL, PiL and HIL",
+          "desc": "Explain where your Python UDS simulator sits vs dSPACE VEOS (SiL) and SCALEXIO (HIL)."
         },
         {
-          "id": "st2",
-          "title": "UNECE WP.29 R155 (CSMS) and R156 (SUMS)",
-          "desc": "Type-approval rules for Cybersecurity and Software Update management."
+          "id": "hil4_2",
+          "title": "VEOS, Virtual ECUs (vECU) and FMU/FMI",
+          "desc": "Know L1 to L4 vECU abstraction levels and how FMUs connect plant models on a PC."
         },
         {
-          "id": "st3",
-          "title": "India AIS-189 and AIS-190",
-          "desc": "How Indian carmakers and EV makers meet CSMS (AIS-189) and SUMS (AIS-190) rules."
+          "id": "hil4_3",
+          "title": "SCALEXIO / NI PXI real-time rigs and I/O",
+          "desc": "Closed-loop sensor/actuator simulation, PWM, ADC/DAC, rest-bus, and fixed step timing."
         },
         {
-          "id": "st4",
-          "title": "Publish 1 sample TARA",
-          "desc": "Export a clean Markdown TARA from the TARA Builder tab and link it on GitHub or your resume."
+          "id": "hil4_4",
+          "title": "FIU electrical fault injection",
+          "desc": "Simulate open-circuit, short-to-GND, short-to-VBAT, and KL30 cranking dips safely."
+        },
+        {
+          "id": "hil4_5",
+          "title": "ControlDesk, AutomationDesk, .mf4 and XCP/CCP",
+          "desc": "Capture multi-bus .mf4 recordings, automate runs in Python, and inspect ECU RAM variables over XCP."
         }
       ]
     },
     {
       "id": "p5",
-      "tag": "Priority 5 · Hands-on testing",
-      "title": "Fuzzing, Firmware & Hardware Security",
-      "desc": "Practical proof-of-work for car pentesting roles (HackersEra, Defender Labs, ISECURION, CyMobility).",
+      "tag": "Priority 5 · Career ladder",
+      "title": "ASPICE, Safety/Security Validation and Lead Skills",
+      "desc": "Grow from test runner to Automation Lead and Validation Architect.",
       "items": [
         {
-          "id": "of1",
-          "title": "Write a Python UDS fuzzer",
-          "desc": "Send varied SIDs, sub-functions, DIDs, and lengths to UDS_HIL_ECU_SIMULATOR and log odd replies."
+          "id": "hil5_1",
+          "title": "ASPICE SWE.4, SWE.5 and SWE.6 traceability",
+          "desc": "Link every requirement ID to test spec, automated script, pass/fail verdict, and trace log."
         },
         {
-          "id": "of2",
-          "title": "Basic static firmware checks",
-          "desc": "Try file, strings, entropy checks, binwalk, and loading a sample ARM/ELF file in Ghidra."
+          "id": "hil5_2",
+          "title": "ISO 26262 E2E and fault-reaction testing",
+          "desc": "Verify alive counters, CRC checks, watchdog resets, and safe fallback states on faults."
         },
         {
-          "id": "of3",
-          "title": "Hardware debug ports (concepts)",
-          "desc": "UART shells, JTAG/SWD dumping, SPI flash reads, and turning debug ports off."
+          "id": "hil5_3",
+          "title": "ISO/SAE 21434 and AIS-189/190 security tests",
+          "desc": "Test NRC 0x37 lockout, auth gates, and SecOC replay checks; export 1 sample TARA."
         },
         {
-          "id": "of4",
-          "title": "Android Automotive / IVI basics",
-          "desc": "adb basics, APK checks, exported components, and unsafe local storage."
+          "id": "hil5_4",
+          "title": "Publish 1 exported HIL test report",
+          "desc": "Export a clean Markdown test report from the CAPL & Test Lab and link it on GitHub or your resume."
         }
       ]
     }
   ],
   "defaultNotes": [
+    {
+      "id": "n-seed-0",
+      "title": "AutoHIL Quick Checklist (VEOS, SCALEXIO, CAPL, pytest)",
+      "topic": "HIL / Testing",
+      "url": "https://docs.pytest.org/",
+      "updated": "2027-01-01",
+      "body": "Before running any HIL regression:\n- Verify KL30 voltage (13.5 V nominal), KL15 ignition, and DBC/CDD revision match ECU SW.\n- Clear DTCs (14 FF FF FF) in setup; always clear FIU relays and restore cyclic frames in teardown (try/finally).\n- Capture .blf or .mf4 trace with timestamps for every FAIL verdict.\n- Link testcase ID to ASPICE SWE.5 / SWE.6 requirement ID."
+    },
     {
       "id": "n-seed-1",
       "title": "can-utils Quick Commands (Linux / WSL)",
@@ -228,6 +255,10 @@ export const ACL_DATA = {
     }
   ],
   "cheatsheets": [
+    {
+      "title": "CAPL, pytest and Real-Time HIL Quick Cheat-Sheet",
+      "content": "CAPL (Vector CANoe):\n  on start { ... }                  // Runs when measurement starts\n  on message 0x244 { ... }          // Triggered on CAN frame arrival\n  on timer tCyc { output(msg); }    // Periodic rest-bus sender\n  testcase TC_Name() { ... }        // Automated test module entry\n  testWaitForMessage(0x244, 500);   // Returns 1 on hit, 0 on timeout\n  testWaitForDiagResponse(req,500); // Waits for UDS reply\n  diagGetLastResponseCode(req);     // Returns NRC (0x35/0x36/0x37/0x7F)\n  testStepPass / testStepFail       // Record verdict in HTML/XML report\n\nPython (python-can + cantools + pytest):\n  bus = can.interface.Bus(channel='vcan0', interface='socketcan', fd=True,\n                          bitrate=500000, data_bitrate=2000000)\n  db  = cantools.database.load_file('vehicle.dbc')\n  sig = db.decode_message(msg.arbitration_id, msg.data)\n  pytest -v --junitxml=hil_report.xml\n\nHIL Rig Safety:\n  - Always restore KL30 and clear FIU relays in pytest yield/finally teardown.\n  - V-model: MIL (model) -> SiL (VEOS/vECU/FMU) -> PiL (MCU) -> HIL (SCALEXIO/FIU).\n  - ASPICE: SWE.4 (unit) -> SWE.5 (integration) -> SWE.6 (qualification)."
+    },
     {
       "title": "UDS (ISO 14229) Common Service IDs (SIDs) & NRCs",
       "content": "Common Request SIDs (Positive Response = SID + 0x40):\n  0x10  DiagnosticSessionControl   -> 0x50   (01 Default, 02 Programming, 03 Extended)\n  0x11  ECUReset                   -> 0x51   (01 Hard, 02 KeyOffOn, 03 Soft)\n  0x14  ClearDiagnosticInformation -> 0x54\n  0x19  ReadDTCInformation         -> 0x59   (02 reportDTCByStatusMask)\n  0x22  ReadDataByIdentifier       -> 0x62   (F190 VIN, F187 Part#, F195 SW Ver)\n  0x27  SecurityAccess             -> 0x67   (Odd = RequestSeed, Even = SendKey)\n  0x2E  WriteDataByIdentifier      -> 0x6E\n  0x31  RoutineControl             -> 0x71   (01 Start, 02 Stop, 03 RequestResults)\n  0x34  RequestDownload            -> 0x74   (Flashing start)\n  0x36  TransferData               -> 0x76   (Flashing payload)\n  0x37  RequestTransferExit        -> 0x77   (Flashing end)\n  0x3E  TesterPresent              -> 0x7E   (Keep non-default session alive)\n\nNegative Response Format: 7F <OriginalSID> <NRC>\n  0x11  serviceNotSupported\n  0x12  subFunctionNotSupported\n  0x13  incorrectMessageLengthOrInvalidFormat\n  0x22  conditionsNotCorrect\n  0x24  requestSequenceError\n  0x31  requestOutOfRange\n  0x33  securityAccessDenied\n  0x35  invalidKey\n  0x36  exceededNumberOfAttempts\n  0x37  requiredTimeDelayNotExpired\n  0x78  requestCorrectlyReceived-ResponsePending\n  0x7E  subFunctionNotSupportedInActiveSession\n  0x7F  serviceNotSupportedInActiveSession"
@@ -813,9 +844,362 @@ export const ACL_DATA = {
       ],
       "ans": 0,
       "exp": "`cantools` parses `.dbc`/`.arxml` databases and pairs cleanly with `python-can` to decode live `candump`/SocketCAN frames."
+    },
+    {
+      "topic": "HIL / Testing",
+      "q": "What is the main job of a Fault Injection Unit (FIU) inside a Real-Time HIL rig?",
+      "options": [
+        "Speed up the CAN baud rate",
+        "Electrically inject faults like open-circuit, short-to-GND, and short-to-VBAT on ECU pins",
+        "Compile Simulink models into C",
+        "Sign OTA firmware packages"
+      ],
+      "ans": 1,
+      "exp": "An FIU switches relays between the real ECU harness and the HIL load board to test how the ECU detects and recovers from electrical wiring faults."
+    },
+    {
+      "topic": "HIL / Testing",
+      "q": "What does an FMU (Functional Mock-up Unit) package under the FMI standard?",
+      "options": [
+        "A compressed DBC file",
+        "A portable simulation model or virtual ECU that runs across tools like VEOS and Simulink",
+        "A hardware CAN transceiver chip",
+        "A UDS DTC status mask"
+      ],
+      "ans": 1,
+      "exp": "FMI lets OEMs and suppliers swap plant models and virtual ECUs as `.fmu` archives without locking everyone to one vendor."
+    },
+    {
+      "topic": "HIL / Testing",
+      "q": "In dSPACE VEOS, what type of testing do you run?",
+      "options": [
+        "Software-in-the-Loop (SiL) with virtual ECUs on a PC, no physical ECU hardware needed",
+        "Mechanical crash testing",
+        "PCB soldering checks",
+        "Paint thickness testing"
+      ],
+      "ans": 0,
+      "exp": "VEOS executes virtual ECUs (vECUs) and bus/plant models on Windows or Linux so teams catch bugs early before physical HIL benches exist."
+    },
+    {
+      "topic": "HIL / Testing",
+      "q": "In Vector CANoe CAPL, what does `testWaitForMessage(0x244, 500)` return when frame 0x244 arrives within 500 ms?",
+      "options": [
+        "0",
+        "1",
+        "0x244",
+        "500"
+      ],
+      "ans": 1,
+      "exp": "`testWaitForMessage` returns `1` if the message occurred within the timeout and `0` if it timed out."
+    },
+    {
+      "topic": "HIL / Testing",
+      "q": "In CAPL, which function reads the Negative Response Code (NRC) after a diagnostic request fails?",
+      "options": [
+        "`diagGetLastResponseCode(req)`",
+        "`output(req)`",
+        "`setTimer(req)`",
+        "`canDump(req)`"
+      ],
+      "ans": 0,
+      "exp": "`diagGetLastResponseCode(req)` returns the NRC byte (such as `0x35`, `0x36`, `0x37`, or `0x7F`) on a negative UDS response."
+    },
+    {
+      "topic": "HIL / Testing",
+      "q": "Why should a `pytest` HIL test always clear FIU faults inside a `finally` block or `yield` fixture?",
+      "options": [
+        "To make Python syntax faster",
+        "So a failed assertion never leaves a real short-to-GND or over-voltage latched for the next test",
+        "Because `pytest` deletes files otherwise",
+        "To disable CAN arbitration"
+      ],
+      "ans": 1,
+      "exp": "Teardown guarantees the rig returns to a safe nominal state even when an assertion fails mid-test."
+    },
+    {
+      "topic": "HIL / Testing",
+      "q": "Which `pytest` flag exports machine-readable test verdicts for Jenkins or GitHub Actions?",
+      "options": [
+        "`--junitxml=report.xml`",
+        "`--no-header`",
+        "`--cache-clear`",
+        "`--collect-only`"
+      ],
+      "ans": 0,
+      "exp": "`--junitxml=report.xml` generates standard JUnit XML reports that CI tools display with pass/fail history."
+    },
+    {
+      "topic": "HIL / Testing",
+      "q": "Which `python-can` arguments enable CAN FD with a faster 2 Mbps data phase?",
+      "options": [
+        "`fd=True, bitrate=500000, data_bitrate=2000000`",
+        "`extended=True, baud=64`",
+        "`mode='fast', crc=0`",
+        "`brs_off=True`"
+      ],
+      "ans": 0,
+      "exp": "Passing `fd=True` with both `bitrate` and `data_bitrate` configures CAN FD, and `is_fd=True, bitrate_switch=True` sends BRS frames."
+    },
+    {
+      "topic": "HIL / Testing",
+      "q": "Which ASPICE process specifically validates integrated software against software requirements (often on HIL/SiL benches)?",
+      "options": [
+        "SWE.6 (Software Qualification Test)",
+        "MAN.3 (Project Management)",
+        "SUP.9 (Problem Resolution)",
+        "SYS.1 (Stakeholder Requirements)"
+      ],
+      "ans": 0,
+      "exp": "SWE.4 is unit verification, SWE.5 is software integration test, and SWE.6 is software qualification test against SWE.1 requirements."
+    },
+    {
+      "topic": "HIL / Testing",
+      "q": "What is XCP (Universal Measurement and Calibration Protocol) used for during ECU testing?",
+      "options": [
+        "Replacing OBD-II connectors",
+        "Reading internal ECU RAM variables and flashing/tuning calibration values in real time",
+        "Encrypting TLS certificates",
+        "Drawing schematic diagrams"
+      ],
+      "ans": 1,
+      "exp": "XCP (often paired with an `.a2l` description file) lets ControlDesk or INCA observe internal variables without adding extra CAN signals."
+    },
+    {
+      "topic": "HIL / Testing",
+      "q": "What is the purpose of AUTOSAR E2E alive counter + CRC checks in cyclic CAN messages?",
+      "options": [
+        "Compress payloads to save bandwidth",
+        "Detect frozen, lost, duplicated, or corrupted safety signals on the bus",
+        "Bypass SecurityAccess",
+        "Replace DBC scaling"
+      ],
+      "ans": 1,
+      "exp": "The rolling alive counter catches stuck/dropped frames while CRC catches bit flips, allowing the ECU to enter a safe fallback."
+    },
+    {
+      "topic": "HIL / Testing",
+      "q": "What does a virtual ECU Level 3 (L3) typically include compared to Level 1 (L1)?",
+      "options": [
+        "Only a Simulink plot",
+        "Application code plus Basic Software (BSW) such as COM/Dcm/OS compiled for a PC",
+        "A physical wiring harness",
+        "Only the CAN cable"
+      ],
+      "ans": 1,
+      "exp": "L1 simulates application SWCs only; L3 adds AUTOSAR BSW and simulated OS so you can test UDS/CAN stacks on VEOS."
+    },
+    {
+      "topic": "HIL / Testing",
+      "q": "When a HIL test fails intermittently, what is the FIRST artifact an experienced HIL engineer attaches to the bug ticket?",
+      "options": [
+        "A screenshot of their desktop wallpaper",
+        "Timestamped `.blf` / `.mf4` bus trace, SW version, DBC revision, and exact pass/fail step log",
+        "Only the text 'it failed'",
+        "A new Jira board"
+      ],
+      "ans": 1,
+      "exp": "Developers can only reproduce intermittent ECU bugs with exact timestamps, SW/DBC versions, stimulus sequence, and raw trace logs."
+    },
+    {
+      "topic": "HIL / Testing",
+      "q": "What is a common test-engineering difference between `.blf` and `.mf4` log files?",
+      "options": [
+        "`.blf` is Vector's compact binary bus trace; `.mf4` (ASAM MDF4) stores high-rate multi-bus, analog, and measurement data",
+        "`.blf` is a PDF report",
+        "`.mf4` only works on phones",
+        "They store source code"
+      ],
+      "ans": 0,
+      "exp": "CANoe writes `.blf` (or text `.asc`), while dSPACE ControlDesk and ETAS INCA typically record high-rate signals in `.mf4`."
     }
   ],
   "guides": [
+    {
+      "id": "realtime-hil",
+      "category": "HIL & Testing",
+      "title": "Real-Time HIL and dSPACE SCALEXIO",
+      "level": "Core",
+      "summary": "How physical ECUs are tested in real time with simulated sensors, load boards, FIU fault injection, ControlDesk, and AutomationDesk.",
+      "sections": [
+        {
+          "heading": "1. Testing steps across the V-model (MIL to HIL)",
+          "table": {
+            "headers": ["Stage", "What runs", "Hardware needed", "Typical tools"],
+            "rows": [
+              ["MIL", "Math model only (plant + controller)", "None (PC)", "Simulink, Stateflow"],
+              ["SiL", "Compiled C/C++ virtual ECU (vECU)", "None (PC / CI)", "dSPACE VEOS, FMU/FMI"],
+              ["PiL", "Compiled code on target MCU chip", "Eval board", "Debug probe + target"],
+              ["HIL", "Real ECU wired to real-time rig + FIU", "Full ECU + bench", "SCALEXIO, NI PXI, CANoe"]
+            ]
+          },
+          "text": "Your Python `UDS_HIL_ECU_SIMULATOR` sits closest to the **SiL / virtual diagnostic bench** stage. Knowing where it fits makes interview answers sharp and honest."
+        },
+        {
+          "heading": "2. Anatomy of a Real-Time HIL bench",
+          "text": "A HIL rig fools a real ECU into thinking it is inside a real vehicle:\n- **Real-time processor:** runs the plant model (engine, EV battery, brakes) in deterministic microsecond or millisecond loops.\n- **I/O boards:** generate analog voltages, PWM waveforms, digital switches, and CAN / CAN FD / LIN / Automotive Ethernet frames.\n- **FIU (Fault Injection Unit):** relays that inject open-circuit, short-to-GND, and short-to-VBAT faults on ECU harness pins.\n- **Programmable power supply:** drives KL30 battery dips (e.g., 13.5 V down to 6.0 V cranking pulses) and KL15 ignition cycles.",
+          "code": "Real ECU Harness\n  -> Load / Signal Conditioning\n  -> FIU Relays (Open / Short-to-GND / Short-to-VBAT)\n  -> I/O & Bus Boards (CAN FD, LIN, Eth, ADC/DAC, PWM)\n  -> Real-Time CPU (SCALEXIO / NI PXI) running plant model\n  -> Host PC (ControlDesk + AutomationDesk / Python pytest)"
+        },
+        {
+          "heading": "3. Daily dSPACE, Vector and ETAS tools",
+          "text": "- **dSPACE SCALEXIO:** real-time HIL rig simulating sensors, actuators, and vehicle buses.\n- **dSPACE ControlDesk:** live signal monitor, variable tuning (XCP/CCP), and `.mf4` recording.\n- **dSPACE AutomationDesk:** Python-based test sequencer for nightly SiL/HIL regression suites.\n- **MicroAutoBox III & TargetLink:** rapid prototyping box in test cars and Simulink-to-C codegen.\n- **Vector CANoe / vTESTstudio:** bus simulation, CAPL test execution, and requirement-linked test design.\n- **ETAS (Bosch):** INCA (calibration), ISOLAR-AB (AUTOSAR), ESCRYPT CycurHSM.\n- **PEAK / Kvaser / Intrepid:** USB-to-CAN FD adapters for desk benches and pytest runners."
+        }
+      ],
+      "questions": [
+        "Explain MIL, SiL, PiL, and HIL in one sentence each.",
+        "What is the difference between ControlDesk and AutomationDesk?",
+        "Why must a HIL test restore KL30 and FIU relays in teardown?"
+      ],
+      "deepLinks": [
+        {
+          "label": "dSPACE official site",
+          "url": "https://www.dspace.com/",
+          "note": "Docs and overviews for SCALEXIO, VEOS, ControlDesk, and AutomationDesk."
+        },
+        {
+          "label": "Vector official site",
+          "url": "https://www.vector.com/",
+          "note": "Overview of CANoe, vTESTstudio, and HIL validation tools."
+        }
+      ]
+    },
+    {
+      "id": "veos-sil",
+      "category": "HIL & Testing",
+      "title": "VEOS and Virtual ECU (SiL and FMU)",
+      "level": "Core",
+      "summary": "Shift-left testing on a PC with virtual ECUs (L1 to L4), FMU/FMI co-simulation, and nightly CI pipelines before hardware arrives.",
+      "sections": [
+        {
+          "heading": "1. Why teams test in VEOS before physical HIL",
+          "text": "Physical HIL benches are expensive and scarce. **VEOS** (dSPACE) lets engineers run **virtual ECUs (vECUs)** alongside virtual CAN/Ethernet buses and plant models right on Windows or Linux. Tests run faster than or parallel to real time inside CI pipelines (Jenkins, GitHub Actions), catching UDS, DTC, and logic bugs months before prototype boards ship."
+        },
+        {
+          "heading": "2. Virtual ECU levels (L1 to L4)",
+          "table": {
+            "headers": ["Level", "What is included", "Good for testing"],
+            "rows": [
+              ["L1", "Application SWCs only (compiled C)", "Control logic and math units"],
+              ["L2", "Application + simulated RTE", "SWC-to-SWC interfaces"],
+              ["L3", "App + AUTOSAR BSW (COM, Dcm, Dem) + OS", "CAN signals, UDS 0x22/0x27/0x19, DTCs"],
+              ["L4", "Target instruction-set simulation", "Near-hardware timing and memory checks"]
+            ]
+          }
+        },
+        {
+          "heading": "3. FMU and FMI co-simulation",
+          "text": "An **FMU (Functional Mock-up Unit)** is a zip archive built to the open **FMI** standard. It wraps a model's equations or compiled C code plus an XML interface description so teams can connect a battery model, brake model, and vECU from different suppliers inside VEOS or Simulink."
+        }
+      ],
+      "questions": [
+        "Which vECU level do you need to test UDS SecurityAccess (0x27) in SiL?",
+        "What bugs can physical HIL catch that VEOS (SiL) cannot?",
+        "What problem does the FMI/FMU standard solve?"
+      ],
+      "deepLinks": [
+        {
+          "label": "FMI Standard official site",
+          "url": "https://fmi-standard.org/",
+          "note": "Official overview of Functional Mock-up Interface (FMI) and FMUs."
+        },
+        {
+          "label": "dSPACE official site",
+          "url": "https://www.dspace.com/",
+          "note": "VEOS virtual validation platform documentation."
+        }
+      ]
+    },
+    {
+      "id": "capl-canoe",
+      "category": "HIL & Testing",
+      "title": "CAPL Test Scripting (CANoe)",
+      "level": "Core",
+      "summary": "Write event-driven rest-bus nodes and automated pass/fail testcase suites in Vector CANoe using C-like CAPL syntax.",
+      "sections": [
+        {
+          "heading": "1. Core CAPL building blocks",
+          "text": "CAPL (Communication Access Programming Language) looks like C without pointers or dynamic memory. Scripts react to events on the bus:\n- **`variables`**: declare messages, timers, and counters.\n- **`on start`**: initialize timers and test state.\n- **`on message 0x244`**: run whenever CAN ID `0x244` arrives.\n- **`on timer tCyclic`**: transmit periodic rest-bus frames via `output(msg)`.\n- **`testcase TC_Name()`**: structured test function that records pass/fail verdicts in CANoe's HTML/XML report."
+        },
+        {
+          "heading": "2. Minimal periodic sender + testcase assertion",
+          "code": "variables\n{\n  msTimer tCyc;\n  message 0x244 msgStatus = {dlc = 8};\n}\n\non start { setTimerCyclic(tCyc, 100); }\non timer tCyc { msgStatus.byte(0)++; output(msgStatus); }\n\ntestcase TC_Check_Alive()\n{\n  if (testWaitForMessage(0x244, 250) == 1)\n    testStepPass(\"Bus\", \"0x244 received within 250 ms\");\n  else\n    testStepFail(\"Bus\", \"0x244 timeout exceeded 250 ms\");\n}"
+        },
+        {
+          "heading": "3. Diagnostics and NRC verification",
+          "text": "With a `.cdd` or `.odx` database loaded in CANoe, CAPL sends named UDS requests with `diagSendRequest`, waits with `testWaitForDiagResponse(req, 500)`, and inspects Negative Response Codes using `diagGetLastResponseCode(req)` (such as `0x35`, `0x36`, `0x37`, or `0x7F`)."
+        }
+      ],
+      "questions": [
+        "What is the return value of `testWaitForMessage(id, timeoutMs)` on hit vs timeout?",
+        "How do you read an NRC inside a CAPL diagnostic testcase?",
+        "Why does CAPL run `on timer` instead of blocking `while(1)` loops?"
+      ],
+      "deepLinks": [
+        {
+          "label": "Vector E-Learning",
+          "url": "https://elearning.vector.com/",
+          "note": "Free official courses covering CANoe, CAPL basics, and diagnostics."
+        },
+        {
+          "label": "Vector official site",
+          "url": "https://www.vector.com/",
+          "note": "CANoe and vTESTstudio product resources."
+        }
+      ]
+    },
+    {
+      "id": "python-automation",
+      "category": "HIL & Testing",
+      "title": "Python Test Automation (python-can, cantools, pytest)",
+      "level": "Core",
+      "summary": "Build CI-ready CAN/CAN FD and UDS validation suites in Python with safe teardown fixtures, DBC decoding, and JUnit XML reports.",
+      "sections": [
+        {
+          "heading": "1. Main Python packages for AutoHIL and testing",
+          "text": "- **`python-can`**: sends and reads classic CAN and CAN FD frames on Linux SocketCAN (`vcan0`, `can0`), PCAN, Vector, or Kvaser.\n- **`cantools`**: parses `.dbc`/`.arxml` files so assertions read signal names instead of magic byte positions.\n- **`can-isotp` + `udsoncan`**: speaks multi-frame ISO 15765-2 and ISO 14229 UDS requests.\n- **`pytest`**: runs repeatable test cases with `yield` teardown fixtures, `@pytest.mark.parametrize`, and `--junitxml` reports.\n- **`scapy`**: crafts Ethernet, VLAN, DoIP, and SOME/IP frames for zonal ECUs."
+        },
+        {
+          "heading": "2. Safe pytest fixture pattern for HIL benches",
+          "code": "import can, cantools, pytest\n\n@pytest.fixture\ndef bus():\n    b = can.interface.Bus(\n        channel=\"vcan0\", interface=\"socketcan\",\n        fd=True, bitrate=500000, data_bitrate=2000000\n    )\n    try:\n        yield b\n    finally:\n        b.shutdown()\n\ndef test_speed_frame_under_limit(bus):\n    db = cantools.database.load_file(\"vehicle.dbc\")\n    msg = bus.recv(timeout=0.5)\n    assert msg is not None, \"Frame timeout\"\n    data = db.decode_message(msg.arbitration_id, msg.data)\n    assert data[\"VehicleSpeed\"] >= 0"
+        },
+        {
+          "heading": "3. Packing bytes and logging regressions",
+          "text": "Use `struct.pack('>BBBH', ...)` for Big Endian byte packing when talking raw UDS frames. Always record SW version, DBC revision, stimulus bytes, response or timeout, and pass/fail timestamps when running nightly regressions or fuzzers."
+        }
+      ],
+      "questions": [
+        "Why use `try / yield / finally` inside a `pytest` HIL fixture?",
+        "What does each of `python-can`, `cantools`, and `udsoncan` handle?",
+        "Which `pytest` flag exports XML reports for Jenkins or GitHub Actions?"
+      ],
+      "deepLinks": [
+        {
+          "label": "python-can docs",
+          "url": "https://python-can.readthedocs.io/",
+          "note": "Setup and examples for SocketCAN, CAN FD, PCAN, and Vector."
+        },
+        {
+          "label": "pytest docs",
+          "url": "https://docs.pytest.org/",
+          "note": "Official guide to fixtures, parametrize, markers, and JUnit XML."
+        },
+        {
+          "label": "cantools docs",
+          "url": "https://cantools.readthedocs.io/",
+          "note": "Load `.dbc` files and encode/decode CAN signals by name."
+        },
+        {
+          "label": "udsoncan docs",
+          "url": "https://udsoncan.readthedocs.io/",
+          "note": "Client guide for ISO 14229 UDS diagnostic services."
+        },
+        {
+          "label": "linux-can / can-utils",
+          "url": "https://github.com/linux-can/can-utils",
+          "note": "CLI tools (candump, cansend, cangen) for Linux SocketCAN."
+        }
+      ]
+    },
     {
       "id": "c-embedded",
       "category": "Programming",
@@ -908,55 +1292,6 @@ export const ACL_DATA = {
           "label": "AUTOSAR official site",
           "url": "https://www.autosar.org/",
           "note": "Adaptive AUTOSAR specs showing where C++ fits in vehicles."
-        }
-      ]
-    },
-    {
-      "id": "python-auto",
-      "category": "Programming",
-      "title": "Python for Car Testing and Security",
-      "level": "Core",
-      "summary": "The Python packages used to talk to CAN, build UDS requests, read DBC files, test ECUs, and log fuzzing results.",
-      "sections": [
-        {
-          "heading": "1. Main Python packages to know",
-          "text": "- **`python-can`**: sends and reads CAN and CAN FD frames on Linux SocketCAN (`vcan0`, `can0`), Vector, PCAN, or Kvaser adapters.\n- **`can-isotp`**: splits and joins long messages across several CAN frames (ISO 15765-2).\n- **`udsoncan`**: speaks ISO 14229 UDS requests like `SecurityAccess`, `ReadDID`, and flashing.\n- **`cantools`**: opens `.dbc` files so you can turn raw hex bytes into readable numbers like speed in km/h.\n- **`scapy`**: builds and inspects Ethernet, VLAN, DoIP, and SOME/IP packets.\n- **`pytest`**: runs repeatable pass/fail security tests automatically."
-        },
-        {
-          "heading": "2. Packing bytes for a simple CAN/UDS script",
-          "text": "`struct.pack` turns Python integers into raw bytes in the exact byte order you ask for (`>` means Big Endian, `<` means Little Endian, `B` is 1 byte, `H` is 2 bytes).",
-          "code": "import can, struct\n\nbus = can.interface.Bus(channel=\"vcan0\", interface=\"socketcan\")\n\n# Build a UDS 27 02 frame with a 2-byte key (Big Endian)\nkey = 0x1234\npayload = struct.pack(\">BBBH\", 0x04, 0x27, 0x02, key).ljust(8, b\"\\x00\")\nmsg = can.Message(arbitration_id=0x7E0, data=payload, is_extended_id=False)\nbus.send(msg)"
-        },
-        {
-          "heading": "3. What to log when fuzzing an ECU",
-          "text": "Write down every request you sent, the session and lock state right before it, the reply (or timeout), whether the ECU rebooted, and any time a locked ECU accepted a protected command."
-        }
-      ],
-      "questions": [
-        "How do you unpack a 2-byte Big Endian number in Python with `struct`?",
-        "What does each of `python-can`, `can-isotp`, and `udsoncan` handle?",
-        "What signs show a bug when fuzzing a UDS ECU?"
-      ],
-      "deepLinks": [
-        {
-          "label": "python-can docs",
-          "url": "https://python-can.readthedocs.io",
-          "note": "Setup and examples for SocketCAN, virtual buses, and USB adapters."
-        },
-        {
-          "label": "udsoncan docs",
-          "url": "https://udsoncan.readthedocs.io",
-          "note": "Client guide for every common ISO 14229 UDS service."
-        },
-        {
-          "label": "cantools docs",
-          "url": "https://cantools.readthedocs.io",
-          "note": "How to load `.dbc` files and decode CAN messages in Python."
-        },
-        {
-          "label": "linux-can / can-utils",
-          "url": "https://github.com/linux-can/can-utils",
-          "note": "Command-line tools (`candump`, `cansend`, `cangen`) to test on Linux."
         }
       ]
     },
@@ -1205,45 +1540,6 @@ export const ACL_DATA = {
       ]
     },
     {
-      "id": "dspace-hil",
-      "category": "Formats & Tooling",
-      "title": "dSPACE, Vector, ETAS, and the V-Model",
-      "level": "Job Ready",
-      "summary": "How ECUs move from math model (MIL) to virtual code (SIL) to real hardware rigs (HIL), plus common tool names.",
-      "sections": [
-        {
-          "heading": "1. Testing steps (MIL to HIL)",
-          "code": "MIL (Model-in-the-Loop)     -> Math model only (Simulink/Stateflow)\nSIL (Software-in-the-Loop)  -> Compiled C/C++ running on a PC (e.g. dSPACE VEOS)\nPIL (Processor-in-the-Loop) -> Code running on target chip with simulated car\nHIL (Hardware-in-the-Loop)  -> Real ECU wired to a rig faking sensors and buses",
-          "text": "Your Python `UDS_HIL_ECU_SIMULATOR` sits near the **SIL / virtual bench** stage. Knowing that helps you explain clearly where your project fits."
-        },
-        {
-          "heading": "2. Common dSPACE tools",
-          "text": "- **SCALEXIO:** real-time **HIL rig** that simulates engines, batteries, sensors, and CAN/LIN/Ethernet traffic.\n- **MicroAutoBox III:** rugged box used inside test cars for rapid prototyping.\n- **ControlDesk:** screen to watch live signals, tweak values, and save `.mf4` logs.\n- **VEOS:** runs virtual ECUs on a PC for SIL testing with no hardware needed.\n- **AutomationDesk:** runs automated test scripts in **Python** (similar idea to `pytest`).\n- **TargetLink:** turns Simulink models into C code."
-        },
-        {
-          "heading": "3. Other tool makers you will see",
-          "text": "- **Vector:** CANoe (test and simulation with **CAPL** scripts), CANalyzer, DaVinci (AUTOSAR), vTESTstudio.\n- **ETAS (Bosch):** INCA (calibration), ISOLAR-AB (AUTOSAR), ESCRYPT CycurHSM.\n- **PEAK / Kvaser / Intrepid:** USB-to-CAN adapters for desk testing and pentesting."
-        }
-      ],
-      "questions": [
-        "Explain SIL vs PIL vs HIL in one sentence each.",
-        "What is the difference between dSPACE ControlDesk and AutomationDesk?",
-        "How do teams run cybersecurity tests on a HIL bench?"
-      ],
-      "deepLinks": [
-        {
-          "label": "dSPACE official site",
-          "url": "https://www.dspace.com/",
-          "note": "Docs and overviews for SCALEXIO, VEOS, ControlDesk, and AutomationDesk."
-        },
-        {
-          "label": "Vector E-Learning",
-          "url": "https://elearning.vector.com/",
-          "note": "Free modules on CANoe, CAPL, and ECU testing."
-        }
-      ]
-    },
-    {
       "id": "ecu-hardware",
       "category": "Architecture",
       "title": "ECU Hardware Basics",
@@ -1316,6 +1612,22 @@ export const ACL_DATA = {
     }
   ],
   "books": [
+    {
+      "title": "pytest Official Documentation",
+      "author": "pytest Dev Team",
+      "tag": "Free Official",
+      "category": "Python Automation",
+      "why": "Covers fixtures, yield teardown, parametrize, assertions, and JUnit XML exports used on CI test rigs.",
+      "url": "https://docs.pytest.org/"
+    },
+    {
+      "title": "FMI Standard (FMU / SiL)",
+      "author": "Modelica Association",
+      "tag": "Free Official",
+      "category": "VEOS & Virtual ECU",
+      "why": "Open specification for packaging virtual ECUs and plant models as portable .fmu archives.",
+      "url": "https://fmi-standard.org/"
+    },
     {
       "title": "The Car Hacker's Handbook",
       "author": "Craig Smith",
@@ -1461,6 +1773,22 @@ export const ACL_DATA = {
       "code": "resp = send_uds([0x2E, 0xF1, 0x90] + list(b\"HACKED\"))\nif resp is None:\n    log(\"ECU timed out\")",
       "bug": "It only logs timeouts. If a locked ECU accepts the write and sends `0x6E F1 90`, the script ignores a serious authentication bypass.",
       "fix": "Expect NRC `0x7F 0x2E 0x33` (or `0x7F`) while locked. Flag any `0x6E` positive reply, timeout, or unexpected reset."
+    },
+    {
+      "id": "b7",
+      "topic": "CAPL / HIL",
+      "title": "CAPL test ignores timeout return value",
+      "code": "testcase TC_WaitSpeed() {\n  testWaitForMessage(0x244, 500);\n  testStepPass(\"Bus\", \"Frame OK\"); // always passes!\n}",
+      "bug": "`testWaitForMessage` returns `0` when the frame never arrives. Without checking `== 1`, this testcase reports PASS even when the bus is unplugged.",
+      "fix": "Check `if (testWaitForMessage(0x244, 500) == 1) testStepPass(...); else testStepFail(...);`."
+    },
+    {
+      "id": "b8",
+      "topic": "Python / HIL",
+      "title": "pytest leaves FIU short-to-GND active on failure",
+      "code": "def test_sensor_fault(hil_fiu, ecu):\n    hil_fiu.set_fault(\"TPS1\", \"SHORT_TO_GND\")\n    assert ecu.read(\"Fallback\") == 1\n    hil_fiu.clear_fault(\"TPS1\") # skipped if assert fails!",
+      "bug": "When the `assert` raises `AssertionError`, `clear_fault` never runs. The physical FIU relay stays shorted for every remaining test in the suite.",
+      "fix": "Wrap fault injection in `try: ... finally: hil_fiu.clear_fault(\"TPS1\")` or use a `yield` fixture."
     }
   ],
   "dbcSamples": [
@@ -1496,6 +1824,7 @@ export const ACL_DATA = {
     }
   ]
 } as {
+  careerLadder: CareerStage[];
   fourWeekPlan: PlanWeek[];
   roadmap: RoadmapPhase[];
   defaultNotes: StudyNote[];

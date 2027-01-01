@@ -112,8 +112,8 @@ export function TaraView({ rows, onSaveRows, onToast }: TaraProps) {
       </HStack>
 
       <Grid columns={{ minWidth: 300, max: 2 }} gap={4} align="start">
-        <Card padding={4} elevation="low">
-          <VStack gap={3}>
+        <Card padding={5} elevation="low">
+          <VStack gap={4}>
             <Heading level={2}>Add Threat Entry</Heading>
             <form onSubmit={handleSubmit}>
               <VStack gap={3}>
@@ -168,8 +168,8 @@ export function TaraView({ rows, onSaveRows, onToast }: TaraProps) {
           </VStack>
         </Card>
 
-        <Card padding={4} elevation="low">
-          <VStack gap={3}>
+        <Card padding={5} elevation="low">
+          <VStack gap={4}>
             <VStack gap={1}>
               <Heading level={2}>Risk Matrix</Heading>
               <Text type="supporting" color="secondary">
@@ -192,7 +192,7 @@ export function TaraView({ rows, onSaveRows, onToast }: TaraProps) {
                   const c = counts[`${imp}-${f}`] || 0;
                   const cardVar = rv <= 1 ? "green" : rv <= 3 ? "yellow" : rv === 4 ? "orange" : "red";
                   return (
-                    <Card key={`${imp}-${f}`} variant={cardVar} padding={2} minHeight={62}>
+                    <Card key={`${imp}-${f}`} variant={cardVar} padding={2} minHeight={64}>
                       <VStack align="center" justify="center" height="100%" gap={1}>
                         <Text weight="semibold" hasTabularNumbers>
                           {c > 0 ? String(c) : "\u00A0"}
@@ -216,9 +216,9 @@ export function TaraView({ rows, onSaveRows, onToast }: TaraProps) {
         </Card>
       </Grid>
 
-      <VStack gap={2}>
+      <VStack gap={3}>
         <Heading level={2}>Register ({rows.length})</Heading>
-        <Card padding={2} elevation="low">
+        <Card padding={isWide ? 5 : 3} elevation="low">
           {isWide ? (
             <Table<TaraEntry & Record<string, unknown>>
               idKey="id"

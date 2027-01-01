@@ -19,6 +19,7 @@ import { ACL_DATA, type StudyNote } from "../data/curriculum";
 import { downloadText, safeUrl } from "../utils/storage";
 
 const TOPICS = [
+  "HIL / Testing",
   "UDS / CAN",
   "Embedded C",
   "ISO 21434 / AIS",
@@ -183,7 +184,7 @@ export function NotesView({
               {filtered.map((n) => {
                 const href = safeUrl(n.url);
                 return (
-                  <Card key={n.id} padding={4} elevation="low">
+                  <Card key={n.id} padding={5} elevation="low">
                     <VStack gap={3}>
                       <HStack justify="between" align="center" gap={2}>
                         <Badge variant="neutral" label={n.topic} />
@@ -228,7 +229,7 @@ export function NotesView({
       ) : (
         <VStack gap={4}>
           {ACL_DATA.cheatsheets.map((c) => (
-            <Card key={c.title} padding={4} elevation="low">
+            <Card key={c.title} padding={5} elevation="low">
               <VStack gap={3}>
                 <Heading level={3}>{c.title}</Heading>
                 <CodeBlock code={c.content.trim()} title="Reference" width="100%" isWrapped hasLanguageLabel={false} />

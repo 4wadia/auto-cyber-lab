@@ -1,0 +1,317 @@
+import { useState } from "react";
+import { VStack } from "@astryxdesign/core/VStack";
+import { HStack } from "@astryxdesign/core/HStack";
+import { Grid } from "@astryxdesign/core/Grid";
+import { Heading } from "@astryxdesign/core/Heading";
+import { Text } from "@astryxdesign/core/Text";
+import { Card } from "@astryxdesign/core/Card";
+import { Button } from "@astryxdesign/core/Button";
+import { Badge } from "@astryxdesign/core/Badge";
+import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/SegmentedControl";
+import { Selector } from "@astryxdesign/core/Selector";
+import { CodeBlock } from "@astryxdesign/core/CodeBlock";
+import {
+  HIL_SCENARIOS,
+  type HilBusMode,
+  type HilEnv,
+  type HilRunMode,
+  type HilRunStep,
+} from "../data/hilScenarios";
+import { downloadText } from "../utils/storage";
+
+interface HilRunResult {
+  verdict: "PASS" | "FAIL";
+  durationMs: number;
+  summary: string;
+  steps: HilRunStep[];
+  env: HilEnv;
+  bus: HilBusMode;
+  mode: HilRunMode;
+}
+
+export function HilLabView({ onToast }: { onToast: (msg: string) => void }) {
+  const [scenarioId, setScenarioId] = useState(HIL_SCENARIOS[0].id);
+  const [env, setEnv] = useState<HilEnv>("veos");
+  const [bus, setBus] = useState<HilBusMode>("canfd");
+  const [runMode, setRunMode] = useState<HilRunMode>("nominal");
+  const [runResult, setRunResult] = useState<HilRunResult | null>(() => {
+    const initial = HIL_SCENARIOS[0].runSimulation("veos", "canfd", "nominal");
+    return { ...initial, env: "veos", bus: "canfd", mode: "nominal" };
+  });
+
+  const scenario = HIL_SCENARIOS.find((s) => s.id === scenarioId) ?? HIL_SCENARIOS[0];
+  const capl = scenario.caplCode(env, bus);
+  const python = scenario.pythonCode(env, bus);
+
+  function executeRun(
+    nextScenario = scenario,
+    nextEnv = env,
+    nextBus = bus,
+    nextMode = runMode
+  ) {
+    const res = nextScenario.runSimulation(nextEnv, nextBus, nextMode);
+    setRunResult({ ...res, env: nextEnv, bus: nextBus, mode: nextMode });
+  }
+
+  function exportReport() {
+    const envName = env === "veos" ? "VEOS (SiL)" : "SCALEXIO (Real-Time HIL)";
+    const busName = bus === "canfd" ? "CAN FD 500k/2M" : "CAN 500 kbps";
+    const lines = [
+      `# AutoHIL Test Report: ${scenario.title}`,
+      "",
+      `- **Track:** Track 03 AutoHIL & Test Engineering`,
+      `- **Category:** ${scenario.category}`,
+      `- **Traceability:** ${scenario.traceability}`,
+      `- **Target:** ${scenario.target}`,
+      `- **Environment:** ${envName} | ${busName}`,
+      `- **Latest Verdict:** ${runResult ? `${runResult.verdict} (${runResult.durationMs} ms)` : "Not run"}`,
+      "",
+      "## Specification",
+      `- **Precondition:** ${scenario.precondition}`,
+      `- **Stimulus:** ${scenario.stimulus}`,
+      `- **Expected Response:** ${scenario.expected}`,
+      `- **Pass/Fail Criteria:** ${scenario.passCriteria}`,
+      "",
+      "## Simulated Execution Log",
+      ...(runResult
+        ? [
+            runResult.summary,
+            "",
+            "```text",
+            ...runResult.steps.map((s) => `[${s.tMs}] [${s.status}] ${s.phase}: ${s.detail}`),
+            "```",
+          ]
+        : ["No execution recorded."]),
+      "",
+      "## CAPL Test Case",
+      "```c",
+      capl,
+      "```",
+      "",
+      "## Python pytest Automation",
+      "```python",
+      python,
+      "```",
+      "",
+    ];
+    downloadText(`hil-report-${scenario.id}.md`, lines.join("\n"), "text/markdown");
+    onToast("Exported HIL Markdown report.");
+  }
+
+  const logText = runResult
+    ? [
+        `ENV: ${runResult.env === "veos" ? "VEOS (SiL)" : "SCALEXIO (Real-Time HIL)"} | BUS: ${runResult.bus === "canfd" ? "CAN FD 500k/2M" : "CAN 500 kbps"} | MODE: ${runResult.mode === "nominal" ? "Nominal Pass" : "Injected Fault"}`,
+        `VERDICT: ${runResult.verdict} (${runResult.durationMs} ms)`,
+        `SUMMARY: ${runResult.summary}`,
+        "",
+        ...runResult.steps.map((s) => `[${s.tMs}] [${s.status.padEnd(4, " ")}] ${s.phase.padEnd(8, " ")} ${s.detail}`),
+      ].join("\n")
+    : "No run recorded yet. Press Run Test Case to execute this scenario.";
+
+  return (
+    <VStack gap={5}>
+      <HStack justify="between" align="end" wrap="wrap" gap={3}>
+        <VStack gap={1}>
+          <Heading level={1}>CAPL &amp; Test Lab</Heading>
+          <Text color="secondary">
+            OEM and Tier-1 HIL test specs with ready-to-run CAPL testcases, Python pytest scripts, and simulated pass/fail verdicts.
+          </Text>
+        </VStack>
+        <HStack gap={2} wrap="wrap">
+          <Button label="Run Test Case" variant="primary" onClick={() => executeRun()} />
+          <Button label="Export Report" variant="secondary" onClick={exportReport} />
+        </HStack>
+      </HStack>
+
+      <Card padding={5} elevation="low">
+        <VStack gap={4}>
+          <Grid columns={{ minWidth: 220, max: 2 }} gap={4} align="end">
+            <Selector
+              label="Test Scenario"
+              options={HIL_SCENARIOS.map((s) => ({
+                value: s.id,
+                label: `${s.title} (${s.category})`,
+              }))}
+              value={scenarioId}
+              onChange={(v) => {
+                const nextId = v ?? HIL_SCENARIOS[0].id;
+                const nextSc = HIL_SCENARIOS.find((s) => s.id === nextId) ?? HIL_SCENARIOS[0];
+                setScenarioId(nextId);
+                executeRun(nextSc, env, bus, runMode);
+              }}
+            />
+            <VStack gap={1}>
+              <Text type="label" color="secondary">
+                Environment
+              </Text>
+              <SegmentedControl
+                label="Execution environment"
+                value={env}
+                onChange={(v) => {
+                  const next = v as HilEnv;
+                  setEnv(next);
+                  executeRun(scenario, next, bus, runMode);
+                }}
+              >
+                <SegmentedControlItem value="veos" label="VEOS (SiL)" />
+                <SegmentedControlItem value="scalexio" label="SCALEXIO (HIL)" />
+              </SegmentedControl>
+            </VStack>
+          </Grid>
+
+          <HStack gap={4} wrap="wrap" align="end">
+            <VStack gap={1}>
+              <Text type="label" color="secondary">
+                Bus Mode
+              </Text>
+              <SegmentedControl
+                label="CAN bus mode"
+                value={bus}
+                onChange={(v) => {
+                  const next = v as HilBusMode;
+                  setBus(next);
+                  executeRun(scenario, env, next, runMode);
+                }}
+              >
+                <SegmentedControlItem value="can" label="CAN 500 kbps" />
+                <SegmentedControlItem value="canfd" label="CAN FD 500k/2M" />
+              </SegmentedControl>
+            </VStack>
+            <VStack gap={1}>
+              <Text type="label" color="secondary">
+                Bench Condition
+              </Text>
+              <SegmentedControl
+                label="Test injection condition"
+                value={runMode}
+                onChange={(v) => {
+                  const next = v as HilRunMode;
+                  setRunMode(next);
+                  executeRun(scenario, env, bus, next);
+                }}
+              >
+                <SegmentedControlItem value="nominal" label="Nominal Pass" />
+                <SegmentedControlItem value="fault" label="Inject Fault" />
+              </SegmentedControl>
+            </VStack>
+          </HStack>
+        </VStack>
+      </Card>
+
+      <Card padding={5} elevation="low">
+        <VStack gap={4}>
+          <HStack justify="between" align="start" wrap="wrap" gap={3}>
+            <VStack gap={2}>
+              <HStack gap={2} wrap="wrap" align="center">
+                <Badge variant="neutral" label={scenario.category} />
+                <Text type="code" color="secondary">
+                  {scenario.traceability}
+                </Text>
+              </HStack>
+              <Heading level={2}>{scenario.title}</Heading>
+              <Text type="supporting" color="secondary">
+                Target: {scenario.target}
+              </Text>
+            </VStack>
+            {runResult && (
+              <HStack gap={2} align="center">
+                <Badge
+                  variant={runResult.verdict === "PASS" ? "success" : "error"}
+                  label={runResult.verdict === "PASS" ? "PASS" : "FAIL"}
+                />
+                <Text type="code" color="secondary" hasTabularNumbers>
+                  {runResult.durationMs} ms
+                </Text>
+              </HStack>
+            )}
+          </HStack>
+
+          <Grid columns={{ minWidth: 220, max: 2 }} gap={3}>
+            <Card variant="muted" padding={4}>
+              <VStack gap={1}>
+                <Text type="label" color="accent">Precondition</Text>
+                <Text type="supporting" display="block">{scenario.precondition}</Text>
+              </VStack>
+            </Card>
+            <Card variant="muted" padding={4}>
+              <VStack gap={1}>
+                <Text type="label" color="accent">Stimulus</Text>
+                <Text type="supporting" display="block">{scenario.stimulus}</Text>
+              </VStack>
+            </Card>
+            <Card variant="muted" padding={4}>
+              <VStack gap={1}>
+                <Text type="label" color="accent">Expected Response</Text>
+                <Text type="supporting" display="block">{scenario.expected}</Text>
+              </VStack>
+            </Card>
+            <Card variant="muted" padding={4}>
+              <VStack gap={1}>
+                <Text type="label" color="accent">Pass/Fail Criteria</Text>
+                <Text type="supporting" display="block">{scenario.passCriteria}</Text>
+              </VStack>
+            </Card>
+          </Grid>
+        </VStack>
+      </Card>
+
+      <Card padding={5} elevation="low">
+        <VStack gap={3}>
+          <HStack justify="between" align="center" wrap="wrap" gap={2}>
+            <VStack gap={1}>
+              <Heading level={2}>Simulated Test Run</Heading>
+              <Text type="supporting" color="secondary">
+                Deterministic client-side walkthrough. Switch Bench Condition to inspect nominal vs fault-detection logs.
+              </Text>
+            </VStack>
+            <HStack gap={2}>
+              <Button label="Run Test Case" variant="secondary" size="sm" onClick={() => executeRun()} />
+              <Button label="Clear Log" variant="ghost" size="sm" onClick={() => setRunResult(null)} />
+            </HStack>
+          </HStack>
+          <CodeBlock
+            code={logText}
+            title="Test execution log"
+            width="100%"
+            isWrapped
+            hasLanguageLabel={false}
+          />
+        </VStack>
+      </Card>
+
+      <Grid columns={{ minWidth: 320, max: 2 }} gap={4} align="start">
+        <Card padding={5} elevation="low">
+          <VStack gap={3}>
+            <HStack justify="between" align="center" gap={2}>
+              <Heading level={2}>CAPL Script</Heading>
+              <Text type="code" color="secondary">Vector CANoe</Text>
+            </HStack>
+            <CodeBlock
+              code={capl}
+              title="CAPL Test Case"
+              language="c"
+              width="100%"
+              isWrapped
+            />
+          </VStack>
+        </Card>
+
+        <Card padding={5} elevation="low">
+          <VStack gap={3}>
+            <HStack justify="between" align="center" gap={2}>
+              <Heading level={2}>Python Automation</Heading>
+              <Text type="code" color="secondary">python-can + pytest</Text>
+            </HStack>
+            <CodeBlock
+              code={python}
+              title="Python pytest"
+              language="python"
+              width="100%"
+              isWrapped
+            />
+          </VStack>
+        </Card>
+      </Grid>
+    </VStack>
+  );
+}

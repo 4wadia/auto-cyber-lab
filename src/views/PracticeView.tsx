@@ -13,7 +13,8 @@ import { ACL_DATA, type QuizQuestion } from "../data/curriculum";
 import { RichText } from "../components/RichText";
 
 const TOPICS = [
-  { value: "all", label: "All Topics (41)" },
+  { value: "all", label: `All Topics (${ACL_DATA.quizBank.length})` },
+  { value: "HIL / Testing", label: "HIL / VEOS / CAPL / pytest" },
   { value: "UDS / CAN", label: "UDS / CAN / FD / LIN / Eth" },
   { value: "Formats & Tooling", label: "Formats & dSPACE/HIL" },
   { value: "ISO 21434 / AIS", label: "ISO 21434 / AIS" },
@@ -64,7 +65,7 @@ export function PracticeView({ bestScore, onUpdateBest }: PracticeProps) {
           <Heading level={1}>Quiz &amp; Cards</Heading>
           <Badge variant="neutral" label={`Best: ${bestScore}%`} />
         </HStack>
-        <Text color="secondary">Interview drills across UDS, CAN, ISO 21434, Crypto &amp; Embedded C.</Text>
+        <Text color="secondary">Interview drills across AutoHIL, VEOS, CAPL, pytest, UDS, CAN FD, ISO 21434, and Embedded C.</Text>
       </VStack>
 
       <HStack gap={3} wrap="wrap" align="end">
@@ -202,7 +203,7 @@ export function PracticeView({ bestScore, onUpdateBest }: PracticeProps) {
               </VStack>
               {picked !== null && (
                 <div className="acl-reveal">
-                  <Card variant="muted" padding={3}>
+                  <Card variant="muted" padding={4}>
                     <VStack gap={3}>
                       <Text as="p" display="block">
                         <Text weight="semibold">{picked === current.ans ? "Correct. " : "Not quite. "}</Text>
@@ -281,7 +282,7 @@ export function PracticeView({ bestScore, onUpdateBest }: PracticeProps) {
           {ACL_DATA.spotBugs.map((b) => {
             const isOpen = Boolean(openBugs[b.id]);
             return (
-              <Card key={b.id} padding={4} elevation="low">
+              <Card key={b.id} padding={5} elevation="low">
                 <VStack gap={3}>
                   <HStack justify="between" align="start" gap={3} wrap="wrap">
                     <VStack gap={1}>
@@ -304,7 +305,7 @@ export function PracticeView({ bestScore, onUpdateBest }: PracticeProps) {
                   />
                   {isOpen && (
                     <div className="acl-reveal">
-                      <Card variant="muted" padding={3}>
+                      <Card variant="muted" padding={4}>
                         <VStack gap={3}>
                           <Text as="p" display="block">
                             <Text weight="semibold">Flaw: </Text>
