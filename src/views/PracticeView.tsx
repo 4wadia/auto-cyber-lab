@@ -199,7 +199,7 @@ export function PracticeView({ bestScore, onUpdateBest }: PracticeProps) {
                   const borderColor = isCorrect
                     ? "var(--color-border-green, #6B8F71)"
                     : isWrong
-                      ? "var(--color-border-red, #e3193b)"
+                      ? "var(--color-border-red, #B01D38)"
                       : "transparent";
                   const bgColor = isCorrect
                     ? "var(--color-success-muted)"

@@ -200,12 +200,12 @@ p {
 
 /* Floating Liquid Glass pill navigation bar (lineless glass, depth via blur + shadow + top glow) */
 .acl-pill-nav {
-  background: color-mix(in srgb, var(--color-background-card) 78%, transparent);
+  background: color-mix(in srgb, var(--color-background-popover) 78%, transparent);
   backdrop-filter: blur(24px) saturate(180%);
   -webkit-backdrop-filter: blur(24px) saturate(180%);
   border: 0;
   box-shadow:
-    inset 0 1px 0 light-dark(rgba(251, 247, 241, 0.85), rgba(251, 247, 241, 0.14)),
+    inset 0 1px 0 light-dark(rgba(255, 253, 249, 0.9), rgba(251, 247, 241, 0.14)),
     0 2px 6px light-dark(rgba(43, 33, 24, 0.06), rgba(18, 12, 8, 0.34)),
     0 14px 36px light-dark(rgba(43, 33, 24, 0.14), rgba(18, 12, 8, 0.5));
 }
@@ -255,6 +255,22 @@ p {
   }
   [data-theme="dark"] .acl-choice:hover:not(:disabled) {
     filter: brightness(1.12);
+  }
+}
+
+/* Accessibility: Increased Contrast variants for custom warm palette (color.md) */
+@media (prefers-contrast: more) {
+  html [data-astryx-theme="auto-cyber-lab"] {
+    --color-background-body: light-dark(#EAE0CF, #1E1610);
+    --color-background-surface: light-dark(#EAE0CF, #1E1610);
+    --color-background-card: light-dark(#FFFDF9, #2B2118);
+    --color-text-primary: light-dark(#1A120B, #FFFDF9);
+    --color-text-secondary: light-dark(#3B2E23, #ECE2D4);
+    --color-accent: light-dark(#873312, #F2A885);
+    --color-on-accent: light-dark(#FFFFFF, #1E1610);
+    --color-text-accent: light-dark(#7A2B0D, #F5B596);
+    --color-border-control: light-dark(rgba(26, 18, 11, 0.38), rgba(255, 253, 249, 0.38));
+    --color-border-emphasized: light-dark(rgba(26, 18, 11, 0.52), rgba(255, 253, 249, 0.52));
   }
 }
 

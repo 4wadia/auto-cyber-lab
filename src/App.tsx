@@ -81,7 +81,7 @@ function AppInner({ isDesktop }: { isDesktop: boolean }) {
     metas.forEach((meta) => {
       const media = meta.getAttribute("media");
       const isDark = themeMode === "dark" || (themeMode === "system" && Boolean(media?.includes("dark")));
-      meta.setAttribute("content", isDark ? "#2B2118" : "#FBF7F1");
+      meta.setAttribute("content", isDark ? "#2B2118" : "#F1E9DD");
     });
   }, [themeMode]);
 
