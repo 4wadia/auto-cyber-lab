@@ -197,7 +197,7 @@ export function PracticeView({ bestScore, onUpdateBest }: PracticeProps) {
                   const isWrong = picked === i && i !== current.ans;
                   const isLocked = picked !== null;
                   const borderColor = isCorrect
-                    ? "var(--color-border-green, #0d8626)"
+                    ? "var(--color-border-green, #6B8F71)"
                     : isWrong
                       ? "var(--color-border-red, #e3193b)"
                       : "transparent";

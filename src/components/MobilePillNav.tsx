@@ -57,7 +57,7 @@ export function MobilePillNav({ activeView, onNavigate }: MobilePillNavProps) {
     const innerW = Math.max((rect?.width ?? 320) - 8, 1);
     const left = (rect?.left ?? 0) + 4;
     const tabW = innerW / MOBILE_TABS.length;
-    return { left, tabW, maxPx: tabW * MAX_IDX };
+    return { left, tabW };
   }
 
   function applyThumbPct(pct: number) {

@@ -160,8 +160,7 @@ def test_can_signal_timeout_sets_dtc():
     stimulus: "Transmit 0x310 with FDF=1, BRS=1, DLC=12 (24 bytes) carrying payload marker and verify receiver handles length map.",
     expected: "Receiver parses 24-byte frame with zero error frames, no bit-stuffing errors, and echoes payload checksum.",
     passCriteria: "Error frame count stays 0; DLC 12 decodes to exactly 24 bytes with BRS=1.",
-    caplCode: (env, bus) => `/* Environment: ${envLabel(env)} | Bus: ${busLabel(bus)}
- * stopVeosCyclic() is a project wrapper; replace with your bench API or timer flag. */
+    caplCode: (env, bus) => `/* Environment: ${envLabel(env)} | Bus: ${busLabel(bus)} */
 testcase TC_CANFD_DLC12_BRS()
 {
   ${bus === "canfd" ? "message 0x310 fdMsg = {FDF = 1, BRS = 1, dlc = 12};" : "// Note: Classic CAN caps payload at 8 bytes; switch toggle to CAN FD\n  message 0x310 fdMsg = {dlc = 8};"}
@@ -249,8 +248,7 @@ def test_canfd_dlc12_brs_frame():
     stimulus: "Switch to Extended Session (10 03), send 3 wrong keys via 27 02, then request a 4th seed (27 01) during delay timer.",
     expected: "Wrong tries 1 and 2 return NRC 0x35; try 3 returns NRC 0x36; immediate 4th try returns NRC 0x37.",
     passCriteria: "NRC sequence matches [0x35, 0x35, 0x36, 0x37]; ECU stays locked.",
-    caplCode: (env, bus) => `/* Environment: ${envLabel(env)} | Bus: ${busLabel(bus)}
- * stopVeosCyclic() is a project wrapper; replace with your bench API or timer flag. */
+    caplCode: (env, bus) => `/* Environment: ${envLabel(env)} | Bus: ${busLabel(bus)} */
 testcase TC_UDS_27_Lockout()
 {
   diagRequest ECU.ExtendedSession reqExt;
@@ -342,8 +340,7 @@ def test_uds_security_access_lockout():
     stimulus: "Freeze alive counter at value 4 for 4 consecutive 20 ms cycles (or invert CRC-8 byte).",
     expected: "E2E checker detects stuck sequence within 3 invalid frames and enters safe fallback state.",
     passCriteria: "Fallback flag asserted within 80 ms; DTC logged for E2E sequence error.",
-    caplCode: (env, bus) => `/* Environment: ${envLabel(env)} | Bus: ${busLabel(bus)}
- * stopVeosCyclic() is a project wrapper; replace with your bench API or timer flag. */
+    caplCode: (env, bus) => `/* Environment: ${envLabel(env)} | Bus: ${busLabel(bus)} */
 testcase TC_E2E_AliveFreeze_0x180()
 {
   ${msgDeclCapl(bus, "0x180", 8)}
@@ -431,8 +428,7 @@ def test_alive_counter_freeze_triggers_safe_state():
     stimulus: "Ramp KL30 down to 6.0 V for 200 ms (cranking dip), then restore 13.5 V.",
     expected: "Under-voltage DTC set during dip; ECU resumes clean CAN traffic within 150 ms with zero latch-up.",
     passCriteria: "No permanent silent bus after voltage restore; under-voltage status verified.",
-    caplCode: (env, bus) => `/* Environment: ${envLabel(env)} | Bus: ${busLabel(bus)}
- * stopVeosCyclic() is a project wrapper; replace with your bench API or timer flag. */
+    caplCode: (env, bus) => `/* Environment: ${envLabel(env)} | Bus: ${busLabel(bus)} */
 testcase TC_FIU_KL30_CrankDip()
 {
   // ${env === "veos" ? "VEOS models KL30 via virtual power signal" : "SCALEXIO programmable supply (project wrapper API)"}
@@ -500,8 +496,7 @@ def test_kl30_voltage_dip_recovery(hil_psu):
     stimulus: "Try 2E F1 90 in Default Session, then in Extended Session while locked, then after valid 0x27 unlock.",
     expected: "Default returns NRC 0x7F; Extended locked returns NRC 0x33; unlocked returns 6E F1 90.",
     passCriteria: "All three access-gate checks match expected SID/NRC bytes.",
-    caplCode: (env, bus) => `/* Environment: ${envLabel(env)} | Bus: ${busLabel(bus)}
- * stopVeosCyclic() is a project wrapper; replace with your bench API or timer flag. */
+    caplCode: (env, bus) => `/* Environment: ${envLabel(env)} | Bus: ${busLabel(bus)} */
 testcase TC_UDS_2E_SessionGate()
 {
   diagRequest ECU.DefaultSession reqDef;
@@ -579,8 +574,7 @@ def test_write_vin_requires_session_and_unlock(uds_client):
     stimulus: "Send UDS 11 01 HardReset, start stopwatch at 0x51 01, capture timestamp of first cyclic 0x244.",
     expected: "Boot time stays under 150 ms SLA and 22 F1 95 returns valid SW version.",
     passCriteria: "t_first_can - t_reset_ack < 150 ms; SW version matches build tag.",
-    caplCode: (env, bus) => `/* Environment: ${envLabel(env)} | Bus: ${busLabel(bus)}
- * stopVeosCyclic() is a project wrapper; replace with your bench API or timer flag. */
+    caplCode: (env, bus) => `/* Environment: ${envLabel(env)} | Bus: ${busLabel(bus)} */
 testcase TC_ECU_HardReset_BootSLA()
 {
   diagRequest ECU.HardReset reqReset;
@@ -668,8 +662,7 @@ def test_hard_reset_startup_under_150ms():
     stimulus: "Close FIU relay shorting ThrottlePos_Sens1 to GND for 300 ms, sample fallback value, then open relay.",
     expected: "ECU clamps sensor to safe default, logs plausibility DTC, and clears active bit once fault is removed.",
     passCriteria: "Fallback clamped within 50 ms; relay opened safely in cleanup.",
-    caplCode: (env, bus) => `/* Environment: ${envLabel(env)} | Bus: ${busLabel(bus)}
- * stopVeosCyclic() is a project wrapper; replace with your bench API or timer flag. */
+    caplCode: (env, bus) => `/* Environment: ${envLabel(env)} | Bus: ${busLabel(bus)} */
 testcase TC_FIU_Sensor_ShortToGND()
 {
   // Replace fiuSetFault / setSignal with your bench's FIU or sysvar wrapper

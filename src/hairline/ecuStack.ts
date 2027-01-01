@@ -4,12 +4,12 @@
  * staggered outward on the 700ms lift curve. Built strictly on HL (kernel.js).
  */
 export const ECU_LAYERS = [
-  { id: "hil", name: "Real-Time HIL / I/O & FIU", spec: "SCALEXIO, NI, Fault Injection", zBase: 0 },
-  { id: "veos", name: "VEOS / Virtual ECU (SiL)", spec: "FMU/FMI, vECU, AUTOSAR", zBase: 26 },
-  { id: "test", name: "CAN FD / CAPL / UDS Test", spec: "ISO 14229, pytest automation", zBase: 54 },
+  { id: "hil", name: "Real-Time HIL / I/O & FIU", spec: "SCALEXIO, NI, Fault Injection" },
+  { id: "veos", name: "VEOS / Virtual ECU (SiL)", spec: "FMU/FMI, vECU, AUTOSAR" },
+  { id: "test", name: "CAN FD / CAPL / UDS Test", spec: "ISO 14229, pytest automation" },
 ] as const;
 
-export const ECU_TOUR: Array<[number, number] | null> = [
+const ECU_TOUR: Array<[number, number] | null> = [
   [200, 108],
   [200, 162],
   [200, 212],
@@ -53,10 +53,7 @@ declare global {
 }
 
 export interface MountedEcu {
-  setSpread: (spread: number) => void;
-  selectLayer: (idx: number) => void;
   startTour: () => void;
-  stopTour: () => void;
   destroy: () => void;
 }
 
@@ -67,12 +64,12 @@ const R = 8;
 const B = 1.6;
 const LIFT = 15;
 const DROP = 7;
+const SPREAD = 26;
 
 export function mountHairlineEcu(
   stage: HTMLElement,
   svg: SVGSVGElement,
-  onReadout: (label: string, spec: string) => void,
-  initialSpread = 26
+  onReadout: (label: string, spec: string) => void
 ): MountedEcu | null {
   const hl = window.HL;
   if (!hl) return null;
@@ -83,8 +80,7 @@ export function mountHairlineEcu(
   svg.replaceChildren();
   svg.setAttribute("viewBox", "0 0 400 320");
 
-  let spread = initialSpread;
-  const restZ = (i: number) => i * spread;
+  const restZ = (i: number) => i * SPREAD;
 
   // Camera fitted tightly inside 400x320 with generous legibility and zero dead top band.
   const C = HL.Cam(45, 0.5, 2.04);
@@ -95,8 +91,8 @@ export function mountHairlineEcu(
       [W, -D, 0],
       [-W, D, 0],
       [W, D, 0],
-      [-W, -D, 2 * spread + T + LIFT],
-      [W, D, 2 * spread + T + LIFT],
+      [-W, -D, 2 * SPREAD + T + LIFT],
+      [W, D, 2 * SPREAD + T + LIFT],
     ],
     200,
     162
@@ -286,22 +282,9 @@ export function mountHairlineEcu(
   });
 
   return {
-    setSpread: (next: number) => {
-      spread = next;
-      const now = performance.now();
-      slabs.forEach((s, i) => {
-        HL.tset(s.zTw, restZ(i) + (activeIdx === i ? LIFT * 0.65 : 0), now, 0);
-      });
-      loop.wake();
-    },
-    selectLayer: (idx: number) => setActive(idx),
     startTour: () => {
       tourHandle?.stop();
       tourHandle = HL.tour(stage, ECU_TOUR);
-    },
-    stopTour: () => {
-      tourHandle?.stop();
-      tourHandle = null;
     },
     destroy: bag.dispose,
   };

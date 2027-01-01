@@ -1,21 +1,21 @@
 /* AutoCyberLab Track 03 AutoHIL and Test Engineering curriculum data */
 
-export interface PlanWeek { week: string; title: string; desc: string }
-export interface CareerStage { stage: string; role: string; horizon: string; stack: string; outcomes: string }
-export interface RoadmapItem { id: string; title: string; desc: string }
-export interface RoadmapPhase { id: string; tag: string; title: string; desc: string; items: RoadmapItem[] }
+interface PlanWeek { week: string; title: string; desc: string }
+interface CareerStage { stage: string; role: string; horizon: string; stack: string; outcomes: string }
+interface RoadmapItem { id: string; title: string; desc: string }
+interface RoadmapPhase { id: string; tag: string; title: string; desc: string; items: RoadmapItem[] }
 export interface StudyNote { id: string; title: string; topic: string; url: string; updated: string; body: string }
-export interface CheatSheet { title: string; content: string }
-export interface CanSample { label: string; frame: string }
+interface CheatSheet { title: string; content: string }
+interface CanSample { label: string; frame: string }
 export interface TaraEntry { id: string; asset: string; property: string; damage: string; threat: string; impact: number; feasibility: number; treatment: string; ref: string; goal: string }
 export interface QuizQuestion { topic: string; q: string; options: string[]; ans: number; exp: string }
-export interface GuideTable { headers: string[]; rows: string[][] }
-export interface GuideSection { heading: string; text?: string; code?: string; table?: GuideTable }
-export interface DeepLink { label: string; url: string; note: string }
-export interface Guide { id: string; category: string; title: string; level: string; summary: string; oneWin?: string; sections: GuideSection[]; questions: string[]; checkAnswers?: string[]; deepLinks: DeepLink[] }
-export interface Book { title: string; author: string; tag: string; category: string; why: string; url: string }
-export interface SpotBug { id: string; topic: string; title: string; code: string; bug: string; fix: string }
-export interface DbcSample { label: string; line: string; frame: string; startByte: number; length: number; endian: "be" | "le"; factor: number; offset: number }
+interface GuideTable { headers: string[]; rows: string[][] }
+interface GuideSection { heading: string; text?: string; code?: string; table?: GuideTable }
+interface DeepLink { label: string; url: string; note: string }
+interface Guide { id: string; category: string; title: string; level: string; summary: string; oneWin?: string; sections: GuideSection[]; questions: string[]; checkAnswers?: string[]; deepLinks: DeepLink[] }
+interface Book { title: string; author: string; tag: string; category: string; why: string; url: string }
+interface SpotBug { id: string; topic: string; title: string; code: string; bug: string; fix: string }
+interface DbcSample { label: string; line: string; frame: string; startByte: number; length: number; endian: "be" | "le"; factor: number; offset: number }
 
 export const ACL_DATA = {
   "careerLadder": [

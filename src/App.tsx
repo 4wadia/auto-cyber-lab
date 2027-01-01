@@ -80,10 +80,8 @@ function AppInner({ isDesktop }: { isDesktop: boolean }) {
     const metas = document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]');
     metas.forEach((meta) => {
       const media = meta.getAttribute("media");
-      if (themeMode === "light") meta.setAttribute("content", "#f5f6f8");
-      else if (themeMode === "dark") meta.setAttribute("content", "#16181d");
-      else if (media?.includes("dark")) meta.setAttribute("content", "#16181d");
-      else meta.setAttribute("content", "#f5f6f8");
+      const isDark = themeMode === "dark" || (themeMode === "system" && Boolean(media?.includes("dark")));
+      meta.setAttribute("content", isDark ? "#2B2118" : "#FBF7F1");
     });
   }, [themeMode]);
 

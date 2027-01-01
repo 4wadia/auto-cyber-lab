@@ -2,16 +2,16 @@ import { defineTheme } from "@astryxdesign/core/theme";
 import { themes, defaultThemeSlug } from "../astryx-themes";
 
 /**
- * AutoCyberLab theme: extends Astryx neutral with cool instrument-graphite
- * neutrals, a single cobalt signal accent, calm 400-600 weights, and pill
- * corners reserved strictly for sliding controls (Switch, SegmentedControl, ProgressBar).
+ * AutoCyberLab theme: warm parchment (#FBF7F1), linen (#F1E9DD), espresso (#2B2118),
+ * terracotta accent (#B5542C), and sage green (#6B8F71), with calm 400-600 weights
+ * and pill corners reserved strictly for sliding controls.
  */
 export const autoCyberTheme = defineTheme({
   name: "auto-cyber-lab",
   extends: themes[defaultThemeSlug],
   color: {
-    accent: ["#0057d8", "#3b82f6"],
-    neutralStyle: "cool",
+    accent: ["#B5542C", "#B5542C"],
+    neutralStyle: "warm",
     contrast: "standard",
   },
   radius: { base: 6, multiplier: 1.2 },
@@ -53,21 +53,45 @@ export const autoCyberTheme = defineTheme({
     "--text-code-size": "0.8125rem",
     "--text-code-weight": "400",
     "--text-code-leading": "1.5",
-    "--color-accent": ["#0057d8", "#2563eb"],
-    "--color-text-accent": ["#0057d8", "#60a5fa"],
-    "--color-on-accent": ["#ffffff", "#ffffff"],
-    "--color-background-body": ["#f5f6f8", "#16181d"],
-    "--color-background-surface": ["#f5f6f8", "#16181d"],
-    "--color-background-card": ["#ffffff", "#1f232b"],
-    "--color-background-popover": ["#ffffff", "#252932"],
-    "--color-background-muted": ["#eef0f3", "#272c36"],
-    "--color-border": ["rgba(16, 20, 28, 0.05)", "rgba(255, 255, 255, 0.06)"],
-    "--color-border-control": ["rgba(16, 20, 28, 0.09)", "rgba(255, 255, 255, 0.11)"],
+    "--color-accent": ["#B5542C", "#B5542C"],
+    "--color-accent-muted": ["rgba(181, 84, 44, 0.14)", "rgba(181, 84, 44, 0.24)"],
+    "--color-text-accent": ["#9C4320", "#E89670"],
+    "--color-icon-accent": ["#9C4320", "#E89670"],
+    "--color-on-accent": ["#FBF7F1", "#FBF7F1"],
+    "--color-background-body": ["#FBF7F1", "#2B2118"],
+    "--color-background-surface": ["#FBF7F1", "#2B2118"],
+    "--color-background-card": ["#F1E9DD", "#352A1F"],
+    "--color-background-popover": ["#FBF7F1", "#3C3024"],
+    "--color-background-muted": ["#E8DEC9", "#423528"],
+    "--color-background-inverted": ["#2B2118", "#FBF7F1"],
+    "--color-text-primary": ["#2B2118", "#FBF7F1"],
+    "--color-text-secondary": ["#625244", "#C8BBAA"],
+    "--color-icon-primary": ["#2B2118", "#FBF7F1"],
+    "--color-icon-secondary": ["#625244", "#C8BBAA"],
+    "--color-success": ["#46634B", "#8FB595"],
+    "--color-on-success": ["#FBF7F1", "#1F1711"],
+    "--color-success-muted": ["rgba(107, 143, 113, 0.18)", "rgba(107, 143, 113, 0.24)"],
+    "--color-on-success-muted": ["#46634B", "#92BA98"],
+    "--color-text-success": ["#46634B", "#92BA98"],
+    "--color-border-success": ["#6B8F71", "#6B8F71"],
+    "--color-border-green": ["#6B8F71", "#6B8F71"],
+    "--color-info": ["#46634B", "#8FB595"],
+    "--color-on-info": ["#FBF7F1", "#1F1711"],
+    "--color-info-muted": ["rgba(107, 143, 113, 0.18)", "rgba(107, 143, 113, 0.24)"],
+    "--color-on-info-muted": ["#46634B", "#92BA98"],
+    "--color-text-info": ["#46634B", "#92BA98"],
+    "--color-overlay-hover": ["rgba(43, 33, 24, 0.05)", "rgba(251, 247, 241, 0.06)"],
+    "--color-overlay-pressed": ["rgba(43, 33, 24, 0.09)", "rgba(251, 247, 241, 0.11)"],
+    "--color-border": ["rgba(43, 33, 24, 0.08)", "rgba(251, 247, 241, 0.08)"],
+    "--color-border-control": ["rgba(43, 33, 24, 0.14)", "rgba(251, 247, 241, 0.15)"],
+    "--color-border-emphasized": ["rgba(43, 33, 24, 0.24)", "rgba(251, 247, 241, 0.26)"],
+    "--color-track": ["#D8CCB9", "#4E3F31"],
+    "--color-shadow": ["rgba(43, 33, 24, 0.10)", "rgba(18, 12, 8, 0.42)"],
     "--radius-container": "1.25rem",
     "--radius-element": "0.75rem",
     "--radius-inner": "0.5rem",
     "--focus-outline-color": "var(--color-accent)",
-    "--shadow-low": "0 1px 2px light-dark(rgba(16, 20, 28, 0.04), rgba(0, 0, 0, 0.28)), 0 6px 18px light-dark(rgba(16, 20, 28, 0.05), rgba(0, 0, 0, 0.22))",
+    "--shadow-low": "0 1px 2px light-dark(rgba(43, 33, 24, 0.05), rgba(18, 12, 8, 0.34)), 0 6px 18px light-dark(rgba(43, 33, 24, 0.06), rgba(18, 12, 8, 0.28))",
   },
   components: {
     button: {
