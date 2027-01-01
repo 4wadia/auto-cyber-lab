@@ -63,7 +63,8 @@ export const HIL_SCENARIOS: HilScenario[] = [
     stimulus: "Mute cyclic 0x244 transmission for 600 ms (6 missed cycles) while keeping TesterPresent active.",
     expected: "ECU raises lost-communication DTC C07300 with confirmed status bit within 500 ms and heals active bit after traffic resumes.",
     passCriteria: "19 02 FF contains C0 73 00 within 500 ms of mute; no watchdog reset occurs.",
-    caplCode: (env, bus) => `/* Environment: ${envLabel(env)} | Bus: ${busLabel(bus)} */
+    caplCode: (env, bus) => `/* Environment: ${envLabel(env)} | Bus: ${busLabel(bus)}
+ * stopVeosCyclic() is a project wrapper; replace with your bench API or timer flag. */
 testcase TC_CAN_Timeout_0x244()
 {
   diagRequest ECU.ClearDTC reqClear;
@@ -73,7 +74,7 @@ testcase TC_CAN_Timeout_0x244()
   diagSendRequest(reqClear);
   testWaitForDiagResponse(reqClear, 500);
 
-  // Stop cyclic 0x244 frame from ${env === "veos" ? "VEOS virtual bus node" : "SCALEXIO rest-bus simulation"}
+  // Stop cyclic 0x244 frame from ${env === "veos" ? "VEOS virtual bus node (bench wrapper)" : "SCALEXIO rest-bus timer"}
   ${env === "veos" ? "stopVeosCyclic(0x244);" : "cancelTimer(tCyclic244);"}
   testWaitForTimeout(600);
 
@@ -96,13 +97,20 @@ testcase TC_CAN_Timeout_0x244()
     pythonCode: (env, bus) => `# Environment: ${envLabel(env)} | Bus: ${busLabel(bus)}
 import time
 import can
-import pytest
+
+def recv_id(bus, arb_id, timeout=0.5):
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        msg = bus.recv(timeout=max(0.0, deadline - time.monotonic()))
+        if msg is not None and msg.arbitration_id == arb_id:
+            return msg
+    return None
 
 def test_can_signal_timeout_sets_dtc():
     with ${busLinePy(env, bus)} as bus:
         # 1. Clear existing DTCs (UDS 14 FF FF FF)
         bus.send(can.Message(arbitration_id=0x7E0, data=[0x04, 0x14, 0xFF, 0xFF, 0xFF, 0, 0, 0], is_extended_id=False))
-        clear_rx = bus.recv(timeout=0.5)
+        clear_rx = recv_id(bus, 0x7E8, timeout=0.5)
         assert clear_rx is not None and clear_rx.data[1] == 0x54
 
         # 2. Mute cyclic 0x244 for 600 ms (6 missed 100 ms cycles)
@@ -110,7 +118,7 @@ def test_can_signal_timeout_sets_dtc():
 
         # 3. ReadDTCInformation (UDS 19 02 FF)
         bus.send(can.Message(arbitration_id=0x7E0, data=[0x03, 0x19, 0x02, 0xFF, 0, 0, 0, 0], is_extended_id=False))
-        resp = bus.recv(timeout=0.5)
+        resp = recv_id(bus, 0x7E8, timeout=0.5)
         assert resp is not None, "ECU timed out on 19 02 FF"
         assert resp.data[1] == 0x59, f"Unexpected response: {resp.data.hex()}"
         assert bytes([0xC0, 0x73, 0x00]) in bytes(resp.data), "Missing DTC C07300"`,
@@ -152,7 +160,8 @@ def test_can_signal_timeout_sets_dtc():
     stimulus: "Transmit 0x310 with FDF=1, BRS=1, DLC=12 (24 bytes) carrying payload marker and verify receiver handles length map.",
     expected: "Receiver parses 24-byte frame with zero error frames, no bit-stuffing errors, and echoes payload checksum.",
     passCriteria: "Error frame count stays 0; DLC 12 decodes to exactly 24 bytes with BRS=1.",
-    caplCode: (env, bus) => `/* Environment: ${envLabel(env)} | Bus: ${busLabel(bus)} */
+    caplCode: (env, bus) => `/* Environment: ${envLabel(env)} | Bus: ${busLabel(bus)}
+ * stopVeosCyclic() is a project wrapper; replace with your bench API or timer flag. */
 testcase TC_CANFD_DLC12_BRS()
 {
   ${bus === "canfd" ? "message 0x310 fdMsg = {FDF = 1, BRS = 1, dlc = 12};" : "// Note: Classic CAN caps payload at 8 bytes; switch toggle to CAN FD\n  message 0x310 fdMsg = {dlc = 8};"}
@@ -173,7 +182,16 @@ testcase TC_CANFD_DLC12_BRS()
   }
 }`,
     pythonCode: (env, bus) => `# Environment: ${envLabel(env)} | Bus: ${busLabel(bus)}
+import time
 import can
+
+def recv_id(bus, arb_id, timeout=0.2):
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        msg = bus.recv(timeout=max(0.0, deadline - time.monotonic()))
+        if msg is not None and msg.arbitration_id == arb_id:
+            return msg
+    return None
 
 def test_canfd_dlc12_brs_frame():
     is_fd = ${bus === "canfd" ? "True" : "False"}
@@ -187,9 +205,8 @@ def test_canfd_dlc12_brs_frame():
             bitrate_switch=is_fd,
         )
         bus.send(tx)
-        rx = bus.recv(timeout=0.2)
+        rx = recv_id(bus, 0x311, timeout=0.2)
         assert rx is not None, "No response frame 0x311"
-        assert rx.arbitration_id == 0x311
         if is_fd:
             assert rx.is_fd and rx.bitrate_switch
             assert len(rx.data) == 24`,
@@ -232,7 +249,8 @@ def test_canfd_dlc12_brs_frame():
     stimulus: "Switch to Extended Session (10 03), send 3 wrong keys via 27 02, then request a 4th seed (27 01) during delay timer.",
     expected: "Wrong tries 1 and 2 return NRC 0x35; try 3 returns NRC 0x36; immediate 4th try returns NRC 0x37.",
     passCriteria: "NRC sequence matches [0x35, 0x35, 0x36, 0x37]; ECU stays locked.",
-    caplCode: (env, bus) => `/* Environment: ${envLabel(env)} | Bus: ${busLabel(bus)} */
+    caplCode: (env, bus) => `/* Environment: ${envLabel(env)} | Bus: ${busLabel(bus)}
+ * stopVeosCyclic() is a project wrapper; replace with your bench API or timer flag. */
 testcase TC_UDS_27_Lockout()
 {
   diagRequest ECU.ExtendedSession reqExt;
@@ -264,14 +282,18 @@ testcase TC_UDS_27_Lockout()
     testStepFail("Lockout", "Missing NRC 0x37 lockout enforcement");
 }`,
     pythonCode: (env, bus) => `# Environment: ${envLabel(env)} | Bus: ${busLabel(bus)}
+import time
 import can
 
-def tx_rx(bus, payload):
+def tx_rx(bus, payload, timeout=0.5):
     frame = [len(payload)] + payload + [0] * (7 - len(payload))
     bus.send(can.Message(arbitration_id=0x7E0, data=frame, is_extended_id=False))
-    rx = bus.recv(timeout=0.5)
-    assert rx is not None, "UDS timeout"
-    return list(rx.data[1 : 1 + rx.data[0]])
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        rx = bus.recv(timeout=max(0.0, deadline - time.monotonic()))
+        if rx is not None and rx.arbitration_id == 0x7E8:
+            return list(rx.data[1 : 1 + rx.data[0]])
+    raise TimeoutError("No UDS response on 0x7E8")
 
 def test_uds_security_access_lockout():
     with ${busLinePy(env, bus)} as bus:
@@ -320,7 +342,8 @@ def test_uds_security_access_lockout():
     stimulus: "Freeze alive counter at value 4 for 4 consecutive 20 ms cycles (or invert CRC-8 byte).",
     expected: "E2E checker detects stuck sequence within 3 invalid frames and enters safe fallback state.",
     passCriteria: "Fallback flag asserted within 80 ms; DTC logged for E2E sequence error.",
-    caplCode: (env, bus) => `/* Environment: ${envLabel(env)} | Bus: ${busLabel(bus)} */
+    caplCode: (env, bus) => `/* Environment: ${envLabel(env)} | Bus: ${busLabel(bus)}
+ * stopVeosCyclic() is a project wrapper; replace with your bench API or timer flag. */
 testcase TC_E2E_AliveFreeze_0x180()
 {
   ${msgDeclCapl(bus, "0x180", 8)}
@@ -343,15 +366,32 @@ testcase TC_E2E_AliveFreeze_0x180()
 import time
 import can
 
+def crc8_j1850(data: bytes) -> int:
+    crc = 0xFF
+    for byte in data:
+        crc ^= byte
+        for _ in range(8):
+            crc = ((crc << 1) ^ 0x1D) & 0xFF if (crc & 0x80) else (crc << 1) & 0xFF
+    return crc ^ 0xFF
+
+def recv_id(bus, arb_id, timeout=0.3):
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        msg = bus.recv(timeout=max(0.0, deadline - time.monotonic()))
+        if msg is not None and msg.arbitration_id == arb_id:
+            return msg
+    return None
+
 def test_alive_counter_freeze_triggers_safe_state():
     with ${busLinePy(env, bus)} as bus:
+        body = bytes([0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00])
+        crc = crc8_j1850(body)
         for _ in range(4):
-            frame = bytes([0x04, 0xE2, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00])
-            bus.send(can.Message(arbitration_id=0x180, data=frame, is_extended_id=False))
+            bus.send(can.Message(arbitration_id=0x180, data=body + bytes([crc]), is_extended_id=False))
             time.sleep(0.02)
 
         bus.send(can.Message(arbitration_id=0x7E0, data=[0x03, 0x19, 0x02, 0xFF, 0, 0, 0, 0], is_extended_id=False))
-        resp = bus.recv(timeout=0.3)
+        resp = recv_id(bus, 0x7E8, timeout=0.3)
         assert resp is not None and resp.data[1] == 0x59`,
     runSimulation: (env, bus, mode) => {
       const targetTag = `${envLabel(env)} | ${busLabel(bus)}`;
@@ -391,10 +431,11 @@ def test_alive_counter_freeze_triggers_safe_state():
     stimulus: "Ramp KL30 down to 6.0 V for 200 ms (cranking dip), then restore 13.5 V.",
     expected: "Under-voltage DTC set during dip; ECU resumes clean CAN traffic within 150 ms with zero latch-up.",
     passCriteria: "No permanent silent bus after voltage restore; under-voltage status verified.",
-    caplCode: (env, bus) => `/* Environment: ${envLabel(env)} | Bus: ${busLabel(bus)} */
+    caplCode: (env, bus) => `/* Environment: ${envLabel(env)} | Bus: ${busLabel(bus)}
+ * stopVeosCyclic() is a project wrapper; replace with your bench API or timer flag. */
 testcase TC_FIU_KL30_CrankDip()
 {
-  // ${env === "veos" ? "VEOS models KL30 via virtual power signal" : "SCALEXIO programmable supply drives physical KL30"}
+  // ${env === "veos" ? "VEOS models KL30 via virtual power signal" : "SCALEXIO programmable supply (project wrapper API)"}
   ${env === "veos" ? "setSignal(Sys_KL30_Voltage, 6.0);" : "psuSetVoltage(CH_KL30, 6.0);"}
   testWaitForTimeout(200);
 
@@ -459,7 +500,8 @@ def test_kl30_voltage_dip_recovery(hil_psu):
     stimulus: "Try 2E F1 90 in Default Session, then in Extended Session while locked, then after valid 0x27 unlock.",
     expected: "Default returns NRC 0x7F; Extended locked returns NRC 0x33; unlocked returns 6E F1 90.",
     passCriteria: "All three access-gate checks match expected SID/NRC bytes.",
-    caplCode: (env, bus) => `/* Environment: ${envLabel(env)} | Bus: ${busLabel(bus)} */
+    caplCode: (env, bus) => `/* Environment: ${envLabel(env)} | Bus: ${busLabel(bus)}
+ * stopVeosCyclic() is a project wrapper; replace with your bench API or timer flag. */
 testcase TC_UDS_2E_SessionGate()
 {
   diagRequest ECU.DefaultSession reqDef;
@@ -537,7 +579,8 @@ def test_write_vin_requires_session_and_unlock(uds_client):
     stimulus: "Send UDS 11 01 HardReset, start stopwatch at 0x51 01, capture timestamp of first cyclic 0x244.",
     expected: "Boot time stays under 150 ms SLA and 22 F1 95 returns valid SW version.",
     passCriteria: "t_first_can - t_reset_ack < 150 ms; SW version matches build tag.",
-    caplCode: (env, bus) => `/* Environment: ${envLabel(env)} | Bus: ${busLabel(bus)} */
+    caplCode: (env, bus) => `/* Environment: ${envLabel(env)} | Bus: ${busLabel(bus)}
+ * stopVeosCyclic() is a project wrapper; replace with your bench API or timer flag. */
 testcase TC_ECU_HardReset_BootSLA()
 {
   diagRequest ECU.HardReset reqReset;
@@ -567,12 +610,24 @@ import can
 def test_hard_reset_startup_under_150ms():
     with ${busLinePy(env, bus)} as bus:
         bus.send(can.Message(arbitration_id=0x7E0, data=[0x02, 0x11, 0x01, 0, 0, 0, 0, 0], is_extended_id=False))
-        ack = bus.recv(timeout=0.5)
+        ack_deadline = time.monotonic() + 0.5
+        ack = None
+        while time.monotonic() < ack_deadline:
+            msg = bus.recv(timeout=max(0.0, ack_deadline - time.monotonic()))
+            if msg is not None and msg.arbitration_id == 0x7E8:
+                ack = msg
+                break
         assert ack is not None and ack.data[1] == 0x51
         t0 = time.monotonic()
 
-        first = bus.recv(timeout=0.3)
-        assert first is not None and first.arbitration_id == 0x244
+        boot_deadline = t0 + 0.3
+        first = None
+        while time.monotonic() < boot_deadline:
+            msg = bus.recv(timeout=max(0.0, boot_deadline - time.monotonic()))
+            if msg is not None and msg.arbitration_id == 0x244:
+                first = msg
+                break
+        assert first is not None, "No 0x244 frame within 300 ms"
         boot_ms = (time.monotonic() - t0) * 1000
         assert boot_ms < 150.0, f"Boot time {boot_ms:.1f} ms exceeded SLA"`,
     runSimulation: (env, bus, mode) => {
@@ -613,9 +668,11 @@ def test_hard_reset_startup_under_150ms():
     stimulus: "Close FIU relay shorting ThrottlePos_Sens1 to GND for 300 ms, sample fallback value, then open relay.",
     expected: "ECU clamps sensor to safe default, logs plausibility DTC, and clears active bit once fault is removed.",
     passCriteria: "Fallback clamped within 50 ms; relay opened safely in cleanup.",
-    caplCode: (env, bus) => `/* Environment: ${envLabel(env)} | Bus: ${busLabel(bus)} */
+    caplCode: (env, bus) => `/* Environment: ${envLabel(env)} | Bus: ${busLabel(bus)}
+ * stopVeosCyclic() is a project wrapper; replace with your bench API or timer flag. */
 testcase TC_FIU_Sensor_ShortToGND()
 {
+  // Replace fiuSetFault / setSignal with your bench's FIU or sysvar wrapper
   ${env === "veos" ? "setSignal(Fault_Sens1_STG, 1);" : "fiuSetFault(CH_TPS1, FIU_SHORT_TO_GND);"}
   testWaitForTimeout(300);
 

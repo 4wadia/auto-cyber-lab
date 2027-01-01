@@ -1,4 +1,4 @@
-/* AutoCyberLab curriculum & library data (migrated verbatim from v14) */
+/* AutoCyberLab Track 03 AutoHIL and Test Engineering curriculum data */
 
 export interface PlanWeek { week: string; title: string; desc: string }
 export interface CareerStage { stage: string; role: string; horizon: string; stack: string; outcomes: string }
@@ -243,7 +243,7 @@ export const ACL_DATA = {
       "topic": "ISO 21434 / AIS",
       "url": "https://github.com/WAZSAM/UDS_HIL_ECU_SIMULATOR",
       "updated": "2026-12-28",
-      "body": "Finding from UDS_HIL_ECU_SIMULATOR:\n- Lockout (NRC 0x37 requiredTimeDelayNotExpired) slows online brute-force attempts.\n- Residual risk: a weak 2-byte XOR seed/key (e.g., key = seed ^ constant) can be recovered in 1–2 pairs if observed on CAN or extracted from firmware.\n- Proper fix: cryptographic challenge-response (HMAC-SHA256 / AES-CMAC / ECDSA) with secret stored inside HSM + constant-time comparison + persistent attempt counter across ECU resets."
+      "body": "Finding from UDS_HIL_ECU_SIMULATOR:\n- Lockout (NRC 0x37 requiredTimeDelayNotExpired) slows online brute-force attempts.\n- Residual risk: a weak 2-byte XOR seed/key (e.g., key = seed ^ constant) can be recovered in 1 to 2 pairs if observed on CAN or extracted from firmware.\n- Proper fix: cryptographic challenge-response (HMAC-SHA256 / AES-CMAC / ECDSA) with secret stored inside HSM + constant-time comparison + persistent attempt counter across ECU resets."
     },
     {
       "id": "n-seed-3",
@@ -251,7 +251,7 @@ export const ACL_DATA = {
       "topic": "ISO 21434 / AIS",
       "url": "",
       "updated": "2026-12-28",
-      "body": "- AIS-189 mirrors UNECE R155: Cybersecurity Management System (CSMS) across vehicle lifecycle (concept, dev, production, ops, decommissioning).\n- AIS-190 mirrors UNECE R156: Software Update Management System (SUMS) ensuring secure, authentic, rollback-safe OTA updates.\n- ISO/SAE 21434 provides the engineering process framework (TARA, cybersecurity goals, V&V, CS case) that helps demonstrate compliance."
+      "body": "- AIS-189 mirrors UNECE R155: Cybersecurity Management System (CSMS) across vehicle lifecycle (concept, dev, production, ops, decommissioning).\n- AIS-190 mirrors UNECE R156: Software Update Management System (SUMS) that checks update signatures and blocks older versions during OTA.\n- ISO/SAE 21434 defines the process steps (TARA, security goals, V&V, CS case) used to audit compliance."
     }
   ],
   "cheatsheets": [
@@ -265,7 +265,7 @@ export const ACL_DATA = {
     },
     {
       "title": "CAN 2.0 & ISO-TP (ISO 15765-2) Frame Anatomy",
-      "content": "CAN Arbitration:\n  - Lower Arbitration ID = HIGHER bus priority (0 = dominant, 1 = recessive).\n  - Standard ID: 11-bit (0x000–0x7FF). Extended ID: 29-bit (0x00000000–0x1FFFFFFF).\n  - Classic CAN payload: 0–8 bytes. CAN FD payload: up to 64 bytes.\n\nISO-TP PCI First Nibble (Byte 0 upper 4 bits):\n  0x0_  Single Frame (SF):      length = lower nibble (0–7 bytes)\n  0x1_  First Frame (FF):       12-bit total length = ((b0 & 0x0F) << 8) | b1\n  0x2_  Consecutive Frame (CF): sequence number = lower nibble (0x0–0xF wrapping)\n  0x3_  Flow Control (FC):      0=CTS (ContinueToSend), 1=Wait, 2=Overflow"
+      "content": "CAN Arbitration:\n  - Lower Arbitration ID = HIGHER bus priority (0 = dominant, 1 = recessive).\n  - Standard ID: 11-bit (0x000 to 0x7FF). Extended ID: 29-bit (0x00000000 to 0x1FFFFFFF).\n  - Classic CAN payload: 0 to 8 bytes. CAN FD payload: up to 64 bytes.\n\nISO-TP PCI First Nibble (Byte 0 upper 4 bits):\n  0x0_  Single Frame (SF):      length = lower nibble (0 to 7 bytes)\n  0x1_  First Frame (FF):       12-bit total length = ((b0 & 0x0F) << 8) | b1\n  0x2_  Consecutive Frame (CF): sequence number = lower nibble (0x0 to 0xF wrapping)\n  0x3_  Flow Control (FC):      0=CTS (ContinueToSend), 1=Wait, 2=Overflow"
     },
     {
       "title": "ISO/SAE 21434 TARA Flow & Attack Potential Factors",
@@ -1012,6 +1012,78 @@ export const ACL_DATA = {
       ],
       "ans": 0,
       "exp": "CANoe writes `.blf` (or text `.asc`), while dSPACE ControlDesk and ETAS INCA typically record high-rate signals in `.mf4`."
+    },
+    {
+      "topic": "HIL / Testing",
+      "q": "When a powered-off CAN bus is healthy, what resistance should a multimeter read between CAN_H and CAN_L?",
+      "options": [
+        "0 ohms (short circuit)",
+        "About 60 ohms (two 120-ohm termination resistors in parallel)",
+        "10,000 ohms",
+        "Open circuit (infinite)"
+      ],
+      "ans": 1,
+      "exp": "High-speed CAN puts a 120-ohm resistor at each end of the trunk. In parallel they measure about 60 ohms. Reading 120 ohms usually means one end is missing or unplugged."
+    },
+    {
+      "topic": "HIL / Testing",
+      "q": "Why can calling bare `bus.recv(timeout=0.5)` once in a `python-can` UDS test flake on a real vehicle bench?",
+      "options": [
+        "Python deletes the message",
+        "Cyclic traffic (like 0x244 or 0x180) can arrive first, so the test reads the wrong arbitration ID instead of 0x7E8",
+        "SocketCAN disables 0x7E8",
+        "UDS uses UDP port 80"
+      ],
+      "ans": 1,
+      "exp": "Always filter by `arbitration_id == 0x7E8` (in a deadline loop or via `can_filters`) so background rest-bus frames do not hijack the read."
+    },
+    {
+      "topic": "HIL / Testing",
+      "q": "In UDS `19 02 FF`, what does a DTC status byte of `0x28` indicate after traffic recovers from a CAN timeout?",
+      "options": [
+        "DTC never existed",
+        "Confirmed (`0x08`) and testFailedSinceLastClear (`0x20`), with active `testFailed` (`0x01`) cleared",
+        "ECU is currently resetting",
+        "SecurityAccess unlocked"
+      ],
+      "ans": 1,
+      "exp": "ISO 14229 status bits: `0x01` is active failure, `0x08` is confirmed in NVM, and `0x20` means failed since last clear. `0x28` (`0x20 | 0x08`) means the fault happened, was stored, and is now healed."
+    },
+    {
+      "topic": "HIL / Testing",
+      "q": "What happens during a real-time task overrun on a dSPACE SCALEXIO bench?",
+      "options": [
+        "The plant model finishes faster than expected",
+        "One simulation step takes longer than the fixed sample time (for example >1 ms), so determinism breaks",
+        "CAN switches to 100 kbps automatically",
+        "The `.dbc` file rewrites itself"
+      ],
+      "ans": 1,
+      "exp": "If the CPU misses its step deadline, actuator/bus outputs drift late and timing assertions become untrustworthy. Engineers simplify model math or widen the step size to fix it."
+    },
+    {
+      "topic": "HIL / Testing",
+      "q": "What is the practical difference between open-loop and closed-loop HIL testing?",
+      "options": [
+        "Open-loop only runs on Wi-Fi",
+        "Open-loop sends fixed inputs without reacting to ECU outputs; closed-loop feeds ECU actuator commands back into the plant model",
+        "Closed-loop skips power supplies",
+        "They behave identically"
+      ],
+      "ans": 1,
+      "exp": "Closed-loop testing lets a brake or torque command actually change wheel speed inside the plant model, catching feedback and oscillation bugs."
+    },
+    {
+      "topic": "HIL / Testing",
+      "q": "Which `pytest` feature runs the same UDS negative test across five invalid DIDs without copy-pasting five functions?",
+      "options": [
+        "`@pytest.mark.parametrize`",
+        "`pytest --collect-only`",
+        "`time.sleep()`",
+        "`os.fork()`"
+      ],
+      "ans": 0,
+      "exp": "`@pytest.mark.parametrize` generates one independent pass/fail case per input tuple, so one bad DID does not stop the rest from running."
     }
   ],
   "guides": [
@@ -1033,22 +1105,31 @@ export const ACL_DATA = {
               ["HIL", "Real ECU wired to real-time rig + FIU", "Full ECU + bench", "SCALEXIO, NI PXI, CANoe"]
             ]
           },
-          "text": "Your Python `UDS_HIL_ECU_SIMULATOR` sits closest to the **SiL / virtual diagnostic bench** stage. Knowing where it fits makes interview answers sharp and honest."
+          "text": "Your Python `UDS_HIL_ECU_SIMULATOR` sits closest to the **SiL / virtual diagnostic bench** stage. Say that clearly in interviews instead of calling a PC script a physical HIL rig."
         },
         {
           "heading": "2. Anatomy of a Real-Time HIL bench",
-          "text": "A HIL rig fools a real ECU into thinking it is inside a real vehicle:\n- **Real-time processor:** runs the plant model (engine, EV battery, brakes) in deterministic microsecond or millisecond loops.\n- **I/O boards:** generate analog voltages, PWM waveforms, digital switches, and CAN / CAN FD / LIN / Automotive Ethernet frames.\n- **FIU (Fault Injection Unit):** relays that inject open-circuit, short-to-GND, and short-to-VBAT faults on ECU harness pins.\n- **Programmable power supply:** drives KL30 battery dips (e.g., 13.5 V down to 6.0 V cranking pulses) and KL15 ignition cycles.",
-          "code": "Real ECU Harness\n  -> Load / Signal Conditioning\n  -> FIU Relays (Open / Short-to-GND / Short-to-VBAT)\n  -> I/O & Bus Boards (CAN FD, LIN, Eth, ADC/DAC, PWM)\n  -> Real-Time CPU (SCALEXIO / NI PXI) running plant model\n  -> Host PC (ControlDesk + AutomationDesk / Python pytest)"
+          "text": "A HIL rig tricks a real ECU into reacting as if it sits inside a vehicle:\n- **Real-time CPU:** runs the plant model (engine, EV battery, brakes) in fixed steps like `1 ms` or `100 us`.\n- **I/O boards:** drive analog voltages, PWM waveforms, digital inputs, and CAN / CAN FD / LIN / Automotive Ethernet.\n- **FIU (Fault Injection Unit):** relays that switch open-circuit, short-to-GND, and short-to-VBAT faults onto ECU pins.\n- **Programmable power supply:** runs KL30 battery dips (for example `13.5 V` down to `6.0 V` cranking pulses) and KL15 ignition cycles.",
+          "code": "Real ECU Pins & Harness\n  -> Load / Signal Conditioning\n  -> FIU Relays (Open / Short-to-GND / Short-to-VBAT)\n  -> I/O & Bus Boards (CAN FD, LIN, Eth, ADC/DAC, PWM)\n  -> Real-Time CPU (SCALEXIO / NI PXI) running plant model\n  -> Host PC (ControlDesk + AutomationDesk / Python pytest)"
         },
         {
-          "heading": "3. Daily dSPACE, Vector and ETAS tools",
-          "text": "- **dSPACE SCALEXIO:** real-time HIL rig simulating sensors, actuators, and vehicle buses.\n- **dSPACE ControlDesk:** live signal monitor, variable tuning (XCP/CCP), and `.mf4` recording.\n- **dSPACE AutomationDesk:** Python-based test sequencer for nightly SiL/HIL regression suites.\n- **MicroAutoBox III & TargetLink:** rapid prototyping box in test cars and Simulink-to-C codegen.\n- **Vector CANoe / vTESTstudio:** bus simulation, CAPL test execution, and requirement-linked test design.\n- **ETAS (Bosch):** INCA (calibration), ISOLAR-AB (AUTOSAR), ESCRYPT CycurHSM.\n- **PEAK / Kvaser / Intrepid:** USB-to-CAN FD adapters for desk benches and pytest runners."
+          "heading": "3. Open-loop vs closed-loop, and real-time overruns",
+          "text": "- **Open-loop:** you send fixed signals (for example `VehicleSpeed = 80 km/h`) and check the ECU output. Fast for simple DID or DTC tests.\n- **Closed-loop:** the ECU's actuator output (brake pressure, motor torque) feeds back into the plant model, which computes the next sensor reading. Needed for stability, ABS, and drive-cycle tests.\n- **Task overrun:** if the plant model takes `1.3 ms` inside a `1.0 ms` real-time loop, outputs arrive late. Fix it by simplifying model blocks, moving fast loops to FPGA, or widening step size.\n- **60-ohm bus check:** with power OFF, a healthy high-speed CAN trunk reads about `60 ohms` between `CAN_H` and `CAN_L` (two `120-ohm` resistors in parallel). Reading `120 ohms` means one resistor is missing."
+        },
+        {
+          "heading": "4. Six-step triage before blaming the ECU",
+          "text": "When a HIL testcase suddenly turns red, check the bench first:\n1. **Power and ground:** confirm KL30 voltage, KL15 state, and current draw on the PSU.\n2. **Wiring and FIU:** confirm no prior test left an FIU relay shorted or open.\n3. **Bus layer:** check `60 ohms` termination, bitrate (`500k` vs `500k/2M` FD), and error frame count.\n4. **Database match:** confirm `.dbc` and `.cdd`/`.odx` versions match the flashed ECU software build.\n5. **Rest-bus health:** verify cyclic frames, alive counters, and CRCs are running.\n6. **Capture trace:** save `.blf` or `.mf4` with timestamps before filing a defect ticket."
+        },
+        {
+          "heading": "5. Daily dSPACE, Vector and ETAS tools",
+          "text": "- **dSPACE SCALEXIO:** real-time HIL rig simulating sensors, actuators, and vehicle buses.\n- **dSPACE ControlDesk:** live signal watch, XCP/CCP tuning, and `.mf4` recording.\n- **dSPACE AutomationDesk:** Python test sequencer for nightly SiL/HIL regression suites.\n- **Vector CANoe / vTESTstudio:** bus simulation, CAPL test execution, and requirement-linked tests.\n- **ETAS (Bosch):** INCA (calibration), ISOLAR-AB (AUTOSAR), ESCRYPT CycurHSM.\n- **PEAK / Kvaser / Intrepid:** USB-to-CAN FD adapters for desk benches and pytest runners."
         }
       ],
       "questions": [
         "Explain MIL, SiL, PiL, and HIL in one sentence each.",
-        "What is the difference between ControlDesk and AutomationDesk?",
-        "Why must a HIL test restore KL30 and FIU relays in teardown?"
+        "With power off, what resistance do you expect between CAN_H and CAN_L, and what does 120 ohms tell you?",
+        "What is a real-time task overrun on SCALEXIO, and how do you respond?",
+        "Walk through the bench checks you run before filing a failing HIL bug on the ECU."
       ],
       "deepLinks": [
         {
@@ -1088,13 +1169,27 @@ export const ACL_DATA = {
         },
         {
           "heading": "3. FMU and FMI co-simulation",
-          "text": "An **FMU (Functional Mock-up Unit)** is a zip archive built to the open **FMI** standard. It wraps a model's equations or compiled C code plus an XML interface description so teams can connect a battery model, brake model, and vECU from different suppliers inside VEOS or Simulink."
+          "text": "An **FMU (Functional Mock-up Unit)** is a zip archive built to the open **FMI** standard (2.0 or 3.0). Inside sit `modelDescription.xml` (variable names, units, types) and compiled C/binary code (`.dll` or `.so`).\n- **Co-Simulation FMU:** brings its own solver step, so VEOS just exchanges input/output signals each tick.\n- **Model Exchange FMU:** exports raw math equations; the host tool supplies the solver."
+        },
+        {
+          "heading": "4. What VEOS catches vs what only physical HIL catches",
+          "table": {
+            "headers": ["Check type", "VEOS (SiL)", "SCALEXIO (HIL)"],
+            "rows": [
+              ["UDS services, NRCs, DTC logic", "Fast, great in CI", "Yes (confirms real stack)"],
+              ["State machines, E2E counters, CRC", "Yes, parallel runs", "Yes"],
+              ["Interrupt timing, DMA, stack overflow", "Limited / no", "Yes (real MCU)"],
+              ["CAN transceiver, 60-ohm load, EMC", "No", "Yes"],
+              ["KL30 brown-out, pin short-to-GND (FIU)", "Modeled only", "Yes (real relays/current)"]
+            ]
+          },
+          "code": "git push -> build vECU/FMU -> VEOS headless run -> pytest JUnit XML -> merge gate\n                                                   (physical HIL runs nightly)"
         }
       ],
       "questions": [
         "Which vECU level do you need to test UDS SecurityAccess (0x27) in SiL?",
-        "What bugs can physical HIL catch that VEOS (SiL) cannot?",
-        "What problem does the FMI/FMU standard solve?"
+        "Name three bug classes physical HIL catches that VEOS (SiL) misses.",
+        "What is the difference between Co-Simulation and Model Exchange FMUs?"
       ],
       "deepLinks": [
         {
@@ -1121,18 +1216,22 @@ export const ACL_DATA = {
           "text": "CAPL (Communication Access Programming Language) looks like C without pointers or dynamic memory. Scripts react to events on the bus:\n- **`variables`**: declare messages, timers, and counters.\n- **`on start`**: initialize timers and test state.\n- **`on message 0x244`**: run whenever CAN ID `0x244` arrives.\n- **`on timer tCyclic`**: transmit periodic rest-bus frames via `output(msg)`.\n- **`testcase TC_Name()`**: structured test function that records pass/fail verdicts in CANoe's HTML/XML report."
         },
         {
-          "heading": "2. Minimal periodic sender + testcase assertion",
-          "code": "variables\n{\n  msTimer tCyc;\n  message 0x244 msgStatus = {dlc = 8};\n}\n\non start { setTimerCyclic(tCyc, 100); }\non timer tCyc { msgStatus.byte(0)++; output(msgStatus); }\n\ntestcase TC_Check_Alive()\n{\n  if (testWaitForMessage(0x244, 250) == 1)\n    testStepPass(\"Bus\", \"0x244 received within 250 ms\");\n  else\n    testStepFail(\"Bus\", \"0x244 timeout exceeded 250 ms\");\n}"
+          "heading": "2. Rest-bus sender with clean fault-mute flag",
+          "code": "variables\n{\n  msTimer tCyc;\n  int gMute244 = 0;\n  message 0x244 msgStatus = {dlc = 8};\n}\n\non start { setTimerCyclic(tCyc, 100); }\non timer tCyc\n{\n  if (gMute244 == 0)\n  {\n    msgStatus.byte(0) = (msgStatus.byte(0) + 1) & 0x0F;\n    output(msgStatus);\n  }\n}\n\ntestcase TC_Check_Timeout()\n{\n  gMute244 = 1; // clean mute without losing timer state\n  testWaitForTimeout(600);\n  gMute244 = 0;\n  if (testWaitForMessage(0x244, 250) == 1)\n    testStepPass(\"Bus\", \"0x244 resumed within 250 ms\");\n  else\n    testStepFail(\"Bus\", \"0x244 did not resume within 250 ms\");\n}"
         },
         {
           "heading": "3. Diagnostics and NRC verification",
-          "text": "With a `.cdd` or `.odx` database loaded in CANoe, CAPL sends named UDS requests with `diagSendRequest`, waits with `testWaitForDiagResponse(req, 500)`, and inspects Negative Response Codes using `diagGetLastResponseCode(req)` (such as `0x35`, `0x36`, `0x37`, or `0x7F`)."
+          "text": "With a `.cdd` or `.odx` database loaded in CANoe, CAPL sends named UDS requests with `diagSendRequest`, waits with `testWaitForDiagResponse(req, 500)`, and inspects Negative Response Codes using `diagGetLastResponseCode(req)` (such as `0x35`, `0x36`, `0x37`, or `0x7F`).\n\nNote on bench helpers: functions like `fiuSetFault(...)`, `psuSetVoltage(...)`, or `stopVeosCyclic(...)` are **project-specific wrapper functions**, not built-in Vector CAPL keywords. Always ask which system-variable (`sysvar`) or vendor API controls the rack."
+        },
+        {
+          "heading": "4. Four CAPL traps interviewers ask about",
+          "text": "1. **Forgetting `== 1` on `testWaitForMessage`:** it returns `0` on timeout and `1` on hit. Calling it without checking always passes.\n2. **Blocking `while (1)` loops:** CAPL is single-threaded and event-driven; a blocking loop freezes the whole measurement.\n3. **Calling `diagGetLastResponseCode` before checking if a reply arrived:** wait for `testWaitForDiagResponse(req, timeout) == 1` first.\n4. **Using `on message *` in large buses:** logging or printing every frame on a busy FD bus slows down analysis. Filter by exact ID (`on message 0x244`)."
         }
       ],
       "questions": [
         "What is the return value of `testWaitForMessage(id, timeoutMs)` on hit vs timeout?",
-        "How do you read an NRC inside a CAPL diagnostic testcase?",
-        "Why does CAPL run `on timer` instead of blocking `while(1)` loops?"
+        "Why use a `gMute244` flag inside `on timer` instead of blocking with `while(1)`?",
+        "How do you verify NRC `0x37` cleanly in a CAPL diagnostic testcase?"
       ],
       "deepLinks": [
         {
@@ -1159,17 +1258,24 @@ export const ACL_DATA = {
           "text": "- **`python-can`**: sends and reads classic CAN and CAN FD frames on Linux SocketCAN (`vcan0`, `can0`), PCAN, Vector, or Kvaser.\n- **`cantools`**: parses `.dbc`/`.arxml` files so assertions read signal names instead of magic byte positions.\n- **`can-isotp` + `udsoncan`**: speaks multi-frame ISO 15765-2 and ISO 14229 UDS requests.\n- **`pytest`**: runs repeatable test cases with `yield` teardown fixtures, `@pytest.mark.parametrize`, and `--junitxml` reports.\n- **`scapy`**: crafts Ethernet, VLAN, DoIP, and SOME/IP frames for zonal ECUs."
         },
         {
-          "heading": "2. Safe pytest fixture pattern for HIL benches",
-          "code": "import can, cantools, pytest\n\n@pytest.fixture\ndef bus():\n    b = can.interface.Bus(\n        channel=\"vcan0\", interface=\"socketcan\",\n        fd=True, bitrate=500000, data_bitrate=2000000\n    )\n    try:\n        yield b\n    finally:\n        b.shutdown()\n\ndef test_speed_frame_under_limit(bus):\n    db = cantools.database.load_file(\"vehicle.dbc\")\n    msg = bus.recv(timeout=0.5)\n    assert msg is not None, \"Frame timeout\"\n    data = db.decode_message(msg.arbitration_id, msg.data)\n    assert data[\"VehicleSpeed\"] >= 0"
+          "heading": "2. Safe fixture + ID-filtered receive helper",
+          "text": "On a real bench, cyclic frames (`0x244`, `0x180`) arrive constantly. A bare `bus.recv()` grabs whatever frame shows up first instead of your UDS response (`0x7E8`). Filter by arbitration ID inside a deadline loop.",
+          "code": "import time, can, cantools, pytest\n\ndef recv_id(bus, arb_id, timeout=0.5):\n    deadline = time.monotonic() + timeout\n    while time.monotonic() < deadline:\n        msg = bus.recv(timeout=max(0.0, deadline - time.monotonic()))\n        if msg is not None and msg.arbitration_id == arb_id:\n            return msg\n    return None\n\n@pytest.fixture\ndef bus():\n    b = can.interface.Bus(\n        channel=\"vcan0\", interface=\"socketcan\",\n        fd=True, bitrate=500000, data_bitrate=2000000\n    )\n    try:\n        yield b\n    finally:\n        b.shutdown()\n\n@pytest.mark.parametrize(\"did\", [0xF190, 0xF187, 0xF195])\ndef test_read_standard_dids(bus, did):\n    req = [0x03, 0x22, (did >> 8) & 0xFF, did & 0xFF, 0, 0, 0, 0]\n    bus.send(can.Message(arbitration_id=0x7E0, data=req, is_extended_id=False))\n    resp = recv_id(bus, 0x7E8, timeout=0.5)\n    assert resp is not None and resp.data[1] == 0x62"
         },
         {
-          "heading": "3. Packing bytes and logging regressions",
-          "text": "Use `struct.pack('>BBBH', ...)` for Big Endian byte packing when talking raw UDS frames. Always record SW version, DBC revision, stimulus bytes, response or timeout, and pass/fail timestamps when running nightly regressions or fuzzers."
+          "heading": "3. Decoding DBC signals and CRC-8 (E2E Profile 1)",
+          "text": "Use `struct.pack('>BBBH', ...)` for Big Endian bytes or `cantools` for signal names. For AUTOSAR E2E checks, compute CRC-8 SAE J1850 (`poly=0x1D`, `init=0xFF`, `xor=0xFF`) instead of hardcoding magic bytes.",
+          "code": "def crc8_j1850(data: bytes) -> int:\n    crc = 0xFF\n    for byte in data:\n        crc ^= byte\n        for _ in range(8):\n            crc = ((crc << 1) ^ 0x1D) & 0xFF if (crc & 0x80) else (crc << 1) & 0xFF\n    return crc ^ 0xFF\n\ndb = cantools.database.load_file(\"vehicle.dbc\")\nsig = db.decode_message(0x244, bytes.fromhex(\"1770A00000000000\"))\n# VehicleSpeed = 60.0 km/h, BatterySOC = 80.0 %"
+        },
+        {
+          "heading": "4. Starter portfolio project (run on vcan0 in one weekend)",
+          "text": "1. Start `vcan0` in WSL/Linux and run your `UDS_HIL_ECU_SIMULATOR`.\n2. Write 10 `pytest` tests covering `10 03`, `22 F190`, `27 01/02` lockout (`0x35/0x36/0x37`), `2E` auth gate (`0x7F/0x33`), and `19 02 FF` DTC status `0x28`.\n3. Add a `try/finally` fixture that always resets the ECU session on failure.\n4. Run `pytest -v --junitxml=hil_report.xml` in GitHub Actions so every push proves green tests.\n5. Attach the JUnit XML summary and `.asc` capture snippet in your README."
         }
       ],
       "questions": [
+        "Why does bare `bus.recv(timeout=0.5)` flake on a real bus with cyclic frames?",
         "Why use `try / yield / finally` inside a `pytest` HIL fixture?",
-        "What does each of `python-can`, `cantools`, and `udsoncan` handle?",
+        "How does `@pytest.mark.parametrize` improve negative UDS testing?",
         "Which `pytest` flag exports XML reports for Jenkins or GitHub Actions?"
       ],
       "deepLinks": [
@@ -1475,7 +1581,7 @@ export const ACL_DATA = {
         {
           "heading": "2. How to read one line in a .dbc file",
           "text": "`BO_` starts a CAN message; `SG_` defines one signal inside it:\n- `BO_ <ID> <MsgName>: <LenBytes> <SenderECU>`\n- `SG_ <Name> : <StartBit>|<Length>@<Order><Sign> (<Factor>,<Offset>) [<Min>|<Max>] \"<Unit>\" <Receiver>`\n- Order: `0` = Big Endian (Motorola), `1` = Little Endian (Intel). Sign: `+` unsigned, `-` signed.",
-          "code": "BO_ 580 VehicleStatus: 8 VCU\n SG_ VehicleSpeed : 7|16@0+ (0.01,0) [0|300] \"km/h\" Cluster,TCU\n SG_ BatterySOC   : 23|8@0+ (0.5,0) [0|100] \"%\" Cluster"
+          "code": "BO_ 580 VehicleStatus: 8 VCU\n SG_ VehicleSpeed : 7|16@0+ (0.01,0) [0|300] \"km/h\" Cluster,TCU\n SG_ BatterySOC   : 23|8@0+ (0.5,0) [0|100] \"%\" Cluster\n\n// Worked decode for frame 244#1770A00000000000:\n// Bytes [0..1] BE = 0x1770 = 6000 -> 6000 * 0.01 + 0 = 60.00 km/h\n// Byte  [2]       = 0xA0   = 160  -> 160  * 0.5  + 0 = 80.0 %\n// Compare LE (Intel): 180#E803 -> 0x03E8 = 1000 -> 1000 * 0.25 = 250.0 rpm"
         }
       ],
       "questions": [
@@ -1789,6 +1895,22 @@ export const ACL_DATA = {
       "code": "def test_sensor_fault(hil_fiu, ecu):\n    hil_fiu.set_fault(\"TPS1\", \"SHORT_TO_GND\")\n    assert ecu.read(\"Fallback\") == 1\n    hil_fiu.clear_fault(\"TPS1\") # skipped if assert fails!",
       "bug": "When the `assert` raises `AssertionError`, `clear_fault` never runs. The physical FIU relay stays shorted for every remaining test in the suite.",
       "fix": "Wrap fault injection in `try: ... finally: hil_fiu.clear_fault(\"TPS1\")` or use a `yield` fixture."
+    },
+    {
+      "id": "b9",
+      "topic": "Python / HIL",
+      "title": "Unfiltered bus.recv() grabs the wrong CAN frame",
+      "code": "bus.send(can.Message(arbitration_id=0x7E0, data=[0x02, 0x10, 0x03, 0, 0, 0, 0, 0]))\nrx = bus.recv(timeout=0.5)\nassert rx.data[1] == 0x50",
+      "bug": "On a real vehicle or rest-bus rig, cyclic frames like `0x244` arrive every 20 to 100 ms. Bare `bus.recv()` can return `0x244` instead of `0x7E8`, making tests flake randomly.",
+      "fix": "Loop until `time.monotonic() < deadline` and match `msg.arbitration_id == 0x7E8`, or configure `bus.set_filters([{\"can_id\": 0x7E8, \"can_mask\": 0x7FF}])`."
+    },
+    {
+      "id": "b10",
+      "topic": "CAPL / HIL",
+      "title": "Calling diagGetLastResponseCode without checking response",
+      "code": "diagSendRequest(reqKey);\nif (diagGetLastResponseCode(reqKey) == 0x37)\n  testStepPass(\"Lockout\", \"NRC 0x37 seen\");",
+      "bug": "It never waits for the diagnostic reply with `testWaitForDiagResponse(reqKey, 500) == 1`. It may read a stale result or fail before the ECU finishes responding.",
+      "fix": "Call `if (testWaitForDiagResponse(reqKey, 500) == 1)` first, then inspect `diagGetLastResponseCode(reqKey)`."
     }
   ],
   "dbcSamples": [

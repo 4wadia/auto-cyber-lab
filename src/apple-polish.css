@@ -130,7 +130,7 @@ p {
   animation: acl-reveal 180ms var(--ease-out) backwards;
 }
 
-/* Seamless lineless Apple frosted top bar & tonal sidebar (separation by tone + blur) */
+/* Frosted Apple top bar & tonal sidebar (separation by tone + blur) */
 .astryx-app-shell-header {
   background: color-mix(in srgb, var(--color-background-surface) 78%, transparent);
   backdrop-filter: blur(22px) saturate(180%);
