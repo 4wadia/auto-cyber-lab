@@ -10,10 +10,20 @@ import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/Segme
 import { Selector } from "@astryxdesign/core/Selector";
 import { CodeBlock } from "@astryxdesign/core/CodeBlock";
 import { ACL_DATA, type QuizQuestion } from "../data/curriculum";
+import { LS, loadJSON, saveJSON } from "../utils/storage";
 import { RichText } from "../components/RichText";
 
-const TOPICS = [
-  { value: "all", label: `All Topics (${ACL_DATA.quizBank.length})` },
+interface SrEntry {
+  box: number;
+  dueAt: number;
+}
+
+type SrMap = Record<string, SrEntry>;
+
+const SR_INTERVALS_MS = [0, 86400000, 3 * 86400000, 7 * 86400000, 21 * 86400000];
+const SR_LABELS = ["now", "1d", "3d", "7d", "21d"];
+
+const BASE_TOPICS = [
   { value: "HIL / Testing", label: "HIL / VEOS / CAPL / pytest" },
   { value: "UDS / CAN", label: "UDS / CAN / FD / LIN / Eth" },
   { value: "Formats & Tooling", label: "Formats & dSPACE/HIL" },
@@ -32,6 +42,25 @@ function shuffle<T>(arr: T[]): T[] {
   return a;
 }
 
+function prepareQuestion(q: QuizQuestion): QuizQuestion {
+  const order = shuffle(q.options.map((text, idx) => ({ text, isRight: idx === q.ans })));
+  return {
+    ...q,
+    options: order.map((o) => o.text),
+    ans: order.findIndex((o) => o.isRight),
+  };
+}
+
+function isDue(sr: SrMap, key: string, now: number): boolean {
+  const entry = sr[key];
+  return !entry || entry.dueAt <= now;
+}
+
+function nextBoxFor(sr: SrMap, key: string, correct: boolean): number {
+  if (!correct) return 0;
+  return Math.min((sr[key]?.box ?? 0) + 1, SR_INTERVALS_MS.length - 1);
+}
+
 interface PracticeProps {
   bestScore: number;
   onUpdateBest: (pct: number) => void;
@@ -40,16 +69,41 @@ interface PracticeProps {
 export function PracticeView({ bestScore, onUpdateBest }: PracticeProps) {
   const [mode, setMode] = useState("quiz");
   const [topic, setTopic] = useState("all");
-  const [deck, setDeck] = useState<QuizQuestion[]>(() => shuffle(ACL_DATA.quizBank));
+  const [sr, setSr] = useState<SrMap>(() => loadJSON<SrMap>(LS.sr, {}));
+  const [now, setNow] = useState(() => Date.now());
+  const [deck, setDeck] = useState<QuizQuestion[]>(() => shuffle(ACL_DATA.quizBank).map(prepareQuestion));
   const [qIdx, setQIdx] = useState(0);
   const [score, setScore] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
   const [flipped, setFlipped] = useState(false);
   const [openBugs, setOpenBugs] = useState<Record<string, boolean>>({});
 
+  const dueCount = ACL_DATA.quizBank.filter((x) => isDue(sr, x.q, now)).length;
+  const topics = [
+    { value: "all", label: `All Topics (${ACL_DATA.quizBank.length})` },
+    { value: "due", label: `Due for Review (${dueCount})` },
+    ...BASE_TOPICS,
+  ];
+
+  function grade(key: string, correct: boolean) {
+    const ts = Date.now();
+    const box = nextBoxFor(sr, key, correct);
+    const updated: SrMap = { ...sr, [key]: { box, dueAt: ts + SR_INTERVALS_MS[box] } };
+    setSr(updated);
+    setNow(ts);
+    saveJSON(LS.sr, updated);
+  }
+
   function rebuild(nextTopic = topic) {
-    const base = nextTopic === "all" ? ACL_DATA.quizBank : ACL_DATA.quizBank.filter((x) => x.topic === nextTopic);
-    setDeck(shuffle(base));
+    const ts = Date.now();
+    setNow(ts);
+    const base =
+      nextTopic === "all"
+        ? ACL_DATA.quizBank
+        : nextTopic === "due"
+          ? ACL_DATA.quizBank.filter((x) => isDue(sr, x.q, ts))
+          : ACL_DATA.quizBank.filter((x) => x.topic === nextTopic);
+    setDeck(shuffle(base).map(prepareQuestion));
     setQIdx(0);
     setScore(0);
     setPicked(null);
@@ -57,15 +111,19 @@ export function PracticeView({ bestScore, onUpdateBest }: PracticeProps) {
   }
 
   const current = deck[qIdx];
+  const nextLabel = current ? SR_LABELS[nextBoxFor(sr, current.q, true)] : "1d";
 
   return (
     <VStack gap={5}>
       <VStack gap={1}>
-        <HStack justify="between" align="center" gap={2}>
+        <HStack justify="between" align="center" gap={2} wrap="wrap">
           <Heading level={1}>Quiz &amp; Cards</Heading>
-          <Badge variant="neutral" label={`Best: ${bestScore}%`} />
+          <HStack gap={2} align="center">
+            <Badge variant="neutral" label={`Due: ${dueCount}`} />
+            <Badge variant="neutral" label={`Best: ${bestScore}%`} />
+          </HStack>
         </HStack>
-        <Text color="secondary">Interview drills across AutoHIL, VEOS, CAPL, pytest, UDS, CAN FD, ISO 21434, and Embedded C.</Text>
+        <Text color="secondary">Interview drills across AutoHIL, VEOS, CAPL, pytest, UDS, CAN FD, ISO 21434, and Embedded C. Options shuffle every run and missed items stay due.</Text>
       </VStack>
 
       <HStack gap={3} wrap="wrap" align="end">
@@ -87,7 +145,7 @@ export function PracticeView({ bestScore, onUpdateBest }: PracticeProps) {
             <Selector
               label="Filter topic"
               isLabelHidden
-              options={TOPICS}
+              options={topics}
               value={topic}
               onChange={(v) => {
                 const next = v ?? "all";
@@ -103,7 +161,9 @@ export function PracticeView({ bestScore, onUpdateBest }: PracticeProps) {
       {mode === "quiz" && (
         <Card padding={5} elevation="low">
           {!deck.length ? (
-            <Text color="secondary">No questions in this topic.</Text>
+            <Text color="secondary">
+              {topic === "due" ? "No questions due right now. Pick another topic or come back when reviews unlock." : "No questions in this topic."}
+            </Text>
           ) : qIdx >= deck.length ? (
             (() => {
               const pct = Math.round((score / deck.length) * 100);
@@ -113,8 +173,8 @@ export function PracticeView({ bestScore, onUpdateBest }: PracticeProps) {
                   <Heading level={2}>{score} / {deck.length} ({pct}%)</Heading>
                   <Text color="secondary">
                     {pct >= 80
-                      ? "Good score. Try fuzzing and reading the Embedded C bug audits next."
-                      : "Check the explanations and review weak topics with Flashcards."}
+                      ? "Strong recall. Try Spot Bug or wait until the next due review window."
+                      : "Missed items stay in Due for Review. Drill them again after checking the explanations."}
                   </Text>
                   <Button label="Retry Quiz" variant="primary" onClick={() => rebuild(topic)} />
                 </VStack>
@@ -154,10 +214,10 @@ export function PracticeView({ bestScore, onUpdateBest }: PracticeProps) {
                       disabled={isLocked}
                       onClick={() => {
                         if (picked !== null) return;
+                        const hit = i === current.ans;
                         setPicked(i);
-                        if (i === current.ans) {
-                          setScore((s) => s + 1);
-                        }
+                        if (hit) setScore((s) => s + 1);
+                        grade(current.q, hit);
                       }}
                       style={{
                         display: "flex",
@@ -209,6 +269,9 @@ export function PracticeView({ bestScore, onUpdateBest }: PracticeProps) {
                         <Text weight="semibold">{picked === current.ans ? "Correct. " : "Not quite. "}</Text>
                         <RichText text={current.exp} inline />
                       </Text>
+                      <Text type="supporting" color="secondary">
+                        Next review: {SR_LABELS[sr[current.q]?.box ?? 0]}
+                      </Text>
                       <Button
                         label={qIdx + 1 === deck.length ? "View Score" : "Next Question"}
                         variant="primary"
@@ -230,6 +293,14 @@ export function PracticeView({ bestScore, onUpdateBest }: PracticeProps) {
         </Card>
       )}
 
+      {mode === "flashcards" && !current && (
+        <Card padding={5} elevation="low">
+          <Text color="secondary">
+            {topic === "due" ? "No flashcards due right now. Pick another topic or come back when reviews unlock." : "No flashcards in this topic."}
+          </Text>
+        </Card>
+      )}
+
       {mode === "flashcards" && current && (
         <VStack gap={4}>
           <Card padding={6} elevation="low" width="100%">
@@ -246,11 +317,34 @@ export function PracticeView({ bestScore, onUpdateBest }: PracticeProps) {
                   </Heading>
                 )}
               </div>
-              <Button
-                label={flipped ? "Show Question" : "Reveal Answer"}
-                variant="secondary"
-                onClick={() => setFlipped((f) => !f)}
-              />
+              {flipped ? (
+                <HStack gap={3} wrap="wrap" justify="center">
+                  <Button
+                    label="Again (now)"
+                    variant="secondary"
+                    onClick={() => {
+                      grade(current.q, false);
+                      setFlipped(false);
+                      setQIdx((i) => (i + 1) % deck.length);
+                    }}
+                  />
+                  <Button
+                    label={`Got it (${nextLabel})`}
+                    variant="primary"
+                    onClick={() => {
+                      grade(current.q, true);
+                      setFlipped(false);
+                      setQIdx((i) => (i + 1) % deck.length);
+                    }}
+                  />
+                </HStack>
+              ) : (
+                <Button
+                  label="Reveal Answer"
+                  variant="secondary"
+                  onClick={() => setFlipped(true)}
+                />
+              )}
             </VStack>
           </Card>
           <HStack gap={4} align="center" justify="center">
@@ -267,7 +361,7 @@ export function PracticeView({ bestScore, onUpdateBest }: PracticeProps) {
             </Text>
             <Button
               label="Next"
-              variant="primary"
+              variant="secondary"
               onClick={() => {
                 setFlipped(false);
                 setQIdx((i) => (i + 1) % deck.length);

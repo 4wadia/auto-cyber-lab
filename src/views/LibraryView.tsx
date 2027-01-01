@@ -35,6 +35,7 @@ export function LibraryView() {
   const [tab, setTab] = useState<string>("guides");
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<string>("all");
+  const [openChecks, setOpenChecks] = useState<Record<string, boolean>>({});
 
   const q = query.trim().toLowerCase();
 
@@ -172,16 +173,49 @@ export function LibraryView() {
                       <Card variant="muted" padding={4}>
                         <VStack gap={3}>
                           <Text type="label" color="accent">
-                            Interview questions to practice
+                            Check yourself (answer out loud before revealing)
                           </Text>
-                          {g.questions.map((qq) => (
-                            <Text key={qq} as="p" display="block">
-                              <Text color="secondary">{"• "}</Text>
-                              <RichText text={qq} inline />
-                            </Text>
-                          ))}
+                          {g.questions.map((qq, qi) => {
+                            const key = `${g.id}-${qi}`;
+                            const isOpen = Boolean(openChecks[key]);
+                            const answer = g.checkAnswers?.[qi];
+                            return (
+                              <VStack key={key} gap={2}>
+                                <HStack justify="between" align="start" gap={3} wrap="wrap">
+                                  <div style={{ flex: 1, minWidth: 200 }}>
+                                    <Text as="p" display="block">
+                                      <Text color="secondary">{qi + 1}. </Text>
+                                      <RichText text={qq} inline />
+                                    </Text>
+                                  </div>
+                                  {answer && (
+                                    <Button
+                                      label={isOpen ? "Hide answer" : "Show answer"}
+                                      variant="secondary"
+                                      size="sm"
+                                      onClick={() => setOpenChecks((prev) => ({ ...prev, [key]: !isOpen }))}
+                                    />
+                                  )}
+                                </HStack>
+                                {isOpen && answer && (
+                                  <div className="acl-reveal">
+                                    <Text type="supporting" color="secondary" as="p" display="block">
+                                      <RichText text={answer} inline />
+                                    </Text>
+                                  </div>
+                                )}
+                              </VStack>
+                            );
+                          })}
                         </VStack>
                       </Card>
+                    )}
+
+                    {g.oneWin && (
+                      <Text as="p" display="block" type="supporting">
+                        <Text weight="semibold" color="accent">One win (Track 03): </Text>
+                        <RichText text={g.oneWin} inline />
+                      </Text>
                     )}
 
                     {g.deepLinks.length > 0 && (
@@ -212,41 +246,52 @@ export function LibraryView() {
           <EmptyState title="No guides match your search" isCompact />
         )
       ) : books.length ? (
-        <Grid columns={{ minWidth: 280, max: 2 }} gap={4}>
-          {books.map((b) => {
-            const url = safeUrl(b.url);
-            return (
-              <Card key={b.title} padding={5} elevation="low" height="100%">
-                <VStack gap={3} height="100%" justify="between">
-                  <VStack gap={2}>
-                    <HStack justify="between" align="center" wrap="wrap" gap={2}>
-                      <Badge variant="neutral" label={b.category} />
+        <VStack gap={4}>
+          <Card variant="muted" padding={4}>
+            <Text as="p" display="block" type="supporting">
+              <Text weight="semibold">Build judgment outside this app: </Text>
+              <RichText
+                text="Reading alone builds short-term comfort, not recall. Practice against real `vcan0` logs in `linux-can/can-utils` or `ICSim`, read open-source issues in `python-can` and `udsoncan`, and publish one exported test report on GitHub so working engineers can critique it."
+                inline
+              />
+            </Text>
+          </Card>
+          <Grid columns={{ minWidth: 280, max: 2 }} gap={4}>
+            {books.map((b) => {
+              const url = safeUrl(b.url);
+              return (
+                <Card key={b.title} padding={5} elevation="low" height="100%">
+                  <VStack gap={3} height="100%" justify="between">
+                    <VStack gap={2}>
+                      <HStack justify="between" align="center" wrap="wrap" gap={2}>
+                        <Badge variant="neutral" label={b.category} />
+                        <Text type="supporting" color="secondary">
+                          {b.tag}
+                        </Text>
+                      </HStack>
+                      <Heading level={3}>{b.title}</Heading>
                       <Text type="supporting" color="secondary">
-                        {b.tag}
+                        by {b.author}
                       </Text>
+                      <Text as="p" display="block">
+                        {b.why}
+                      </Text>
+                    </VStack>
+                    <HStack>
+                      {url ? (
+                        <Button label="Open resource" variant="secondary" size="sm" href={url} target="_blank" rel="noopener" />
+                      ) : (
+                        <Text type="supporting" color="secondary">
+                          Print / O'Reilly / library
+                        </Text>
+                      )}
                     </HStack>
-                    <Heading level={3}>{b.title}</Heading>
-                    <Text type="supporting" color="secondary">
-                      by {b.author}
-                    </Text>
-                    <Text as="p" display="block">
-                      {b.why}
-                    </Text>
                   </VStack>
-                  <HStack>
-                    {url ? (
-                      <Button label="Open resource" variant="secondary" size="sm" href={url} target="_blank" rel="noopener" />
-                    ) : (
-                      <Text type="supporting" color="secondary">
-                        Print / O'Reilly / library
-                      </Text>
-                    )}
-                  </HStack>
-                </VStack>
-              </Card>
-            );
-          })}
-        </Grid>
+                </Card>
+              );
+            })}
+          </Grid>
+        </VStack>
       ) : (
         <EmptyState title="No books or resources match your search" isCompact />
       )}

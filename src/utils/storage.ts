@@ -3,6 +3,7 @@ export const LS = {
   notes: "acl_notes_v1",
   tara: "acl_tara_v1",
   bestScore: "acl_best_quiz_v1",
+  sr: "acl_sr_v1",
   theme: "acl_theme_v1",
 } as const;
 

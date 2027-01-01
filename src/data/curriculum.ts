@@ -12,7 +12,7 @@ export interface QuizQuestion { topic: string; q: string; options: string[]; ans
 export interface GuideTable { headers: string[]; rows: string[][] }
 export interface GuideSection { heading: string; text?: string; code?: string; table?: GuideTable }
 export interface DeepLink { label: string; url: string; note: string }
-export interface Guide { id: string; category: string; title: string; level: string; summary: string; sections: GuideSection[]; questions: string[]; deepLinks: DeepLink[] }
+export interface Guide { id: string; category: string; title: string; level: string; summary: string; oneWin?: string; sections: GuideSection[]; questions: string[]; checkAnswers?: string[]; deepLinks: DeepLink[] }
 export interface Book { title: string; author: string; tag: string; category: string; why: string; url: string }
 export interface SpotBug { id: string; topic: string; title: string; code: string; bug: string; fix: string }
 export interface DbcSample { label: string; line: string; frame: string; startByte: number; length: number; endian: "be" | "le"; factor: number; offset: number }
@@ -381,22 +381,22 @@ export const ACL_DATA = {
       "topic": "UDS / CAN",
       "q": "On a CAN bus, if Node A transmits ID 0x100 and Node B transmits ID 0x200 at the exact same instant, which wins arbitration?",
       "options": [
-        "Node B (0x200)",
-        "Node A (0x100)",
+        "Node B using 0x200",
         "Both collide and drop",
-        "Random backoff"
+        "Node A using 0x100",
+        "Random backoff delay wins"
       ],
-      "ans": 1,
+      "ans": 2,
       "exp": "Lower CAN ID wins arbitration because 0 is dominant and 1 is recessive. 0x100 puts a dominant 0 on the bus earlier than 0x200."
     },
     {
       "topic": "UDS / CAN",
-      "q": "What does ISO-TP PCI byte 0x10 0x14 represent in a CAN payload?",
+      "q": "What does ISO-TP PCI byte pair `0x10 0x14` represent in a CAN payload?",
       "options": [
         "Single Frame of 16 bytes",
-        "First Frame with total length 0x014 (20 bytes)",
-        "Consecutive Frame #4",
-        "Flow Control Wait"
+        "First Frame of 20 bytes",
+        "Consecutive Frame sequence index 4",
+        "Flow Control wait block 4"
       ],
       "ans": 1,
       "exp": "Upper nibble 0x1 signals First Frame (FF). The remaining 12 bits (0x014) give the total multi-frame message length: 20 bytes."
@@ -405,12 +405,12 @@ export const ACL_DATA = {
       "topic": "UDS / CAN",
       "q": "What does a response frame `7F 2E 33` mean?",
       "options": [
-        "WriteDID succeeded",
         "WriteDID rejected: securityAccessDenied",
+        "WriteDID succeeded in session",
         "ReadDID rejected: invalidKey",
-        "RoutineControl unsupported"
+        "RoutineControl rejected: requestOutOfRange"
       ],
-      "ans": 1,
+      "ans": 0,
       "exp": "0x7F = negative response, 0x2E = WriteDataByIdentifier, 0x33 = securityAccessDenied (ECU needs SecurityAccess unlock first)."
     },
     {
@@ -419,10 +419,10 @@ export const ACL_DATA = {
       "options": [
         "0x10 DiagnosticSessionControl",
         "0x11 ECUReset",
-        "0x3E TesterPresent",
-        "0x19 ReadDTCInformation"
+        "0x19 ReadDTCInformation",
+        "0x3E TesterPresent"
       ],
-      "ans": 2,
+      "ans": 3,
       "exp": "TesterPresent (0x3E, often 0x3E 0x80 with suppressPosRspMsgIndicationBit) resets the S3Server session timeout."
     },
     {
@@ -430,21 +430,21 @@ export const ACL_DATA = {
       "q": "Which protocol carries UDS diagnostics over Automotive Ethernet (commonly TCP port 13400)?",
       "options": [
         "LIN",
-        "DoIP (ISO 13400)",
         "FlexRay",
+        "DoIP",
         "J1939"
       ],
-      "ans": 1,
-      "exp": "Diagnostics over Internet Protocol (DoIP, ISO 13400) encapsulates UDS messages over Ethernet/TCP port 13400 (and TLS for secure DoIP)."
+      "ans": 2,
+      "exp": "Diagnostics over Internet Protocol (DoIP, ISO 13400) encapsulates UDS messages over Ethernet/TCP port 13400 (and 3496 for TLS)."
     },
     {
       "topic": "UDS / CAN",
       "q": "Which sequence of UDS services represents a typical firmware flashing transfer?",
       "options": [
-        "0x19 → 0x14 → 0x22",
-        "0x34 → 0x36 → 0x37",
-        "0x27 → 0x3E → 0x10",
-        "0x22 → 0x2E → 0x11"
+        "0x19 -> 0x14 -> 0x22",
+        "0x34 -> 0x36 -> 0x37",
+        "0x27 -> 0x3E -> 0x10",
+        "0x22 -> 0x2E -> 0x11"
       ],
       "ans": 1,
       "exp": "0x34 RequestDownload starts the transfer, 0x36 TransferData sends blocks, and 0x37 RequestTransferExit completes it."
@@ -453,94 +453,94 @@ export const ACL_DATA = {
       "topic": "ISO 21434 / AIS",
       "q": "Which Indian Automotive Industry Standards mirror UNECE R155 (CSMS) and R156 (SUMS)?",
       "options": [
-        "AIS-140 & AIS-156",
         "AIS-189 & AIS-190",
+        "AIS-140 & AIS-156",
         "AIS-004 & AIS-038",
-        "ISO 9001 & ISO 27001"
+        "ISO 9001 & 27001"
       ],
-      "ans": 1,
+      "ans": 0,
       "exp": "AIS-189 covers Cybersecurity Management Systems (CSMS, mirroring R155) and AIS-190 covers Software Update Management Systems (SUMS, mirroring R156)."
     },
     {
       "topic": "ISO 21434 / AIS",
       "q": "In ISO/SAE 21434 TARA, what two ratings are combined to compute the Risk value?",
       "options": [
-        "Likelihood and Cost",
-        "Impact Rating and Attack Feasibility Rating",
-        "Severity and Controllability",
-        "ASIL and Exposure"
+        "Likelihood and Financial Cost",
+        "Severity and Driver Controllability",
+        "ASIL Level and Exposure",
+        "Impact and Attack Feasibility"
       ],
-      "ans": 1,
-      "exp": "TARA multiplies/maps Damage Scenario Impact Rating with Attack Path Feasibility Rating to derive Risk (1 to 5). Severity/Exposure/Controllability belong to ISO 26262 safety."
+      "ans": 3,
+      "exp": "TARA maps Damage Scenario Impact Rating with Attack Path Feasibility Rating to derive Risk (1 to 5). Severity/Exposure/Controllability belong to ISO 26262 safety."
     },
     {
       "topic": "ISO 21434 / AIS",
       "q": "Which four risk treatment decisions exist in ISO/SAE 21434?",
       "options": [
         "Fix, Ignore, Defer, Accept",
-        "Reduce, Avoid, Share, Retain",
         "Block, Detect, Respond, Recover",
+        "Reduce, Avoid, Share, Retain",
         "Encrypt, Sign, Hash, Tokenize"
       ],
-      "ans": 1,
+      "ans": 2,
       "exp": "ISO/SAE 21434 defines four risk treatment decisions: Reduce (mitigate), Avoid (remove feature/source), Share (contract/insurance), and Retain (accept residual risk)."
     },
     {
       "topic": "ISO 21434 / AIS",
       "q": "Why does adding exponential lockout (NRC 0x37) NOT completely eliminate risk for a weak XOR seed/key?",
       "options": [
-        "Lockout disables CAN completely",
-        "It only slows online guessing; weak math remains a residual risk if algorithm/pairs are exposed",
-        "NRC 0x37 leaks the key",
-        "XOR is FIPS-approved"
+        "Lockout disables cyclic CAN traffic permanently",
+        "Weak math still leaks from pairs",
+        "NRC 0x37 returns expected secret bytes",
+        "XOR keys expire every power cycle"
       ],
       "ans": 1,
-      "exp": "Lockout slows down brute-force guessing, but a simple XOR rule still lets someone find the secret from captured pairs or firmware."
+      "exp": "Lockout slows down brute-force guessing, but a simple XOR rule still lets someone recover the secret from captured pairs or firmware."
     },
     {
       "topic": "ISO 21434 / AIS",
       "q": "What is the role of a PSIRT in automotive cybersecurity?",
       "options": [
-        "Writing AUTOSAR drivers",
-        "Managing product vulnerability reports, triage, advisories, and coordinated fixes post-production",
-        "Manufacturing PCBs",
-        "Running factory end-of-line tests"
+        "Handles post-SOP vulnerability triage and fixes",
+        "Writes Classic AUTOSAR MCAL driver modules",
+        "Runs factory end-of-line calibration checks",
+        "Designs physical PCB power distribution rails"
       ],
-      "ans": 1,
+      "ans": 0,
       "exp": "Product Security Incident Response Team (PSIRT) handles post-SOP vulnerability monitoring, triage, coordination, and remediation under CSMS."
     },
     {
       "topic": "Crypto / AUTOSAR",
       "q": "In AUTOSAR SecOC, what is the purpose of the Freshness Value alongside the MAC?",
       "options": [
-        "Compress the CAN payload",
-        "Prevent replay attacks of previously valid authenticated messages",
-        "Increase baud rate",
-        "Replace arbitration IDs"
+        "Compresses CAN payload length efficiently",
+        "Raises CAN arbitration bit rate",
+        "Replaces standard 11-bit message IDs",
+        "Stops replay of valid frames"
       ],
-      "ans": 1,
+      "ans": 3,
       "exp": "A MAC alone stops forgery, but an attacker can still replay an old valid message. Including a Freshness Value (counter/timestamp) rejects stale replays."
     },
     {
       "topic": "Crypto / AUTOSAR",
       "q": "What verifies the application firmware signature during Secure Boot?",
       "options": [
-        "The user's OBD-II dongle",
-        "An immutable Root of Trust / trusted bootloader using a stored public key",
-        "The infotainment browser",
-        "Plaintext CRC-16"
+        "Connected OBD-II diagnostic scan tool",
+        "Application layer CRC-16 checksum block",
+        "Immutable bootloader with public key",
+        "Infotainment head unit TLS certificate"
       ],
-      "ans": 1,
+      "ans": 2,
       "exp": "A CRC only detects accidental corruption. Secure Boot uses an immutable Root of Trust (ROM/HSM) to verify a cryptographic signature with a trusted public key."
     },
     {
       "topic": "Crypto / AUTOSAR",
       "q": "Why should secret symmetric keys or private signing keys NOT be stored in regular ECU application flash?",
       "options": [
-        "Flash is too slow",
-        "They can be dumped via debug interfaces (JTAG/SWD) or firmware vulnerabilities",
-        "Flash loses data on power-off",
-        "Compilers block keys"
+        "Application flash erases on ignition off",
+        "Debug ports or flaws dump flash",
+        "Application flash rejects 256-bit key lengths",
+        "CAN transceivers broadcast flash address maps"
       ],
       "ans": 1,
       "exp": "Secrets belong inside an HSM/SHE or secure enclave with hardware access isolation, not readable general-purpose flash."
@@ -549,46 +549,46 @@ export const ACL_DATA = {
       "topic": "Crypto / AUTOSAR",
       "q": "Which pair correctly distinguishes symmetric vs asymmetric cryptography in vehicles?",
       "options": [
-        "AES-CMAC (symmetric) vs ECDSA (asymmetric)",
-        "SHA-256 (symmetric) vs Base64 (asymmetric)",
-        "XOR (asymmetric) vs CRC32 (symmetric)",
-        "TLS (symmetric) vs CAN (asymmetric)"
+        "AES-CMAC symmetric, ECDSA asymmetric",
+        "SHA-256 symmetric, Base64 asymmetric",
+        "CRC-32 symmetric, AES-GCM asymmetric",
+        "TLS-1.3 symmetric, HMAC-256 asymmetric"
       ],
       "ans": 0,
-      "exp": "AES/AES-CMAC uses a shared secret key (fast for SecOC); ECDSA uses a private/public key pair (ideal for firmware signing & Secure Boot)."
+      "exp": "AES/AES-CMAC uses a shared secret key (fast for SecOC); ECDSA uses a private/public key pair (ideal for firmware signing and Secure Boot)."
     },
     {
       "topic": "Crypto / AUTOSAR",
       "q": "Which property does a CRC (Cyclic Redundancy Check) NOT provide?",
       "options": [
-        "Accidental bit-error detection",
-        "Cryptographic authenticity against an intentional attacker",
-        "Fast hardware calculation",
-        "Frame integrity against noise"
+        "Detection of accidental bit flips",
+        "Fast checks in CAN hardware",
+        "Frame integrity against bus noise",
+        "Authenticity against an active attacker"
       ],
-      "ans": 1,
+      "ans": 3,
       "exp": "Anyone can recompute a valid CRC over forged data. Intentional tampering requires a MAC or digital signature."
     },
     {
       "topic": "Embedded C",
       "q": "Why is the `volatile` keyword important for memory-mapped hardware registers in Embedded C?",
       "options": [
-        "It encrypts the variable",
-        "It prevents the compiler from optimizing away or caching reads/writes that hardware can change",
-        "It moves the variable to heap",
-        "It makes operations atomic"
+        "Encrypts register values inside SRAM",
+        "Moves register pointers onto heap",
+        "Prevents cached or dropped accesses",
+        "Makes multi-byte reads fully atomic"
       ],
-      "ans": 1,
+      "ans": 2,
       "exp": "`volatile` tells the compiler the value may change outside normal program flow (e.g., peripheral registers or ISRs), forcing actual memory access."
     },
     {
       "topic": "Embedded C",
       "q": "Which C function call poses an obvious buffer overflow risk when handling untrusted UDS payload bytes?",
       "options": [
-        "memcpy(dst, src, min(len, sizeof(dst)))",
-        "strcpy(dst, untrusted_input)",
-        "snprintf(dst, sizeof(dst), \"%s\", s)",
-        "memcmp(a, b, len)"
+        "memcpy bounded with sizeof(dst)",
+        "strcpy from untrusted request bytes",
+        "snprintf bounded with sizeof(dst)",
+        "memcmp across fixed key length"
       ],
       "ans": 1,
       "exp": "`strcpy` performs no bounds check and copies until a null byte, overflowing `dst` if `untrusted_input` is longer than `dst`."
@@ -597,61 +597,61 @@ export const ACL_DATA = {
       "topic": "Embedded C",
       "q": "Why should SecurityAccess key comparison in C avoid returning early on the first mismatched byte?",
       "options": [
+        "Timing leaks matched leading bytes",
         "Early return corrupts CAN framing",
-        "Timing side-channels can leak how many leading bytes matched",
-        "Compilers reject early return",
-        "It breaks NRC 0x11"
+        "Compilers forbid returning inside loops",
+        "Early return triggers NRC 0x11"
       ],
-      "ans": 1,
+      "ans": 0,
       "exp": "Constant-time comparison prevents attackers from measuring response-time differences to guess keys byte by byte."
     },
     {
       "topic": "Pentesting / Hardware",
       "q": "Which command-line tool is commonly used first to scan firmware binaries for embedded filesystems and compressed blobs?",
       "options": [
+        "tcpdump",
         "nmap",
-        "binwalk",
-        "ping",
-        "ipconfig"
+        "wireshark",
+        "binwalk"
       ],
-      "ans": 1,
+      "ans": 3,
       "exp": "`binwalk` detects magic signatures of embedded bootloaders, kernels, SquashFS/JFFS2 filesystems, and archives inside firmware images."
     },
     {
       "topic": "Pentesting / Hardware",
       "q": "Which hardware interface on an ECU PCB most commonly exposes an interactive Linux/bootloader serial console if left enabled?",
       "options": [
-        "UART",
-        "Ethernet PHY",
-        "LED anode",
-        "CAN_H alone"
+        "I2C data bus",
+        "CAN_H wire pair",
+        "UART TX/RX pads",
+        "PWM gate pin"
       ],
-      "ans": 0,
-      "exp": "Exposed UART TX/RX/GND test pads often expose boot logs and sometimes U-Boot or root shells on production/dev boards."
+      "ans": 2,
+      "exp": "Exposed UART TX/RX/GND test pads often expose boot logs and sometimes U-Boot or root shells on production or dev boards."
     },
     {
       "topic": "Pentesting / Hardware",
       "q": "When fuzzing a UDS ECU simulator, what is the smartest way to detect potential bugs?",
       "options": [
-        "Check only HTTP 200 codes",
-        "Log crashes, timeouts/no responses, unexpected positive responses while locked, and abnormal NRC sequences",
-        "Send only valid 10 01 frames",
-        "Disconnect vcan0"
+        "Check only HTTP 200 status replies",
+        "Log crashes, timeouts, and auth bypasses",
+        "Send only valid 10 01 requests",
+        "Disable SocketCAN filtering during reset tests"
       ],
       "ans": 1,
-      "exp": "Effective UDS fuzzing monitors crashes, resets, hang/timeouts, state bypasses (locked -> accepted), and malformed NRC handling."
+      "exp": "Effective UDS fuzzing monitors crashes, resets, hangs/timeouts, state bypasses (locked -> accepted), and malformed NRC handling."
     },
     {
       "topic": "UDS / CAN",
       "q": "What is the maximum payload size of a single CAN FD frame, and what bit switches to the faster data rate?",
       "options": [
-        "16 bytes, RTR bit",
-        "64 bytes, BRS (Bit Rate Switch) bit",
+        "64 bytes, BRS bit",
         "32 bytes, IDE bit",
-        "1500 bytes, ACK bit"
+        "16 bytes, RTR bit",
+        "48 bytes, ESI bit"
       ],
-      "ans": 1,
-      "exp": "CAN FD carries up to 64 bytes per frame and uses the BRS bit to accelerate the data phase while keeping arbitration classic-speed."
+      "ans": 0,
+      "exp": "CAN FD carries up to 64 bytes per frame and uses the BRS (Bit Rate Switch) bit to accelerate the data phase while keeping arbitration classic-speed."
     },
     {
       "topic": "UDS / CAN",
@@ -659,128 +659,128 @@ export const ACL_DATA = {
       "options": [
         "12 bytes",
         "16 bytes",
-        "24 bytes",
-        "64 bytes"
+        "20 bytes",
+        "24 bytes"
       ],
-      "ans": 2,
-      "exp": "CAN FD DLC mapping above 8 is non-linear: 9→12, 10→16, 11→20, 12→24, 13→32, 14→48, 15→64 bytes."
+      "ans": 3,
+      "exp": "CAN FD DLC mapping above 8 is non-linear: 9 -> 12, 10 -> 16, 11 -> 20, 12 -> 24, 13 -> 32, 14 -> 48, 15 -> 64 bytes."
     },
     {
       "topic": "UDS / CAN",
       "q": "Which statement accurately describes the LIN bus?",
       "options": [
-        "Dual-channel 10 Mbps fiber optic",
-        "Low-cost single-wire (~20 kbps), 1 Master / multiple Slaves, UART-based",
-        "Multi-master CSMA/CD Ethernet",
-        "Requires TLS 1.3 natively"
+        "Dual-wire 1 Mbps multi-master CAN bus",
+        "Full-duplex 100 Mbps Ethernet trunk bus",
+        "Single-wire 20 kbps master-slave UART bus",
+        "Dual-channel 10 Mbps TDMA FlexRay bus"
       ],
-      "ans": 1,
+      "ans": 2,
       "exp": "LIN is a 12V single-wire master-slave sub-bus (up to 20 kbps) used for comfort electronics like windows, mirrors, and wipers."
     },
     {
       "topic": "UDS / CAN",
       "q": "What TCP port does unencrypted DoIP (ISO 13400) typically use for vehicle diagnostics over Ethernet?",
       "options": [
-        "80",
-        "443",
+        "3496",
         "13400",
-        "30490"
+        "30490",
+        "502"
       ],
-      "ans": 2,
+      "ans": 1,
       "exp": "DoIP uses TCP/UDP port 13400 (and 3496 for DoIP over TLS). Port 30490 is commonly used by SOME/IP Service Discovery."
     },
     {
       "topic": "UDS / CAN",
       "q": "In Automotive Ethernet, what is SOME/IP used for?",
       "options": [
-        "Charging the EV battery",
-        "Service-oriented RPC communication & publish/subscribe between ECUs",
-        "Replacing CAN arbitration resistors",
-        "Flashing raw JTAG pins"
+        "Service-oriented RPC and pub-sub messaging",
+        "Low-voltage sensor calibration over LIN",
+        "Hardware termination across CAN_H lines",
+        "Bootloader chip unlock over JTAG"
       ],
-      "ans": 1,
-      "exp": "SOME/IP (Scalable service-Oriented MiddlewarE over IP) lets SDV/Adaptive AUTOSAR ECUs discover and call services over Ethernet."
+      "ans": 0,
+      "exp": "SOME/IP (Scalable service-Oriented MiddlewarE over IP) lets SDV and Adaptive AUTOSAR ECUs discover and call services over Ethernet."
     },
     {
       "topic": "Formats & Tooling",
       "q": "Which file format defines CAN message IDs, signal start bits, lengths, endianness, factors, and units?",
       "options": [
-        ".dbc",
-        ".pdf",
-        ".wav",
-        ".csv"
+        ".blf",
+        ".mf4",
+        ".odx",
+        ".dbc"
       ],
-      "ans": 0,
+      "ans": 3,
       "exp": "A `.dbc` (Database CAN) file maps raw CAN hex payloads to human-readable physical signals used in CANoe, Wireshark, and `cantools`."
     },
     {
       "topic": "Formats & Tooling",
       "q": "What is the main difference between `.hex` / `.s19` and a raw `.bin` firmware file?",
       "options": [
-        "`.hex`/`.s19` store ASCII records with target memory addresses and checksums; `.bin` is raw contiguous bytes",
-        "`.bin` only works on Windows",
-        "`.hex` is encrypted by default",
-        "There is no difference"
+        ".bin always encrypts target flash offsets",
+        ".hex stores JSON metadata without addresses",
+        ".hex carries ASCII addresses and checksums",
+        ".s19 stores decoded CAN signal traces"
       ],
-      "ans": 0,
+      "ans": 2,
       "exp": "Intel HEX (`.hex`) and Motorola S-Record (`.s19`) wrap bytes in ASCII lines containing start addresses and checksums for flash loaders."
     },
     {
       "topic": "Formats & Tooling",
       "q": "Which pair of diagnostic file formats describes UDS services, DIDs, DTCs, and NRCs for testers?",
       "options": [
-        ".jpg / .png",
-        ".odx / .pdx (and .cdd)",
-        ".mp4 / .mf4",
-        ".ldf / .c"
+        ".dbc / .ldf",
+        ".odx / .cdd",
+        ".blf / .mf4",
+        ".a2l / .elf"
       ],
       "ans": 1,
       "exp": "`.odx` (XML diagnostic data), `.pdx` (packaged ODX archive), and Vector `.cdd` describe an ECU's UDS diagnostic interface."
     },
     {
       "topic": "Formats & Tooling",
-      "q": "What is the difference between SIL and HIL in the automotive V-model?",
+      "q": "What is the difference between SiL and HIL in the automotive V-model?",
       "options": [
-        "SIL runs compiled code on a PC without ECU hardware; HIL connects the real ECU hardware to a real-time rig",
-        "HIL has no hardware",
-        "SIL only tests paint color",
-        "They are identical"
+        "SiL runs vECU code; HIL tests hardware",
+        "SiL tests hardware; HIL runs PC models",
+        "SiL requires FIU relays; HIL skips sensors",
+        "SiL runs target MCU; HIL skips wiring"
       ],
       "ans": 0,
-      "exp": "SIL (Software-in-the-Loop, e.g., dSPACE VEOS) tests virtual ECU code on a PC; HIL (e.g., dSPACE SCALEXIO) tests the physical ECU wired to simulated sensors/buses."
+      "exp": "SiL (Software-in-the-Loop, e.g., dSPACE VEOS) tests virtual ECU code on a PC; HIL (e.g., dSPACE SCALEXIO) tests the physical ECU wired to simulated sensors and buses."
     },
     {
       "topic": "Formats & Tooling",
       "q": "In dSPACE tools, which one runs Python-based automated tests?",
       "options": [
-        "AutomationDesk",
-        "Photoshop",
-        "Wireshark",
-        "TargetLink"
+        "ControlDesk",
+        "TargetLink",
+        "SystemDesk",
+        "AutomationDesk"
       ],
-      "ans": 0,
-      "exp": "dSPACE AutomationDesk automates SIL/HIL regression tests in Python; ControlDesk handles interactive signal monitoring and `.mf4` logs."
+      "ans": 3,
+      "exp": "dSPACE AutomationDesk automates SiL/HIL regression tests in Python; ControlDesk handles interactive signal monitoring and `.mf4` logs."
     },
     {
       "topic": "Crypto / AUTOSAR",
       "q": "In Classic AUTOSAR, which module routes crypto requests from CSM to either software crypto or an HSM driver?",
       "options": [
         "CanIf",
-        "CryIf (Crypto Interface)",
-        "Dem",
-        "RTE"
+        "EthIf",
+        "CryIf",
+        "MemIf"
       ],
-      "ans": 1,
-      "exp": "The Classic AUTOSAR crypto path is Application/SecOC/Dcm → **CSM** → **CryIf** → **Crypto Driver (SW or HSM)**."
+      "ans": 2,
+      "exp": "The Classic AUTOSAR crypto path is Application/SecOC/Dcm -> CSM -> CryIf -> Crypto Driver (SW or HSM)."
     },
     {
       "topic": "Crypto / AUTOSAR",
       "q": "What is the role of AUTOSAR IdsM (Intrusion Detection System Manager)?",
       "options": [
-        "Control windshield wipers",
-        "Collect and filter security events (SEv) on ECUs to forward alerts toward a VSOC",
-        "Replace the bootloader",
-        "Generate `.dbc` files"
+        "Routes diagnostic sessions over Ethernet",
+        "Filters ECU security events for VSOC",
+        "Generates DBC signal scaling databases",
+        "Manages flash bootloader sector erases"
       ],
       "ans": 1,
       "exp": "IdsM collects security events (failed SecurityAccess, bad SecOC MACs) and sends qualified alerts (QSEv) to an IdsR / VSOC for R155 monitoring."
@@ -789,48 +789,48 @@ export const ACL_DATA = {
       "topic": "Crypto / AUTOSAR",
       "q": "Which statement correctly contrasts Classic AUTOSAR vs Adaptive AUTOSAR?",
       "options": [
-        "Classic uses C++ on Linux; Adaptive uses C on bare metal",
-        "Classic targets static real-time MCUs in C; Adaptive targets POSIX SoCs (Linux/QNX) in C++ with dynamic services",
-        "Adaptive has no cybersecurity features",
-        "Both require Python"
+        "Classic uses C on MCUs; Adaptive POSIX C++",
+        "Classic uses C++ Linux; Adaptive C RTOS",
+        "Classic uses dynamic RPC; Adaptive static builds",
+        "Classic skips CAN; Adaptive skips Auto Ethernet"
       ],
-      "ans": 1,
-      "exp": "Classic runs statically on RTOS/MCUs in C (hard real-time); Adaptive runs dynamically on POSIX OSes in C++ for SDV central compute/ADAS."
+      "ans": 0,
+      "exp": "Classic runs statically on RTOS/MCUs in C (hard real-time); Adaptive runs dynamically on POSIX OSes in C++ for SDV central compute and ADAS."
     },
     {
       "topic": "Embedded C",
       "q": "Why do many safety-critical Embedded C++ automotive builds disable exceptions and RTTI (`-fno-exceptions -fno-rtti`)?",
       "options": [
-        "C++ lacks integers",
-        "To preserve deterministic execution time, smaller ROM footprint, and predictable memory usage",
-        "Because CAN doesn't allow classes",
-        "To enable buffer overflows"
+        "Avoids integer overflow inside CAN structs",
+        "Replaces static stack frames with heap",
+        "Allows dynamic class loading on boot",
+        "Keeps timing predictable and ROM small"
       ],
-      "ans": 1,
-      "exp": "Exceptions and RTTI add binary overhead and non-deterministic unwind paths, so real-time ECU projects often rely on return codes/`enum class` instead."
+      "ans": 3,
+      "exp": "Exceptions and RTTI add binary overhead and non-deterministic unwind paths, so real-time ECU projects often rely on return codes or `enum class` instead."
     },
     {
       "topic": "Embedded C",
       "q": "In C++ for ECUs, why is `std::array<uint8_t, 8>` preferred over a raw C array?",
       "options": [
-        "It allocates on the heap",
-        "It carries fixed size safely with zero heap overhead and prevents silent pointer decay",
-        "It encrypts CAN payloads automatically",
-        "It disables bounds warnings"
+        "Allocates bytes dynamically on heap",
+        "Automatically encrypts packed CAN payloads",
+        "Keeps fixed size without pointer decay",
+        "Bypasses compiler bounds checks cleanly"
       ],
-      "ans": 1,
-      "exp": "`std::array` has zero runtime memory overhead, stays on the stack/Flash, and exposes `.size()` cleanly without decaying to a raw pointer."
+      "ans": 2,
+      "exp": "`std::array` has zero runtime memory overhead, stays on the stack or Flash, and exposes `.size()` cleanly without decaying to a raw pointer."
     },
     {
       "topic": "Pentesting / Hardware",
       "q": "Which hardware debug interface allows full Flash/key extraction if readout protection (RDP) is NOT locked down?",
       "options": [
-        "JTAG / SWD",
-        "HDMI",
-        "USB audio",
-        "CAN termination resistor"
+        "CAN_L bus pin",
+        "JTAG/SWD port",
+        "LIN sleep pin",
+        "UART TX pad"
       ],
-      "ans": 0,
+      "ans": 1,
       "exp": "Leaving JTAG or SWD unlocked on production MCUs allows attackers to halt the CPU, dump Flash, and extract secrets."
     },
     {
@@ -838,105 +838,105 @@ export const ACL_DATA = {
       "q": "In Python, which library parses `.dbc` files to encode and decode CAN signals by name?",
       "options": [
         "cantools",
-        "matplotlib",
-        "flask",
-        "pillow"
+        "udsoncan",
+        "scapy",
+        "pyserial"
       ],
       "ans": 0,
-      "exp": "`cantools` parses `.dbc`/`.arxml` databases and pairs cleanly with `python-can` to decode live `candump`/SocketCAN frames."
+      "exp": "`cantools` parses `.dbc`/`.arxml` databases and pairs cleanly with `python-can` to decode live `candump` and SocketCAN frames."
     },
     {
       "topic": "HIL / Testing",
       "q": "What is the main job of a Fault Injection Unit (FIU) inside a Real-Time HIL rig?",
       "options": [
-        "Speed up the CAN baud rate",
-        "Electrically inject faults like open-circuit, short-to-GND, and short-to-VBAT on ECU pins",
-        "Compile Simulink models into C",
-        "Sign OTA firmware packages"
+        "Compiles Simulink plant models into C",
+        "Logs high-speed XCP RAM measurements",
+        "Signs OTA firmware update packages",
+        "Injects open and short pin faults"
       ],
-      "ans": 1,
+      "ans": 3,
       "exp": "An FIU switches relays between the real ECU harness and the HIL load board to test how the ECU detects and recovers from electrical wiring faults."
     },
     {
       "topic": "HIL / Testing",
       "q": "What does an FMU (Functional Mock-up Unit) package under the FMI standard?",
       "options": [
-        "A compressed DBC file",
-        "A portable simulation model or virtual ECU that runs across tools like VEOS and Simulink",
-        "A hardware CAN transceiver chip",
-        "A UDS DTC status mask"
+        "Compiled CANoe CAPL regression test logs",
+        "Compressed DBC and LDF bus maps",
+        "Portable simulation model or virtual ECU",
+        "Encrypted UDS DTC fault status tables"
       ],
-      "ans": 1,
+      "ans": 2,
       "exp": "FMI lets OEMs and suppliers swap plant models and virtual ECUs as `.fmu` archives without locking everyone to one vendor."
     },
     {
       "topic": "HIL / Testing",
       "q": "In dSPACE VEOS, what type of testing do you run?",
       "options": [
-        "Software-in-the-Loop (SiL) with virtual ECUs on a PC, no physical ECU hardware needed",
-        "Mechanical crash testing",
-        "PCB soldering checks",
-        "Paint thickness testing"
+        "Processor-in-the-Loop on target MCU boards",
+        "Software-in-the-Loop using virtual ECU builds",
+        "Hardware-in-the-Loop with live FIU relays",
+        "End-of-Line flashing on factory rigs"
       ],
-      "ans": 0,
+      "ans": 1,
       "exp": "VEOS executes virtual ECUs (vECUs) and bus/plant models on Windows or Linux so teams catch bugs early before physical HIL benches exist."
     },
     {
       "topic": "HIL / Testing",
       "q": "In Vector CANoe CAPL, what does `testWaitForMessage(0x244, 500)` return when frame 0x244 arrives within 500 ms?",
       "options": [
-        "0",
         "1",
+        "0",
         "0x244",
         "500"
       ],
-      "ans": 1,
+      "ans": 0,
       "exp": "`testWaitForMessage` returns `1` if the message occurred within the timeout and `0` if it timed out."
     },
     {
       "topic": "HIL / Testing",
       "q": "In CAPL, which function reads the Negative Response Code (NRC) after a diagnostic request fails?",
       "options": [
-        "`diagGetLastResponseCode(req)`",
-        "`output(req)`",
-        "`setTimer(req)`",
-        "`canDump(req)`"
+        "testWaitForDiagResponse(req)",
+        "diagSendRequest(req)",
+        "diagGetLastResponse(req)",
+        "diagGetLastResponseCode(req)"
       ],
-      "ans": 0,
+      "ans": 3,
       "exp": "`diagGetLastResponseCode(req)` returns the NRC byte (such as `0x35`, `0x36`, `0x37`, or `0x7F`) on a negative UDS response."
     },
     {
       "topic": "HIL / Testing",
       "q": "Why should a `pytest` HIL test always clear FIU faults inside a `finally` block or `yield` fixture?",
       "options": [
-        "To make Python syntax faster",
-        "So a failed assertion never leaves a real short-to-GND or over-voltage latched for the next test",
-        "Because `pytest` deletes files otherwise",
-        "To disable CAN arbitration"
+        "Skips slow DBC file reloading steps",
+        "Flushes queued CAN FD frames automatically",
+        "Prevents shorted relays affecting later tests",
+        "Forces pytest to emit JUnit XML"
       ],
-      "ans": 1,
+      "ans": 2,
       "exp": "Teardown guarantees the rig returns to a safe nominal state even when an assertion fails mid-test."
     },
     {
       "topic": "HIL / Testing",
       "q": "Which `pytest` flag exports machine-readable test verdicts for Jenkins or GitHub Actions?",
       "options": [
-        "`--junitxml=report.xml`",
-        "`--no-header`",
-        "`--cache-clear`",
-        "`--collect-only`"
+        "--capture=tee-sys",
+        "--junitxml=out.xml",
+        "--ignore-glob=*.log",
+        "--rootdir=src/tests"
       ],
-      "ans": 0,
+      "ans": 1,
       "exp": "`--junitxml=report.xml` generates standard JUnit XML reports that CI tools display with pass/fail history."
     },
     {
       "topic": "HIL / Testing",
       "q": "Which `python-can` arguments enable CAN FD with a faster 2 Mbps data phase?",
       "options": [
-        "`fd=True, bitrate=500000, data_bitrate=2000000`",
-        "`extended=True, baud=64`",
-        "`mode='fast', crc=0`",
-        "`brs_off=True`"
+        "fd=True, bitrate=500000, data_bitrate=2000000",
+        "is_fd=True, baud=500000, speed=2000000",
+        "can_fd=True, nominal=500000, fast=2000000",
+        "brs=True, rate=500000, data_rate=2000000"
       ],
       "ans": 0,
       "exp": "Passing `fd=True` with both `bitrate` and `data_bitrate` configures CAN FD, and `is_fd=True, bitrate_switch=True` sends BRS frames."
@@ -945,72 +945,72 @@ export const ACL_DATA = {
       "topic": "HIL / Testing",
       "q": "Which ASPICE process specifically validates integrated software against software requirements (often on HIL/SiL benches)?",
       "options": [
-        "SWE.6 (Software Qualification Test)",
         "MAN.3 (Project Management)",
         "SUP.9 (Problem Resolution)",
-        "SYS.1 (Stakeholder Requirements)"
+        "SYS.1 (Stakeholder Requirements)",
+        "SWE.6 (Qualification Test)"
       ],
-      "ans": 0,
+      "ans": 3,
       "exp": "SWE.4 is unit verification, SWE.5 is software integration test, and SWE.6 is software qualification test against SWE.1 requirements."
     },
     {
       "topic": "HIL / Testing",
       "q": "What is XCP (Universal Measurement and Calibration Protocol) used for during ECU testing?",
       "options": [
-        "Replacing OBD-II connectors",
-        "Reading internal ECU RAM variables and flashing/tuning calibration values in real time",
-        "Encrypting TLS certificates",
-        "Drawing schematic diagrams"
+        "Filtering incoming CAN FD frames",
+        "Automating FIU relay fault matrices",
+        "Reading RAM and tuning calibrations",
+        "Signing Secure Boot firmware images"
       ],
-      "ans": 1,
+      "ans": 2,
       "exp": "XCP (often paired with an `.a2l` description file) lets ControlDesk or INCA observe internal variables without adding extra CAN signals."
     },
     {
       "topic": "HIL / Testing",
       "q": "What is the purpose of AUTOSAR E2E alive counter + CRC checks in cyclic CAN messages?",
       "options": [
-        "Compress payloads to save bandwidth",
-        "Detect frozen, lost, duplicated, or corrupted safety signals on the bus",
-        "Bypass SecurityAccess",
-        "Replace DBC scaling"
+        "Compresses cyclic frames to 4 bytes",
+        "Catches frozen, lost, or corrupted frames",
+        "Unlocks SecurityAccess inside Extended session",
+        "Replaces DBC scaling inside CANoe"
       ],
       "ans": 1,
-      "exp": "The rolling alive counter catches stuck/dropped frames while CRC catches bit flips, allowing the ECU to enter a safe fallback."
+      "exp": "The rolling alive counter catches stuck or dropped frames while CRC catches bit flips, allowing the ECU to enter a safe fallback."
     },
     {
       "topic": "HIL / Testing",
       "q": "What does a virtual ECU Level 3 (L3) typically include compared to Level 1 (L1)?",
       "options": [
-        "Only a Simulink plot",
-        "Application code plus Basic Software (BSW) such as COM/Dcm/OS compiled for a PC",
-        "A physical wiring harness",
-        "Only the CAN cable"
+        "Application code, BSW, and simulated OS",
+        "Application math SWCs without COM stack",
+        "Target MCU instruction-set timing simulator",
+        "Physical ECU PCB with transceiver chips"
       ],
-      "ans": 1,
-      "exp": "L1 simulates application SWCs only; L3 adds AUTOSAR BSW and simulated OS so you can test UDS/CAN stacks on VEOS."
+      "ans": 0,
+      "exp": "L1 simulates application SWCs only; L3 adds AUTOSAR BSW and simulated OS so you can test UDS and CAN stacks on VEOS."
     },
     {
       "topic": "HIL / Testing",
       "q": "When a HIL test fails intermittently, what is the FIRST artifact an experienced HIL engineer attaches to the bug ticket?",
       "options": [
-        "A screenshot of their desktop wallpaper",
-        "Timestamped `.blf` / `.mf4` bus trace, SW version, DBC revision, and exact pass/fail step log",
-        "Only the text 'it failed'",
-        "A new Jira board"
+        "Raw .dbc file without test timestamps",
+        "Full Simulink plant model source archive",
+        "Latest CI build server console banner",
+        "Timestamped bus trace and SW version"
       ],
-      "ans": 1,
+      "ans": 3,
       "exp": "Developers can only reproduce intermittent ECU bugs with exact timestamps, SW/DBC versions, stimulus sequence, and raw trace logs."
     },
     {
       "topic": "HIL / Testing",
       "q": "What is a common test-engineering difference between `.blf` and `.mf4` log files?",
       "options": [
-        "`.blf` is Vector's compact binary bus trace; `.mf4` (ASAM MDF4) stores high-rate multi-bus, analog, and measurement data",
-        "`.blf` is a PDF report",
-        "`.mf4` only works on phones",
-        "They store source code"
+        ".blf stores analog; .mf4 stores text",
+        ".blf stores code; .mf4 stores DBC",
+        ".blf stores bus; .mf4 stores measurements",
+        ".blf stores XML; .mf4 stores symbols"
       ],
-      "ans": 0,
+      "ans": 2,
       "exp": "CANoe writes `.blf` (or text `.asc`), while dSPACE ControlDesk and ETAS INCA typically record high-rate signals in `.mf4`."
     },
     {
@@ -1018,9 +1018,9 @@ export const ACL_DATA = {
       "q": "When a powered-off CAN bus is healthy, what resistance should a multimeter read between CAN_H and CAN_L?",
       "options": [
         "0 ohms (short circuit)",
-        "About 60 ohms (two 120-ohm termination resistors in parallel)",
-        "10,000 ohms",
-        "Open circuit (infinite)"
+        "60 ohms (parallel 120s)",
+        "120 ohms (single end)",
+        "1000 ohms (open stub)"
       ],
       "ans": 1,
       "exp": "High-speed CAN puts a 120-ohm resistor at each end of the trunk. In parallel they measure about 60 ohms. Reading 120 ohms usually means one end is missing or unplugged."
@@ -1029,46 +1029,46 @@ export const ACL_DATA = {
       "topic": "HIL / Testing",
       "q": "Why can calling bare `bus.recv(timeout=0.5)` once in a `python-can` UDS test flake on a real vehicle bench?",
       "options": [
-        "Python deletes the message",
-        "Cyclic traffic (like 0x244 or 0x180) can arrive first, so the test reads the wrong arbitration ID instead of 0x7E8",
-        "SocketCAN disables 0x7E8",
-        "UDS uses UDP port 80"
+        "Cyclic frames can arrive before 0x7E8",
+        "SocketCAN drops all 0x7E8 response frames",
+        "Python truncates payloads longer than 4B",
+        "CAN FD disables recv timeout values"
       ],
-      "ans": 1,
+      "ans": 0,
       "exp": "Always filter by `arbitration_id == 0x7E8` (in a deadline loop or via `can_filters`) so background rest-bus frames do not hijack the read."
     },
     {
       "topic": "HIL / Testing",
       "q": "In UDS `19 02 FF`, what does a DTC status byte of `0x28` indicate after traffic recovers from a CAN timeout?",
       "options": [
-        "DTC never existed",
-        "Confirmed (`0x08`) and testFailedSinceLastClear (`0x20`), with active `testFailed` (`0x01`) cleared",
-        "ECU is currently resetting",
-        "SecurityAccess unlocked"
+        "Active fault pending without NVM entry",
+        "Test never executed since last clear",
+        "Warning indicator active while ECU resets",
+        "Confirmed and healed since last clear"
       ],
-      "ans": 1,
+      "ans": 3,
       "exp": "ISO 14229 status bits: `0x01` is active failure, `0x08` is confirmed in NVM, and `0x20` means failed since last clear. `0x28` (`0x20 | 0x08`) means the fault happened, was stored, and is now healed."
     },
     {
       "topic": "HIL / Testing",
       "q": "What happens during a real-time task overrun on a dSPACE SCALEXIO bench?",
       "options": [
-        "The plant model finishes faster than expected",
-        "One simulation step takes longer than the fixed sample time (for example >1 ms), so determinism breaks",
-        "CAN switches to 100 kbps automatically",
-        "The `.dbc` file rewrites itself"
+        "CAN baud rate drops to 100k",
+        "Model finishes early and sleeps longer",
+        "Step misses deadline and breaks determinism",
+        "FIU relays open on KL30 rail"
       ],
-      "ans": 1,
-      "exp": "If the CPU misses its step deadline, actuator/bus outputs drift late and timing assertions become untrustworthy. Engineers simplify model math or widen the step size to fix it."
+      "ans": 2,
+      "exp": "If the CPU misses its step deadline, actuator and bus outputs drift late and timing assertions become untrustworthy. Engineers simplify model math or widen the step size to fix it."
     },
     {
       "topic": "HIL / Testing",
       "q": "What is the practical difference between open-loop and closed-loop HIL testing?",
       "options": [
-        "Open-loop only runs on Wi-Fi",
-        "Open-loop sends fixed inputs without reacting to ECU outputs; closed-loop feeds ECU actuator commands back into the plant model",
-        "Closed-loop skips power supplies",
-        "They behave identically"
+        "Closed-loop skips power supply voltage checks",
+        "Closed-loop feeds ECU outputs into plant",
+        "Open-loop requires real ECU wiring harnesses",
+        "Open-loop updates plant velocity every step"
       ],
       "ans": 1,
       "exp": "Closed-loop testing lets a brake or torque command actually change wheel speed inside the plant model, catching feedback and oscillation bugs."
@@ -1077,10 +1077,10 @@ export const ACL_DATA = {
       "topic": "HIL / Testing",
       "q": "Which `pytest` feature runs the same UDS negative test across five invalid DIDs without copy-pasting five functions?",
       "options": [
-        "`@pytest.mark.parametrize`",
-        "`pytest --collect-only`",
-        "`time.sleep()`",
-        "`os.fork()`"
+        "@pytest.mark.parametrize",
+        "@pytest.mark.skipif",
+        "@pytest.mark.xfail",
+        "@pytest.fixture(autouse=True)"
       ],
       "ans": 0,
       "exp": "`@pytest.mark.parametrize` generates one independent pass/fail case per input tuple, so one bad DID does not stop the rest from running."
@@ -1131,6 +1131,13 @@ export const ACL_DATA = {
         "What is a real-time task overrun on SCALEXIO, and how do you respond?",
         "Walk through the bench checks you run before filing a failing HIL bug on the ECU."
       ],
+      "checkAnswers": [
+        "MIL runs math models only, SiL runs compiled virtual ECUs on a PC, PiL runs compiled code on a target MCU eval board, and HIL wires the real ECU to a real-time rig with FIU relays.",
+        "Expect about 60 ohms (two 120-ohm termination resistors in parallel). Reading 120 ohms usually means one end of the CAN trunk is missing or unplugged.",
+        "A task overrun happens when one model step runs longer than its fixed tick (for example 1.3 ms inside 1.0 ms). Simplify model blocks, move fast loops to FPGA, or widen the step time.",
+        "Check KL30/KL15 power, clear stuck FIU relays, confirm 60-ohm bus health and bitrate, verify DBC/CDD match the flashed SW, confirm rest-bus frames run, and save a timestamped `.blf`/`.mf4` trace."
+      ],
+      "oneWin": "Write a 5-line note in your `UDS_HIL_ECU_SIMULATOR` README explaining why it sits at SiL/virtual diagnostic bench rather than physical HIL.",
       "deepLinks": [
         {
           "label": "dSPACE official site",
@@ -1191,6 +1198,12 @@ export const ACL_DATA = {
         "Name three bug classes physical HIL catches that VEOS (SiL) misses.",
         "What is the difference between Co-Simulation and Model Exchange FMUs?"
       ],
+      "checkAnswers": [
+        "Level 3 (L3), because it includes AUTOSAR BSW modules (`COM`, `Dcm`, `Dem`) and a simulated OS alongside the application SWCs.",
+        "Interrupt/DMA timing and stack overflows on the real MCU, physical CAN transceiver/60-ohm/EMC issues, and real KL30 brown-out or FIU short-to-GND electrical behavior.",
+        "Co-Simulation FMUs bundle their own solver step and exchange inputs/outputs each tick; Model Exchange FMUs export raw equations so the host tool runs the solver."
+      ],
+      "oneWin": "Practice a 30-second spoken answer contrasting VEOS nightly CI runs with overnight SCALEXIO HIL runs.",
       "deepLinks": [
         {
           "label": "FMI Standard official site",
@@ -1233,6 +1246,12 @@ export const ACL_DATA = {
         "Why use a `gMute244` flag inside `on timer` instead of blocking with `while(1)`?",
         "How do you verify NRC `0x37` cleanly in a CAPL diagnostic testcase?"
       ],
+      "checkAnswers": [
+        "It returns `1` if the frame arrived within `timeoutMs`, and `0` if it timed out. Always check `== 1` before calling `testStepPass`.",
+        "CAPL is single-threaded and event-driven; a blocking `while(1)` freezes the entire measurement. Flipping a flag skips `output()` cleanly while timers keep ticking.",
+        "Send the request, confirm `testWaitForDiagResponse(req, 500) == 1`, then check `diagGetLastResponseCode(req) == 0x37` before logging pass/fail."
+      ],
+      "oneWin": "Open the CAPL & Test Lab, toggle Inject Fault on 3 scenarios, and export one Markdown test report to review.",
       "deepLinks": [
         {
           "label": "Vector E-Learning",
@@ -1278,6 +1297,13 @@ export const ACL_DATA = {
         "How does `@pytest.mark.parametrize` improve negative UDS testing?",
         "Which `pytest` flag exports XML reports for Jenkins or GitHub Actions?"
       ],
+      "checkAnswers": [
+        "Background rest-bus frames (like `0x244` or `0x180`) can arrive before `0x7E8`, so an unfiltered `recv()` returns the wrong arbitration ID.",
+        "If an assertion raises mid-test, `finally` still runs and resets FIU relays, KL30 supply, or CAN bus handles so later tests start from a safe state.",
+        "It generates one independent pass/fail test case per input value, so one failing DID does not stop the rest of the negative matrix from running.",
+        "Use `--junitxml=report.xml` to emit standard JUnit XML verdicts that CI tools parse directly."
+      ],
+      "oneWin": "Add `recv_id` plus one `@pytest.mark.parametrize` DID test to `UDS_HIL_ECU_SIMULATOR` and run `pytest -v --junitxml=hil_report.xml`.",
       "deepLinks": [
         {
           "label": "python-can docs",
@@ -1339,6 +1365,12 @@ export const ACL_DATA = {
         "Why do you need `volatile` for a flag shared between an interrupt and `main()`?",
         "How do you check `offset + len <= buf_size` without integer overflow?"
       ],
+      "checkAnswers": [
+        "`const int *p` lets you repoint `p` but not change `*p`; `int * const p` locks the address inside `p` while letting you change `*p`.",
+        "Without `volatile`, the compiler can cache the flag in a CPU register because it never sees the ISR modify it, turning a wait loop into a hang.",
+        "Check `offset <= buf_size && len <= buf_size - offset` so the addition never wraps around past the maximum integer value."
+      ],
+      "oneWin": "Read all 4 Embedded C entries in Spot Bug and explain each fix out loud without clicking Reveal Bug.",
       "deepLinks": [
         {
           "label": "Beej's Guide to C Programming",
@@ -1383,6 +1415,12 @@ export const ACL_DATA = {
         "What is RAII in simple terms, and what bug does it prevent?",
         "How is `std::array` different from `std::vector` in how it uses memory?"
       ],
+      "checkAnswers": [
+        "Exceptions and RTTI bloat ROM/flash footprint and create non-deterministic stack-unwind paths that hurt real-time predictability.",
+        "Resource Acquisition Is Initialization binds cleanup to an object's scope destructor, preventing leaked sockets, mutex locks, or open CAN handles on early returns.",
+        "`std::array` stores a fixed count on the stack or static memory with zero heap allocation; `std::vector` dynamically allocates and resizes on the heap."
+      ],
+      "oneWin": "Rewrite one fixed-size C buffer helper as `std::array<uint8_t, 8>` and `enum class` NRCs on paper or in a scratch file.",
       "deepLinks": [
         {
           "label": "LearnCpp.com",
@@ -1481,6 +1519,12 @@ export const ACL_DATA = {
         "Why does LIN not need arbitration like CAN?",
         "Which port does DoIP use by default, and which port is used with TLS?"
       ],
+      "checkAnswers": [
+        "BRS (Bit Rate Switch) accelerates the data phase after arbitration. DLC 12=24, 13=32, 14=48, and 15=64 bytes.",
+        "LIN uses one master node polling slaves on a fixed schedule table, so only one node is allowed to transmit at a time.",
+        "Default unencrypted DoIP uses TCP/UDP port `13400`; DoIP over TLS uses port `3496`."
+      ],
+      "oneWin": "Decode `244#0000177000000000` and `7E8#101462F19057415A` in the CAN Decoder tab without checking the cheat-sheet.",
       "deepLinks": [
         {
           "label": "Linux Kernel SocketCAN docs",
@@ -1589,6 +1633,12 @@ export const ACL_DATA = {
         "What useful info does an `.odx` or `.pdx` file give a tester?",
         "In a DBC `SG_` line, what do `@0+` and `@1-` mean?"
       ],
+      "checkAnswers": [
+        "`.hex` and `.s19` store ASCII lines containing explicit memory addresses and line checksums; `.bin` is raw contiguous bytes with no address header.",
+        "It lists supported UDS services, DIDs, routines, DTC definitions, session requirements, and expected NRCs for automated tests and scoping.",
+        "`@0+` means Motorola (Big Endian) unsigned; `@1-` means Intel (Little Endian) signed."
+      ],
+      "oneWin": "Work through all 3 `dbcSamples` in the CAN Decoder and verify both Big Endian and Little Endian math by hand.",
       "deepLinks": [
         {
           "label": "CSS Electronics DBC intro",
@@ -1632,6 +1682,12 @@ export const ACL_DATA = {
         "How does IdsM support UNECE R155 monitoring?",
         "When does a carmaker pick Adaptive AUTOSAR instead of Classic?"
       ],
+      "checkAnswers": [
+        "SecOC submits a MAC/verify job to CSM, CSM routes it via CryIf, and CryIf dispatches it to either a software crypto library or an HSM Crypto Driver.",
+        "IdsM collects onboard security events (failed `0x27`, invalid SecOC MACs), applies filters, and forwards qualified alerts (QSEv) to an IdsR or VSOC.",
+        "For POSIX SoCs (Linux/QNX) needing C++, dynamic service discovery over SOME/IP, high-bandwidth ADAS/central compute, or OTA management (UCM)."
+      ],
+      "oneWin": "Draw the 6-box Classic AUTOSAR stack from memory and circle `Dcm`, `Dem`, `CSM`, `CryIf`, `SecOC`, and `IdsM`.",
       "deepLinks": [
         {
           "label": "AUTOSAR official standards",
@@ -1703,6 +1759,12 @@ export const ACL_DATA = {
         "Why might a UDS fuzzer cause a Watchdog reboot?",
         "What is the wiring difference between SPI and I2C?"
       ],
+      "checkAnswers": [
+        "By enabling Readout Protection (RDP) fuses, disabling debug pins in production lifecycle state, or gating debug behind signed challenge-response authentication.",
+        "A malformed UDS frame can hang a parser, starve the main loop, or crash firmware so the watchdog timer stops being kicked and resets the MCU.",
+        "SPI uses 4 lines (`SCLK`, `MOSI`, `MISO`, plus one `CS` per slave) for faster full-duplex links; I2C shares 2 open-drain lines (`SDA`, `SCL`) with addressed devices."
+      ],
+      "oneWin": "Add one row to your own TARA table linking a debug interface or watchdog reset finding to a concrete HIL verification check.",
       "deepLinks": [
         {
           "label": "The Car Hacker's Handbook",
