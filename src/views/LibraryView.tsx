@@ -33,6 +33,7 @@ const CATEGORIES = [
 export function LibraryView() {
   const isWide = useMediaQuery("(min-width: 840px)");
   const [tab, setTab] = useState<string>("guides");
+  const [tabChanged, setTabChanged] = useState(false);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<string>("all");
   const [openChecks, setOpenChecks] = useState<Record<string, boolean>>({});
@@ -60,7 +61,14 @@ export function LibraryView() {
       </VStack>
 
       <HStack gap={3} wrap="wrap" align="center">
-        <SegmentedControl label="Library section" value={tab} onChange={setTab}>
+        <SegmentedControl
+          label="Library section"
+          value={tab}
+          onChange={(v) => {
+            if (v !== tab) setTabChanged(true);
+            setTab(v);
+          }}
+        >
           <SegmentedControlItem value="guides" label={`Guides (${ACL_DATA.guides.length})`} />
           <SegmentedControlItem value="books" label={`Books & Free (${ACL_DATA.books.length})`} />
         </SegmentedControl>
@@ -85,7 +93,8 @@ export function LibraryView() {
         )}
       </HStack>
 
-      {tab === "guides" ? (
+      <div key={tab} className={tabChanged ? "acl-view-enter" : undefined}>
+        {tab === "guides" ? (
         guides.length ? (
           <VStack gap={4}>
             {guides.map((g, idx) => (
@@ -136,8 +145,8 @@ export function LibraryView() {
                               }))}
                             />
                           ) : (
-                            <Card variant="muted" padding={3}>
-                              <List density="compact" edge="padded">
+                            <Card variant="muted" padding={4}>
+                              <List density="compact" edge="flush">
                                 {s.table.rows.map((row, ri) => (
                                   <ListItem
                                     key={ri}
@@ -175,38 +184,40 @@ export function LibraryView() {
                           <Text type="label" color="accent">
                             Check yourself (answer out loud before revealing)
                           </Text>
-                          {g.questions.map((qq, qi) => {
-                            const key = `${g.id}-${qi}`;
-                            const isOpen = Boolean(openChecks[key]);
-                            const answer = g.checkAnswers?.[qi];
-                            return (
-                              <VStack key={key} gap={2}>
-                                <HStack justify="between" align="start" gap={3} wrap="wrap">
-                                  <div style={{ flex: 1, minWidth: 200 }}>
-                                    <Text as="p" display="block">
-                                      <Text color="secondary">{qi + 1}. </Text>
-                                      <RichText text={qq} inline />
-                                    </Text>
-                                  </div>
-                                  {answer && (
-                                    <Button
-                                      label={isOpen ? "Hide answer" : "Show answer"}
-                                      variant="secondary"
-                                      size="sm"
-                                      onClick={() => setOpenChecks((prev) => ({ ...prev, [key]: !isOpen }))}
-                                    />
+                          <VStack gap={4}>
+                            {g.questions.map((qq, qi) => {
+                              const key = `${g.id}-${qi}`;
+                              const isOpen = Boolean(openChecks[key]);
+                              const answer = g.checkAnswers?.[qi];
+                              return (
+                                <VStack key={key} gap={2}>
+                                  <HStack justify="between" align="start" gap={3} wrap="wrap">
+                                    <div style={{ flex: 1, minWidth: 200 }}>
+                                      <Text as="p" display="block">
+                                        <Text color="secondary">{qi + 1}. </Text>
+                                        <RichText text={qq} inline />
+                                      </Text>
+                                    </div>
+                                    {answer && (
+                                      <Button
+                                        label={isOpen ? "Hide answer" : "Show answer"}
+                                        variant="secondary"
+                                        size="sm"
+                                        onClick={() => setOpenChecks((prev) => ({ ...prev, [key]: !isOpen }))}
+                                      />
+                                    )}
+                                  </HStack>
+                                  {isOpen && answer && (
+                                    <div className="acl-reveal">
+                                      <Text type="supporting" color="secondary" as="p" display="block">
+                                        <RichText text={answer} inline />
+                                      </Text>
+                                    </div>
                                   )}
-                                </HStack>
-                                {isOpen && answer && (
-                                  <div className="acl-reveal">
-                                    <Text type="supporting" color="secondary" as="p" display="block">
-                                      <RichText text={answer} inline />
-                                    </Text>
-                                  </div>
-                                )}
-                              </VStack>
-                            );
-                          })}
+                                </VStack>
+                              );
+                            })}
+                          </VStack>
                         </VStack>
                       </Card>
                     )}
@@ -223,7 +234,7 @@ export function LibraryView() {
                         <Text type="label" color="secondary">
                           Learn directly (1 click, in order)
                         </Text>
-                        <VStack gap={2}>
+                        <VStack gap={3}>
                           {g.deepLinks
                             .filter((l) => safeUrl(l.url))
                             .map((l, li) => (
@@ -296,6 +307,7 @@ export function LibraryView() {
       ) : (
         <EmptyState title="No books or resources match your search" isCompact />
       )}
+      </div>
     </VStack>
   );
 }

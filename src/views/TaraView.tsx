@@ -175,7 +175,7 @@ export function TaraView({ rows, onSaveRows, onToast }: TaraProps) {
           </VStack>
         </Card>
 
-        <Card padding={5} elevation="low">
+        <Card padding={isWide ? 5 : 4} elevation="low">
           <VStack gap={4}>
             <VStack gap={1}>
               <Heading level={2}>Risk Matrix</Heading>
@@ -183,7 +183,7 @@ export function TaraView({ rows, onSaveRows, onToast }: TaraProps) {
                 Impact x Feasibility mapped to Risk levels R1 to R5.
               </Text>
             </VStack>
-            <div style={{ overflowX: "auto" }}>
+            <div style={{ overflowX: "auto", overscrollBehaviorX: "contain" }}>
               <Grid columns={5} gap={isWide ? 2 : 1} align="center">
                 <Text type="code" color="secondary"> </Text>
                 {["F1", "F2", "F3", "F4"].map((f) => (
@@ -200,7 +200,7 @@ export function TaraView({ rows, onSaveRows, onToast }: TaraProps) {
                     const c = counts[`${imp}-${f}`] || 0;
                     const cardVar = rv <= 1 ? "green" : rv <= 3 ? "yellow" : rv === 4 ? "orange" : "red";
                     return (
-                      <Card key={`${imp}-${f}`} variant={cardVar} padding={isWide ? 2 : 1} minHeight={isWide ? 64 : 52}>
+                      <Card key={`${imp}-${f}`} variant={cardVar} padding={2} minHeight={isWide ? 64 : 52}>
                         <VStack align="center" justify="center" height="100%" gap={1}>
                           <Text weight="semibold" hasTabularNumbers>
                             {c > 0 ? String(c) : "\u00A0"}
@@ -227,7 +227,7 @@ export function TaraView({ rows, onSaveRows, onToast }: TaraProps) {
 
       <VStack gap={3}>
         <Heading level={2}>Register ({rows.length})</Heading>
-        <Card padding={isWide ? 5 : 3} elevation="low">
+        <Card padding={isWide ? 5 : 4} elevation="low">
           {!rows.length ? (
             <EmptyState
               title="No threats registered"
@@ -307,7 +307,7 @@ export function TaraView({ rows, onSaveRows, onToast }: TaraProps) {
               ]}
             />
           ) : (
-            <List density="balanced" edge="padded">
+            <List density="balanced" edge="flush">
               {rows.map((r) => {
                 const rv = calcRisk(r.impact, r.feasibility);
                 return (
@@ -320,7 +320,7 @@ export function TaraView({ rows, onSaveRows, onToast }: TaraProps) {
                       </HStack>
                     }
                     description={
-                      <VStack gap={1}>
+                      <VStack gap={2}>
                         <Text type="supporting" color="secondary">
                           {r.property} | I:{r.impact} F:{r.feasibility} | {r.ref}
                         </Text>

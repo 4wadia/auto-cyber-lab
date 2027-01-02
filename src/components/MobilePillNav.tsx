@@ -53,6 +53,15 @@ export function MobilePillNav({ activeView, onNavigate }: MobilePillNavProps) {
 
   const activeIdx = MOBILE_TABS.findIndex((t) => t.id === activeView);
   const hasActive = activeIdx >= 0;
+  const didMountRef = useRef(false);
+  const suppressTimerRef = useRef<number | null>(null);
+
+  function clearSuppressTimer() {
+    if (suppressTimerRef.current !== null) {
+      window.clearTimeout(suppressTimerRef.current);
+      suppressTimerRef.current = null;
+    }
+  }
 
   function metrics() {
     const rect = trackRef.current?.getBoundingClientRect();
@@ -86,7 +95,7 @@ export function MobilePillNav({ activeView, onNavigate }: MobilePillNavProps) {
     const omega = (2 * Math.PI) / response;
     const stiffness = omega * omega;
     const c = 2 * damping * omega;
-    springRef.current.v = velPctPerSec;
+    springRef.current.v = Math.max(-2800, Math.min(2800, velPctPerSec));
     let lastT = performance.now();
     function step(now: number) {
       const dt = Math.min((now - lastT) / 1000, 0.032);
@@ -120,26 +129,47 @@ export function MobilePillNav({ activeView, onNavigate }: MobilePillNavProps) {
     return { pct: clampedPct, idx };
   }
 
-  // Keep resting thumb synced when activeView changes via Back/links/buttons
+  // Snap immediately on first mount; spring smoothly on subsequent view changes
   useEffect(() => {
+    const targetPct = Math.max(0, activeIdx) * 100;
+    if (!didMountRef.current) {
+      didMountRef.current = true;
+      applyThumbPct(targetPct);
+      return;
+    }
     if (!dragRef.current.active) {
-      springToPct(Math.max(0, activeIdx) * 100, 0, 1.0, 0.28);
+      springToPct(targetPct, 0, 1.0, 0.28);
     }
   }, [activeIdx]);
 
-  useEffect(() => stopSpring, []);
+  useEffect(() => {
+    return () => {
+      stopSpring();
+      clearSuppressTimer();
+    };
+  }, []);
 
   function handlePointerDown(e: PointerEvent<HTMLDivElement>) {
     // Ignore secondary touches mid-drag so switching fingers never makes the thumb jump
     if (dragRef.current.active) return;
     if (e.button !== 0 && e.pointerType === "mouse") return;
+    clearSuppressTimer();
+    suppressClickRef.current = false;
     stopSpring();
     const { left, tabW } = metrics();
-    const livePx = thumbRef.current ? new DOMMatrix(getComputedStyle(thumbRef.current).transform).m41 : 0;
-    const livePct = (livePx / tabW) * 100;
+    const pointerTab = Math.max(0, Math.min(MAX_IDX, Math.floor((e.clientX - left) / tabW)));
+    let livePct = pointerTab * 100;
+    let grabOffsetPct = 0;
+    if (hasActive) {
+      const transform = thumbRef.current ? getComputedStyle(thumbRef.current).transform : "none";
+      const livePx = transform && transform !== "none" ? new DOMMatrix(transform).m41 : 0;
+      livePct = (livePx / tabW) * 100;
+      const pointerPct = ((e.clientX - left) / tabW - 0.5) * 100;
+      grabOffsetPct = Math.max(-50, Math.min(50, pointerPct - livePct));
+    } else {
+      applyThumbPct(livePct);
+    }
     springRef.current.x = livePct;
-    const pointerPct = ((e.clientX - left) / tabW - 0.5) * 100;
-    const grabOffsetPct = Math.max(-50, Math.min(50, pointerPct - livePct));
     const now = performance.now();
     dragRef.current = {
       active: true,
@@ -150,9 +180,8 @@ export function MobilePillNav({ activeView, onNavigate }: MobilePillNavProps) {
       lastX: e.clientX,
       lastT: now,
       velocity: 0,
-      hoverIdx: activeIdx,
+      hoverIdx: hasActive ? activeIdx : pointerTab,
     };
-    suppressClickRef.current = false;
   }
 
   function handlePointerMove(e: PointerEvent<HTMLDivElement>) {
@@ -169,9 +198,12 @@ export function MobilePillNav({ activeView, onNavigate }: MobilePillNavProps) {
     }
 
     const now = performance.now();
-    const dt = Math.max(now - d.lastT, 8);
+    const elapsed = now - d.lastT;
+    const dt = Math.max(elapsed, 8);
     if (e.clientX !== d.lastX) {
-      d.velocity = ((e.clientX - d.lastX) / dt) * 1000;
+      const instant = ((e.clientX - d.lastX) / dt) * 1000;
+      const reversed = d.velocity !== 0 && Math.sign(instant) !== Math.sign(d.velocity);
+      d.velocity = elapsed > 40 || reversed ? instant : instant * 0.65 + d.velocity * 0.35;
       d.lastX = e.clientX;
       d.lastT = now;
     }
@@ -203,10 +235,21 @@ export function MobilePillNav({ activeView, onNavigate }: MobilePillNavProps) {
       return;
     }
 
+    // Suppress only the immediate synthetic click after drag; never swallow a later tap
     suppressClickRef.current = true;
+    clearSuppressTimer();
+    suppressTimerRef.current = window.setTimeout(() => {
+      suppressClickRef.current = false;
+      suppressTimerRef.current = null;
+    }, 80);
+
     const { left, tabW } = metrics();
     const offset = clientX - startX;
-    const flickedBack = velocity !== 0 && offset !== 0 && Math.sign(velocity) === -Math.sign(offset) && Math.abs(velocity) > 110;
+    const flickedBack =
+      velocity !== 0 &&
+      offset !== 0 &&
+      Math.sign(velocity) === -Math.sign(offset) &&
+      Math.abs(velocity) > 110;
     const projectedX = flickedBack
       ? startX - left
       : clientX - left - (grabOffsetPct / 100) * tabW + project(velocity, 0.99) * 0.35;
@@ -233,7 +276,7 @@ export function MobilePillNav({ activeView, onNavigate }: MobilePillNavProps) {
         bottom: "calc(env(safe-area-inset-bottom, 0px) + 12px)",
         transform: "translateX(-50%)",
         zIndex: 50,
-        width: "min(calc(100% - 24px), 400px)",
+        width: "min(calc(100% - 24px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)), 400px)",
       }}
     >
       <div
@@ -244,6 +287,7 @@ export function MobilePillNav({ activeView, onNavigate }: MobilePillNavProps) {
         onPointerMove={handlePointerMove}
         onPointerUp={(e) => finishDrag(e.pointerId, e.clientX, false)}
         onPointerCancel={(e) => finishDrag(e.pointerId, e.clientX, true)}
+        onLostPointerCapture={(e) => finishDrag(e.pointerId, e.clientX, true)}
         style={{
           position: "relative",
           display: "grid",
@@ -281,10 +325,12 @@ export function MobilePillNav({ activeView, onNavigate }: MobilePillNavProps) {
               key={tab.id}
               type="button"
               className="acl-pill-btn"
+              data-lit={isLit ? "true" : "false"}
               aria-current={isCurrent ? "page" : undefined}
               onClick={() => {
                 if (suppressClickRef.current) {
                   suppressClickRef.current = false;
+                  clearSuppressTimer();
                   return;
                 }
                 if (tab.id !== activeView) {
@@ -303,11 +349,8 @@ export function MobilePillNav({ activeView, onNavigate }: MobilePillNavProps) {
                 padding: 0,
                 border: 0,
                 borderRadius: "var(--radius-full, 999px)",
-                background: "transparent",
-                color: isLit ? "var(--color-on-accent)" : "var(--color-text-secondary)",
-                font: "inherit",
+                fontFamily: "inherit",
                 fontSize: 13,
-                fontWeight: isLit ? 600 : 500,
                 cursor: "pointer",
               }}
             >

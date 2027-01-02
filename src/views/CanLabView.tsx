@@ -176,7 +176,7 @@ export function CanLabView({ onToast }: { onToast: (msg: string) => void }) {
                             justifyContent: "center",
                             width: 22,
                             height: 24,
-                            borderRadius: 6,
+                            borderRadius: "var(--radius-inner)",
                             fontFamily: "var(--font-family-code)",
                             fontSize: 12,
                             fontWeight: val ? 600 : 400,

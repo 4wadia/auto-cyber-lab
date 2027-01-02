@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
 import { VStack } from "@astryxdesign/core/VStack";
 import { TextInput } from "@astryxdesign/core/TextInput";
@@ -53,9 +53,14 @@ export function CommandJumper({
   onSelect: (view: ViewId, scenarioId?: string) => void;
 }) {
   const [query, setQuery] = useState("");
+  const [activeIndex, setActiveIndex] = useState(0);
+  const listRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!isOpen) setQuery("");
+    if (!isOpen) {
+      setQuery("");
+      setActiveIndex(0);
+    }
   }, [isOpen]);
 
   const q = query.trim().toLowerCase();
@@ -63,37 +68,67 @@ export function CommandJumper({
     ? ALL_ITEMS.filter((it) => (it.label + " " + it.sub).toLowerCase().includes(q)).slice(0, 10)
     : ALL_ITEMS.slice(0, 10);
 
+  useEffect(() => {
+    setActiveIndex(0);
+  }, [q]);
+
+  useEffect(() => {
+    if (!isOpen || !hits.length) return;
+    const row = listRef.current?.querySelector<HTMLElement>(`[data-jumper-idx="${activeIndex}"]`);
+    row?.scrollIntoView({ block: "nearest" });
+  }, [activeIndex, isOpen, hits.length]);
+
+  function handleKeyDown(e: KeyboardEvent<HTMLInputElement>) {
+    if (!hits.length) return;
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setActiveIndex((idx) => (idx + 1) % hits.length);
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setActiveIndex((idx) => (idx - 1 + hits.length) % hits.length);
+    }
+  }
+
+  function pick(it: JumpItem | undefined) {
+    if (!it) return;
+    onSelect(it.view, it.scenarioId);
+    onOpenChange(false);
+  }
+
   return (
-    <Dialog isOpen={isOpen} onOpenChange={onOpenChange} width={520} purpose="form" padding={4}>
-      <VStack gap={3}>
+    <Dialog isOpen={isOpen} onOpenChange={onOpenChange} width={520} purpose="form" padding={5}>
+      <VStack gap={4}>
         <DialogHeader title="Jump to module or scenario (/)" onOpenChange={onOpenChange} />
         <TextInput
           label="Search views, HIL scenarios, or guides"
           isLabelHidden
+          hasAutoFocus
           placeholder="Type uds, capl, fiu, can, quiz, tara..."
           value={query}
           onChange={setQuery}
-          onEnter={() => {
-            if (hits[0]) {
-              onSelect(hits[0].view, hits[0].scenarioId);
-              onOpenChange(false);
-            }
-          }}
+          onKeyDown={handleKeyDown}
+          onEnter={() => pick(hits[activeIndex] ?? hits[0])}
         />
         {hits.length ? (
-          <List density="compact" edge="flush">
-            {hits.map((it) => (
-              <ListItem
-                key={it.id}
-                label={it.label}
-                description={<Text type="supporting" color="secondary">{it.sub}</Text>}
-                onClick={() => {
-                  onSelect(it.view, it.scenarioId);
-                  onOpenChange(false);
-                }}
-              />
-            ))}
-          </List>
+          <div ref={listRef} className="acl-jumper-scroll">
+            <List density="compact" edge="flush">
+              {hits.map((it, i) => {
+                const isActive = i === activeIndex;
+                return (
+                  <ListItem
+                    key={it.id}
+                    data-jumper-idx={i}
+                    isSelected={isActive}
+                    className={isActive ? "acl-jumper-active" : undefined}
+                    label={it.label}
+                    description={<Text type="supporting" color="secondary">{it.sub}</Text>}
+                    endContent={isActive ? <span className="din-keycap" style={{ flexShrink: 0 }}>Enter</span> : undefined}
+                    onClick={() => pick(it)}
+                  />
+                );
+              })}
+            </List>
+          </div>
         ) : (
           <EmptyState title="No matches" isCompact />
         )}

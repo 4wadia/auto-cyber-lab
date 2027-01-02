@@ -44,6 +44,7 @@ export function HilLabView({
   onToast: (msg: string) => void;
 }) {
   const verdictRef = useRef<HTMLDivElement>(null);
+  const logRef = useRef<HTMLDivElement>(null);
   const [env, setEnv] = useState<HilEnv>("veos");
   const [bus, setBus] = useState<HilBusMode>("canfd");
   const [runMode, setRunMode] = useState<HilRunMode>("nominal");
@@ -71,14 +72,43 @@ export function HilLabView({
     const res = nextScenario.runSimulation(nextEnv, nextBus, nextMode);
     setRunResult({ ...res, env: nextEnv, bus: nextBus, mode: nextMode });
     onRecordVerdict(nextScenario.id, res.verdict);
-    if (verdictRef.current && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      verdictRef.current.animate(
-        [
-          { transform: "scale(0.95)", opacity: 0.7 },
-          { transform: "scale(1)", opacity: 1 },
-        ],
-        { duration: 160, easing: "cubic-bezier(0.23, 1, 0.32, 1)" }
-      );
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      window.requestAnimationFrame(() => {
+        if (verdictRef.current) {
+          verdictRef.current.getAnimations().forEach((a) => a.cancel());
+          if (res.verdict === "PASS") {
+            verdictRef.current.animate(
+              [
+                { transform: "scale(0.92)", opacity: 0.7 },
+                { transform: "scale(1.04)", opacity: 1 },
+                { transform: "scale(1)", opacity: 1 },
+              ],
+              { duration: 200, easing: "cubic-bezier(0.23, 1, 0.32, 1)" }
+            );
+          } else {
+            verdictRef.current.animate(
+              [
+                { transform: "translateX(0)" },
+                { transform: "translateX(-4px)" },
+                { transform: "translateX(4px)" },
+                { transform: "translateX(-2px)" },
+                { transform: "translateX(0)" },
+              ],
+              { duration: 220, easing: "cubic-bezier(0.23, 1, 0.32, 1)" }
+            );
+          }
+        }
+        if (logRef.current) {
+          logRef.current.getAnimations().forEach((a) => a.cancel());
+          logRef.current.animate(
+            [
+              { opacity: 0.65, transform: "translateY(3px)" },
+              { opacity: 1, transform: "translateY(0)" },
+            ],
+            { duration: 160, easing: "cubic-bezier(0.23, 1, 0.32, 1)" }
+          );
+        }
+      });
     }
   }
 
@@ -173,62 +203,68 @@ export function HilLabView({
               <Text type="label" color="secondary">
                 Environment
               </Text>
-              <SegmentedControl
-                label="Execution environment"
-                value={env}
-                onChange={(v) => {
-                  const next = v as HilEnv;
-                  setEnv(next);
-                  executeRun(scenario, next, bus, runMode);
-                }}
-              >
-                <SegmentedControlItem value="veos" label="VEOS (SiL)" />
-                <SegmentedControlItem value="scalexio" label="SCALEXIO (HIL)" />
-              </SegmentedControl>
+              <div style={{ maxWidth: "100%", overflowX: "auto", overscrollBehaviorX: "contain" }}>
+                <SegmentedControl
+                  label="Execution environment"
+                  value={env}
+                  onChange={(v) => {
+                    const next = v as HilEnv;
+                    setEnv(next);
+                    executeRun(scenario, next, bus, runMode);
+                  }}
+                >
+                  <SegmentedControlItem value="veos" label="VEOS (SiL)" />
+                  <SegmentedControlItem value="scalexio" label="SCALEXIO (HIL)" />
+                </SegmentedControl>
+              </div>
             </VStack>
           </Grid>
 
-          <HStack gap={4} wrap="wrap" align="end">
+          <Grid columns={{ minWidth: 220, max: 2 }} gap={4} align="end">
             <VStack gap={1}>
               <Text type="label" color="secondary">
                 Bus Mode
               </Text>
-              <SegmentedControl
-                label="CAN bus mode"
-                value={bus}
-                onChange={(v) => {
-                  const next = v as HilBusMode;
-                  setBus(next);
-                  executeRun(scenario, env, next, runMode);
-                }}
-              >
-                <SegmentedControlItem value="can" label="CAN 500 kbps" />
-                <SegmentedControlItem value="canfd" label="CAN FD 500k/2M" />
-              </SegmentedControl>
+              <div style={{ maxWidth: "100%", overflowX: "auto", overscrollBehaviorX: "contain" }}>
+                <SegmentedControl
+                  label="CAN bus mode"
+                  value={bus}
+                  onChange={(v) => {
+                    const next = v as HilBusMode;
+                    setBus(next);
+                    executeRun(scenario, env, next, runMode);
+                  }}
+                >
+                  <SegmentedControlItem value="can" label="CAN 500 kbps" />
+                  <SegmentedControlItem value="canfd" label="CAN FD 500k/2M" />
+                </SegmentedControl>
+              </div>
             </VStack>
             <VStack gap={1}>
               <Text type="label" color="secondary">
                 Bench Condition
               </Text>
-              <SegmentedControl
-                label="Test injection condition"
-                value={runMode}
-                onChange={(v) => {
-                  const next = v as HilRunMode;
-                  setRunMode(next);
-                  executeRun(scenario, env, bus, next);
-                }}
-              >
-                <SegmentedControlItem value="nominal" label="Nominal Pass" />
-                <SegmentedControlItem value="fault" label="Inject Fault" />
-              </SegmentedControl>
+              <div style={{ maxWidth: "100%", overflowX: "auto", overscrollBehaviorX: "contain" }}>
+                <SegmentedControl
+                  label="Test injection condition"
+                  value={runMode}
+                  onChange={(v) => {
+                    const next = v as HilRunMode;
+                    setRunMode(next);
+                    executeRun(scenario, env, bus, next);
+                  }}
+                >
+                  <SegmentedControlItem value="nominal" label="Nominal Pass" />
+                  <SegmentedControlItem value="fault" label="Inject Fault" />
+                </SegmentedControl>
+              </div>
             </VStack>
-          </HStack>
+          </Grid>
         </VStack>
       </Card>
 
-      <Grid columns={{ minWidth: 280, max: 2 }} gap={4} align="center">
-        <Card padding={5} elevation="low">
+      <Grid columns={{ minWidth: 320, max: 2 }} gap={4} align="stretch">
+        <Card padding={5} elevation="low" height="100%">
           <VStack gap={4}>
             <HStack justify="between" align="start" wrap="wrap" gap={3}>
               <VStack gap={2}>
@@ -245,7 +281,7 @@ export function HilLabView({
               </VStack>
               {runResult && (
                 <div ref={verdictRef}>
-                  <HStack gap={2} align="center">
+                  <HStack gap={2} align="center" wrap="wrap">
                     <Badge
                       variant={runResult.verdict === "PASS" ? "success" : "error"}
                       label={runResult.verdict === "PASS" ? "PASS" : "FAIL"}
@@ -278,11 +314,16 @@ export function HilLabView({
             </Grid>
           </VStack>
         </Card>
-        <EcuDiagram
-          themeMode={themeMode}
-          isFault={runResult?.verdict === "FAIL"}
-          caption={`FIG. ${String(HIL_SCENARIOS.findIndex((s) => s.id === scenario.id) + 1).padStart(2, "0")}`}
-        />
+        <Card padding={5} elevation="low" height="100%">
+          <VStack height="100%" justify="center" align="center">
+            <EcuDiagram
+              themeMode={themeMode}
+              inCard
+              isFault={runResult?.verdict === "FAIL"}
+              caption={`FIG. ${String(HIL_SCENARIOS.findIndex((s) => s.id === scenario.id) + 1).padStart(2, "0")}`}
+            />
+          </VStack>
+        </Card>
       </Grid>
 
       <Card padding={5} elevation="low">
@@ -294,25 +335,27 @@ export function HilLabView({
                 Deterministic client-side walkthrough. Switch Bench Condition to inspect nominal vs fault-detection logs.
               </Text>
             </VStack>
-            <HStack gap={2}>
+            <HStack gap={2} wrap="wrap">
               <Button label="Run Test Case" variant="secondary" size="sm" onClick={() => executeRun()} />
               <Button label="Clear Log" variant="ghost" size="sm" onClick={() => setRunResult(null)} />
             </HStack>
           </HStack>
-          <CodeBlock
-            code={logText}
-            title="Test execution log"
-            width="100%"
-            isWrapped
-            hasLanguageLabel={false}
-          />
+          <div ref={logRef}>
+            <CodeBlock
+              code={logText}
+              title="Test execution log"
+              width="100%"
+              isWrapped
+              hasLanguageLabel={false}
+            />
+          </div>
         </VStack>
       </Card>
 
       <Grid columns={{ minWidth: 320, max: 2 }} gap={4} align="start">
         <Card padding={5} elevation="low">
           <VStack gap={3}>
-            <HStack justify="between" align="center" gap={2}>
+            <HStack justify="between" align="center" gap={2} wrap="wrap">
               <Heading level={2}>CAPL Script</Heading>
               <Text type="code" color="secondary">Vector CANoe</Text>
             </HStack>
@@ -328,7 +371,7 @@ export function HilLabView({
 
         <Card padding={5} elevation="low">
           <VStack gap={3}>
-            <HStack justify="between" align="center" gap={2}>
+            <HStack justify="between" align="center" gap={2} wrap="wrap">
               <Heading level={2}>Python Automation</Heading>
               <Text type="code" color="secondary">python-can + pytest</Text>
             </HStack>

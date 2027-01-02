@@ -44,6 +44,7 @@ export function NotesView({
   onToast,
 }: NotesProps) {
   const [tab, setTab] = useState("custom");
+  const [tabChanged, setTabChanged] = useState(false);
   const [search, setSearch] = useState("");
   const [topicFilter, setTopicFilter] = useState("all");
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -165,11 +166,19 @@ export function NotesView({
         </HStack>
       </HStack>
 
-      <SegmentedControl label="Notes view" value={tab} onChange={setTab}>
+      <SegmentedControl
+        label="Notes view"
+        value={tab}
+        onChange={(v) => {
+          if (v !== tab) setTabChanged(true);
+          setTab(v);
+        }}
+      >
         <SegmentedControlItem value="custom" label="My Notes" />
         <SegmentedControlItem value="cheatsheets" label="Cheat-Sheets" />
       </SegmentedControl>
 
+      <div key={tab} className={tabChanged ? "acl-view-enter" : undefined}>
       {tab === "custom" ? (
         <VStack gap={4}>
           <HStack gap={3} wrap="wrap" align="center">
@@ -251,6 +260,7 @@ export function NotesView({
           ))}
         </VStack>
       )}
+      </div>
 
       <Dialog isOpen={isComposerOpen} onOpenChange={onComposerOpenChange} width={560} purpose="form" padding={5}>
         <VStack gap={4}>

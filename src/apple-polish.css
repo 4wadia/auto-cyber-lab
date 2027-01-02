@@ -1,9 +1,10 @@
 /* DIN-B Swiss Braun Manual: milled plates, 100ms detents, live matrix strip, flat signal pulse */
 
 :root {
-  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --flow-gap: 8px;
 }
 
 html {
@@ -37,6 +38,13 @@ button,
   -webkit-touch-callout: none;
 }
 
+.astryx-text[data-type="body"],
+.astryx-text[data-type="large"],
+p {
+  letter-spacing: 0.008em;
+  line-height: 1.6;
+}
+
 @media (pointer: coarse) {
   input,
   textarea,
@@ -50,31 +58,60 @@ button,
 
   .astryx-text[data-type="body"] {
     font-size: 1.0625rem;
-    line-height: 1.47;
+    line-height: 1.56;
   }
 }
 
 /* Sculpted DIN-B typography */
 h1,
 .astryx-text[data-type="display-2"],
-.astryx-text[data-type="display-3"] {
-  letter-spacing: -0.03em;
+.astryx-text[data-type="display-3"],
+.astryx-text[data-type="heading-1"] {
+  letter-spacing: -0.008em;
+  word-spacing: 0.02em;
 }
 
-h2 {
-  letter-spacing: -0.02em;
+h2,
+.astryx-text[data-type="heading-2"] {
+  letter-spacing: 0;
+  line-height: 1.34;
 }
 
-h3 {
-  letter-spacing: -0.012em;
+h3,
+.astryx-text[data-type="heading-3"] {
+  letter-spacing: 0;
+  line-height: 1.38;
+}
+
+h4,
+.astryx-text[data-type="heading-4"] {
+  letter-spacing: 0;
+  line-height: 1.42;
+}
+
+.astryx-text[data-type="label"],
+.astryx-text[data-type="supporting"] {
+  letter-spacing: 0.015em;
+  line-height: 1.5;
+}
+
+code,
+pre,
+.astryx-text[data-type="code"] {
+  letter-spacing: 0.02em;
+  line-height: 1.55;
 }
 
 .din-numeral {
   font-family: var(--font-family-heading);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.04em;
-  line-height: 0.92;
+  letter-spacing: 0.01em;
+  line-height: 1.0;
+}
+
+.acl-tabular {
+  font-variant-numeric: tabular-nums;
 }
 
 .din-keycap {
@@ -82,8 +119,10 @@ h3 {
   font-size: 11px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  line-height: 1.55;
   padding: 1px 5px;
-  border-radius: 3px;
+  border-radius: 5px;
   border: 1px solid var(--color-border-control);
   background: var(--color-background-card);
   color: var(--color-text-secondary);
@@ -93,21 +132,32 @@ p {
   text-wrap: pretty;
 }
 
-/* 100ms Braun physical button detent */
-.astryx-button {
-  transition:
-    transform 100ms var(--ease-out),
-    background-color 120ms ease,
-    border-color 120ms ease;
-}
-
-.astryx-button:active:not(:disabled) {
-  transform: translateY(1px) scale(0.985);
-}
-
+/* Shared GPU-composited motion primitives */
 @keyframes acl-reveal {
   from {
     opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes acl-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--acl-y, 8px));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes acl-view-in {
+  from {
+    opacity: 0.85;
     transform: translateY(4px);
   }
   to {
@@ -125,12 +175,179 @@ p {
   }
 }
 
+@keyframes acl-view-fade {
+  from {
+    opacity: 0.85;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes acl-fault-shake {
+  0% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-4px);
+  }
+  45% {
+    transform: translateX(4px);
+  }
+  72% {
+    transform: translateX(-2px);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+@keyframes acl-correct-pop {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.012);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes acl-card-flip {
+  from {
+    opacity: 0.25;
+    transform: perspective(900px) scaleX(0.94) translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: perspective(900px) scaleX(1) translateY(0);
+  }
+}
+
+@keyframes acl-card-next {
+  from {
+    opacity: 0.35;
+    transform: translateX(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes acl-card-prev {
+  from {
+    opacity: 0.35;
+    transform: translateX(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
 .acl-reveal {
   animation: acl-reveal 160ms var(--ease-out) backwards;
 }
 
+.acl-view-enter {
+  animation: acl-view-in 150ms var(--ease-out) backwards;
+}
+
+/* First-visit Hero Choreography (<= 420ms cohesive wave) */
+.acl-hero-lead {
+  --acl-y: 10px;
+  animation: acl-rise 280ms var(--ease-out) 0ms both;
+}
+
+.acl-hero-sub {
+  --acl-y: 7px;
+  animation: acl-rise 260ms var(--ease-out) 50ms both;
+}
+
+.acl-hero-rig {
+  --acl-y: 10px;
+  animation: acl-rise 320ms var(--ease-out) 90ms both;
+}
+
+.acl-hero-kpis {
+  --acl-y: 6px;
+  animation: acl-rise 240ms var(--ease-out) 130ms both;
+}
+
+/* Below-the-fold Career ladder reveal (guarded by fallback timer in JS) */
+.acl-ladder-card {
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity 240ms var(--ease-out),
+    transform 240ms var(--ease-out);
+}
+
+.acl-ladder-card[data-visible="true"] {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Flashcard face transitions (backface-safe cross-browser turn) */
+.acl-card-face[data-motion="flip"] {
+  animation: acl-card-flip 190ms var(--ease-out) backwards;
+}
+
+.acl-card-face[data-motion="next"] {
+  animation: acl-card-next 160ms var(--ease-out) backwards;
+}
+
+.acl-card-face[data-motion="prev"] {
+  animation: acl-card-prev 160ms var(--ease-out) backwards;
+}
+
+/* 100ms Braun physical button & interactive row detents */
+.astryx-button {
+  letter-spacing: 0.01em;
+  transition:
+    transform 100ms var(--ease-out),
+    background-color 120ms ease,
+    border-color 120ms ease,
+    color 120ms ease;
+}
+
+.astryx-button:active:not(:disabled) {
+  transform: translateY(1px) scale(0.985);
+}
+
+.astryx-list-item:has(> button, > a) {
+  border-radius: var(--radius-element);
+  transition:
+    transform 100ms var(--ease-out),
+    background-color 120ms ease;
+}
+
+.astryx-list-item:has(> button:active:not(:disabled), > a:active) {
+  transform: translateY(1px) scale(0.992);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .astryx-list-item:has(> button:not(:disabled), > a):hover {
+    background: var(--color-overlay-hover);
+  }
+}
+
 .acl-readout {
   transition: opacity 140ms var(--ease-out);
+}
+
+/* ECU Hairline interactive stage framing (transparent 1px border prevents shift) */
+.acl-ecu-stage {
+  border: 1px solid transparent;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .acl-ecu-stage:hover {
+    border-color: var(--color-border-control);
+  }
 }
 
 /* Safe-area aware etched top bar & binder SideNav */
@@ -145,7 +362,7 @@ p {
   border-right: 1px solid var(--color-border);
 }
 
-/* Persistent 32px Live Test-Matrix Strip (stolen from Contender D) */
+/* Persistent 32px Live Test-Matrix Strip */
 .din-matrix-strip {
   display: flex;
   align-items: center;
@@ -153,8 +370,10 @@ p {
   min-height: 36px;
   padding: 4px 16px;
   border-bottom: 1px solid var(--color-border);
+  border-radius: var(--radius-element);
   background: var(--color-background-card);
   overflow-x: auto;
+  overscroll-behavior-x: contain;
   scrollbar-width: none;
 }
 
@@ -169,7 +388,7 @@ p {
   min-width: 24px;
   height: 24px;
   padding: 0 5px;
-  border-radius: 3px;
+  border-radius: var(--radius-inner);
   border: 1px solid var(--color-border-control);
   background: var(--color-background-surface);
   color: var(--color-text-secondary);
@@ -177,9 +396,15 @@ p {
   font-size: 11px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  line-height: 1.55;
   cursor: pointer;
   flex-shrink: 0;
-  transition: transform 100ms var(--ease-out), background-color 120ms ease, color 120ms ease;
+  transition:
+    transform 100ms var(--ease-out),
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
 }
 
 .din-matrix-cell[data-state="PASS"] {
@@ -198,6 +423,15 @@ p {
   transform: scale(0.94);
 }
 
+@media (hover: hover) and (pointer: fine) {
+  .din-matrix-cell[data-state="IDLE"]:hover,
+  .din-matrix-cell:not([data-state]):hover {
+    border-color: var(--color-border-emphasized);
+    color: var(--color-text-primary);
+    background: var(--color-background-muted);
+  }
+}
+
 .din-matrix-cell:focus-visible,
 .acl-pill-btn:focus-visible,
 .acl-choice:focus-visible,
@@ -206,32 +440,91 @@ p {
   outline-offset: 2px;
 }
 
-/* Flat DIN-B signal-flow strip (stolen from Contender C, zero neon glow) */
+.acl-pill-btn:focus-visible {
+  outline-offset: -2px;
+}
+
+/* Living DIN-B signal-flow rail + nodes (GPU-composited packet wave) */
 .din-flow {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 6px;
-  padding: 12px;
+  column-gap: var(--flow-gap);
+  row-gap: 6px;
+  padding: 10px 12px 12px;
   border-radius: var(--radius-element);
   background: var(--color-background-muted);
   border: 1px solid var(--color-border);
+}
+
+.din-flow-rail {
+  grid-column: 1 / -1;
+  position: relative;
+  height: 10px;
+}
+
+.din-flow-track-line {
+  position: absolute;
+  top: 50%;
+  left: calc((100% - (4 * var(--flow-gap))) / 10);
+  right: calc((100% - (4 * var(--flow-gap))) / 10);
+  height: 1px;
+  transform: translateY(-50%);
+  background: var(--color-border-control);
+}
+
+.din-flow-carrier {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc((100% - (4 * var(--flow-gap))) / 5);
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(0);
+}
+
+.din-flow-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-text-primary);
+  transition: background-color 100ms ease;
+}
+
+.din-flow-carrier[data-tone="ok"] .din-flow-dot {
+  background: var(--color-success);
+}
+
+.din-flow-carrier[data-tone="fault"] .din-flow-dot {
+  background: var(--color-accent);
 }
 
 .din-flow-node {
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 4px;
-  padding: 6px 4px;
-  border-radius: 4px;
+  min-width: 0;
+  padding: 8px 4px;
+  border-radius: var(--radius-inner);
   background: var(--color-background-card);
   border: 1px solid var(--color-border);
   font-family: var(--font-family-code);
   font-size: 11px;
   font-weight: 500;
+  letter-spacing: 0.02em;
+  line-height: 1.4;
   color: var(--color-text-secondary);
   text-align: center;
-  transition: background-color 120ms var(--ease-out), border-color 120ms ease, color 120ms ease;
+  white-space: nowrap;
+  transition:
+    background-color 130ms var(--ease-out),
+    border-color 130ms ease,
+    color 130ms ease;
 }
 
 .din-flow-node[data-active="ok"] {
@@ -244,6 +537,26 @@ p {
   background: var(--color-accent);
   border-color: var(--color-accent);
   color: var(--color-on-accent);
+}
+
+.din-flow-node[data-shake="true"] {
+  animation: acl-fault-shake 220ms var(--ease-out);
+}
+
+@media (max-width: 480px) {
+  :root {
+    --flow-gap: 4px;
+  }
+
+  .din-flow {
+    padding: 8px 6px 10px;
+  }
+
+  .din-flow-node {
+    padding: 6px 2px;
+    font-size: 10px;
+    letter-spacing: 0;
+  }
 }
 
 /* Crisp tables */
@@ -266,15 +579,56 @@ p {
   padding: 10px 12px;
 }
 
+.astryx-table-header-cell:first-child,
+.astryx-table-cell:first-child {
+  border-top-left-radius: 8px;
+  border-bottom-left-radius: 8px;
+}
+
+.astryx-table-header-cell:last-child,
+.astryx-table-cell:last-child {
+  border-top-right-radius: 8px;
+  border-bottom-right-radius: 8px;
+}
+
+/* Collapsible guides: crisp tactile trigger + smooth content reveal */
 .astryx-collapsible-trigger {
   gap: 16px;
   align-items: flex-start;
   text-align: left;
   border-radius: var(--radius-element);
+  transition: transform 100ms var(--ease-out), background-color 120ms ease;
+}
+
+.astryx-collapsible-trigger:active:not([aria-disabled="true"]) {
+  transform: translateY(1px) scale(0.994);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .astryx-collapsible-trigger:not([aria-disabled="true"]):hover {
+    background: var(--color-overlay-hover);
+  }
 }
 
 .astryx-collapsible-content {
   padding-top: 20px;
+}
+
+.astryx-collapsible-content[data-open="open"] > div {
+  animation: acl-reveal 180ms var(--ease-out) backwards;
+}
+
+/* CommandJumper keyboard highlight + mobile-safe scroll area */
+.acl-jumper-scroll {
+  max-height: 55dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.acl-jumper-active {
+  border-radius: var(--radius-element);
+  background: var(--color-background-muted);
+  box-shadow: inset 3px 0 0 var(--color-accent);
 }
 
 /* Sculpted mobile Braun control bar */
@@ -290,29 +644,59 @@ p {
   transition: opacity 160ms ease;
 }
 
+.acl-pill-thumb[data-dragging="true"] {
+  will-change: transform;
+}
+
 .acl-pill-btn {
-  transition: color 140ms ease, transform 100ms var(--ease-out);
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-weight: 500;
+  transition:
+    color 140ms ease,
+    background-color 140ms ease,
+    transform 100ms var(--ease-out);
+}
+
+.acl-pill-btn[data-lit="true"] {
+  color: var(--color-on-accent);
+  font-weight: 600;
 }
 
 .acl-pill-btn:active {
   transform: scale(0.96);
 }
 
+@media (hover: hover) and (pointer: fine) {
+  .acl-pill-btn:not([data-lit="true"]):hover {
+    color: var(--color-text-primary);
+    background: var(--color-overlay-hover);
+  }
+}
+
 .acl-pill-nav[data-dragging="true"] .acl-pill-btn:active {
   transform: none;
 }
 
-/* Quiz choice plates: 100ms tactile detent, zero layout shift */
+/* Quiz choice plates: 100ms tactile detent + outcome micro-feedback */
 .acl-choice {
   transition:
     transform 100ms var(--ease-out),
     opacity 140ms ease,
-    background-color 120ms ease,
-    border-color 120ms ease;
+    background-color 140ms ease,
+    border-color 140ms ease;
 }
 
 .acl-choice:active:not(:disabled) {
   transform: translateY(1px) scale(0.988);
+}
+
+.acl-choice[data-result="correct"] {
+  animation: acl-correct-pop 200ms var(--ease-out);
+}
+
+.acl-choice[data-result="wrong"] {
+  animation: acl-fault-shake 220ms var(--ease-out);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -328,6 +712,7 @@ p {
   border-radius: 50%;
   flex-shrink: 0;
   background: var(--color-border-emphasized);
+  transition: background-color 160ms ease;
 }
 
 .din-spine-dot[data-state="mastered"] {
@@ -362,11 +747,38 @@ p {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .acl-reveal {
+  .acl-reveal,
+  .acl-hero-lead,
+  .acl-hero-sub,
+  .acl-hero-rig,
+  .acl-hero-kpis,
+  .astryx-collapsible-content[data-open="open"] > div,
+  .acl-card-face[data-motion="flip"],
+  .acl-card-face[data-motion="next"],
+  .acl-card-face[data-motion="prev"] {
     animation: acl-fade-only 140ms ease backwards;
   }
 
+  .acl-view-enter {
+    animation: acl-view-fade 120ms ease backwards;
+  }
+
+  .acl-ladder-card,
+  .acl-ladder-card[data-visible="true"] {
+    opacity: 1;
+    transform: none;
+    transition: opacity 140ms ease;
+  }
+
+  .din-flow-node[data-shake="true"],
+  .acl-choice[data-result="correct"],
+  .acl-choice[data-result="wrong"] {
+    animation: none;
+  }
+
   .astryx-button:active:not(:disabled),
+  .astryx-list-item:has(> button:active:not(:disabled), > a:active),
+  .astryx-collapsible-trigger:active:not([aria-disabled="true"]),
   .acl-pill-btn:active,
   .acl-choice:active:not(:disabled),
   .din-matrix-cell:active {

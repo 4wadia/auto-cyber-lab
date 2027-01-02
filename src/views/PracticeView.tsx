@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { VStack } from "@astryxdesign/core/VStack";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Heading } from "@astryxdesign/core/Heading";
@@ -12,6 +12,7 @@ import { CodeBlock } from "@astryxdesign/core/CodeBlock";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { ACL_DATA, type QuizQuestion } from "../data/curriculum";
 import { LS, loadJSON, saveJSON } from "../utils/storage";
+import { useMediaQuery } from "../utils/useMediaQuery";
 import { RichText } from "../components/RichText";
 
 interface SrEntry {
@@ -68,7 +69,9 @@ interface PracticeProps {
 }
 
 export function PracticeView({ bestScore, onUpdateBest }: PracticeProps) {
+  const isWide = useMediaQuery("(min-width: 640px)");
   const [mode, setMode] = useState("quiz");
+  const [modeChanged, setModeChanged] = useState(false);
   const [topic, setTopic] = useState("all");
   const [sr, setSr] = useState<SrMap>(() => loadJSON<SrMap>(LS.sr, {}));
   const [now, setNow] = useState(() => Date.now());
@@ -77,9 +80,58 @@ export function PracticeView({ bestScore, onUpdateBest }: PracticeProps) {
   const [score, setScore] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
   const [flipped, setFlipped] = useState(false);
+  const [cardMotion, setCardMotion] = useState<"idle" | "flip" | "next" | "prev">("idle");
   const [openBugs, setOpenBugs] = useState<Record<string, boolean>>({});
+  const dueBadgeRef = useRef<HTMLSpanElement>(null);
+  const scoreRef = useRef<HTMLSpanElement>(null);
+  const cardShellRef = useRef<HTMLDivElement>(null);
+  const prevDueRef = useRef<number | null>(null);
+  const prevScoreRef = useRef<number | null>(null);
 
   const dueCount = ACL_DATA.quizBank.filter((x) => isDue(sr, x.q, now)).length;
+
+  useEffect(() => {
+    if (prevDueRef.current === null) {
+      prevDueRef.current = dueCount;
+      return;
+    }
+    if (prevDueRef.current === dueCount) return;
+    prevDueRef.current = dueCount;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    dueBadgeRef.current?.animate(
+      [{ transform: "scale(1)" }, { transform: "scale(1.1)" }, { transform: "scale(1)" }],
+      { duration: 180, easing: "cubic-bezier(0.23, 1, 0.32, 1)" }
+    );
+  }, [dueCount]);
+
+  useEffect(() => {
+    if (prevScoreRef.current === null) {
+      prevScoreRef.current = score;
+      return;
+    }
+    if (prevScoreRef.current === score) return;
+    prevScoreRef.current = score;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    scoreRef.current?.animate(
+      [{ transform: "scale(1)" }, { transform: "scale(1.12)" }, { transform: "scale(1)" }],
+      { duration: 180, easing: "cubic-bezier(0.23, 1, 0.32, 1)" }
+    );
+  }, [score]);
+
+  function triggerCardFlip(nextFlipped: boolean) {
+    setCardMotion("flip");
+    setFlipped(nextFlipped);
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches && cardShellRef.current) {
+      cardShellRef.current.getAnimations().forEach((a) => a.cancel());
+      cardShellRef.current.animate(
+        [
+          { transform: "perspective(900px) scaleX(0.975)" },
+          { transform: "perspective(900px) scaleX(1)" },
+        ],
+        { duration: 190, easing: "cubic-bezier(0.23, 1, 0.32, 1)" }
+      );
+    }
+  }
   const topics = [
     { value: "all", label: `All Topics (${ACL_DATA.quizBank.length})` },
     { value: "due", label: `Due for Review (${dueCount})` },
@@ -108,6 +160,7 @@ export function PracticeView({ bestScore, onUpdateBest }: PracticeProps) {
     setQIdx(0);
     setScore(0);
     setPicked(null);
+    setCardMotion("idle");
     setFlipped(false);
   }
 
@@ -141,15 +194,17 @@ export function PracticeView({ bestScore, onUpdateBest }: PracticeProps) {
       } else if (mode === "flashcards") {
         if (!flipped && e.key === " ") {
           e.preventDefault();
-          setFlipped(true);
+          triggerCardFlip(true);
         } else if (flipped && e.key === "1") {
           e.preventDefault();
           grade(current.q, false);
+          setCardMotion("next");
           setFlipped(false);
           setQIdx((i) => (i + 1) % deck.length);
         } else if (flipped && e.key === "2") {
           e.preventDefault();
           grade(current.q, true);
+          setCardMotion("next");
           setFlipped(false);
           setQIdx((i) => (i + 1) % deck.length);
         }
@@ -165,8 +220,10 @@ export function PracticeView({ bestScore, onUpdateBest }: PracticeProps) {
         <HStack justify="between" align="center" gap={2} wrap="wrap">
           <Heading level={1}>Quiz &amp; Cards</Heading>
           <HStack gap={2} align="center">
-            <Badge variant="neutral" label={`Due: ${dueCount}`} />
-            <Badge variant="neutral" label={`Best: ${bestScore}%`} />
+            <span ref={dueBadgeRef} style={{ display: "inline-flex" }}>
+              <Badge className="acl-tabular" variant="neutral" label={`Due: ${dueCount}`} />
+            </span>
+            <Badge className="acl-tabular" variant="neutral" label={`Best: ${bestScore}%`} />
           </HStack>
         </HStack>
         <Text color="secondary">Interview drills across AutoHIL, VEOS, CAPL, pytest, UDS, CAN FD, ISO 21434, and Embedded C. Options shuffle every run and missed items stay due.</Text>
@@ -177,8 +234,10 @@ export function PracticeView({ bestScore, onUpdateBest }: PracticeProps) {
           label="Practice mode"
           value={mode}
           onChange={(v) => {
+            if (v !== mode) setModeChanged(true);
             setMode(v);
             setQIdx(0);
+            setCardMotion("idle");
             setFlipped(false);
           }}
         >
@@ -204,6 +263,7 @@ export function PracticeView({ bestScore, onUpdateBest }: PracticeProps) {
         )}
       </HStack>
 
+      <div key={mode} className={modeChanged ? "acl-view-enter" : undefined}>
       {mode === "quiz" && (
         <Card padding={5} elevation="low">
           {!deck.length ? (
@@ -230,10 +290,13 @@ export function PracticeView({ bestScore, onUpdateBest }: PracticeProps) {
             })()
           ) : (
             <VStack gap={4}>
-              <HStack justify="between" align="center">
+              <HStack justify="between" align="center" gap={2} wrap="wrap">
                 <Badge variant="neutral" label={current.topic} />
                 <Text type="code" color="secondary" hasTabularNumbers>
-                  {qIdx + 1} / {deck.length} | Score {score}
+                  {qIdx + 1} / {deck.length} | Score{" "}
+                  <span ref={scoreRef} style={{ display: "inline-block" }}>
+                    {score}
+                  </span>
                 </Text>
               </HStack>
               <Heading level={2}>
@@ -254,6 +317,9 @@ export function PracticeView({ bestScore, onUpdateBest }: PracticeProps) {
                       key={i}
                       type="button"
                       className="acl-choice"
+                      data-result={
+                        picked === i ? (isWrong ? "wrong" : isCorrect ? "correct" : undefined) : undefined
+                      }
                       disabled={isLocked}
                       onClick={() => {
                         if (picked !== null) return;
@@ -272,7 +338,7 @@ export function PracticeView({ bestScore, onUpdateBest }: PracticeProps) {
                         textAlign: "left",
                         whiteSpace: "normal",
                         lineHeight: 1.45,
-                        padding: "12px 16px",
+                        padding: isWide ? "16px 20px" : "12px 16px",
                         borderRadius: "var(--radius-element, 12px)",
                         border: 0,
                         background: bgColor,
@@ -283,14 +349,19 @@ export function PracticeView({ bestScore, onUpdateBest }: PracticeProps) {
                         cursor: isLocked ? "default" : "pointer",
                       }}
                     >
-                      <span style={{ display: "inline-flex", alignItems: "center", gap: 10 }}>
-                        <span className="din-keycap">{i + 1}</span>
-                        <RichText text={opt} inline />
+                      <span style={{ display: "flex", alignItems: "flex-start", gap: 12, flex: 1, minWidth: 0 }}>
+                        <span className="din-keycap" style={{ flexShrink: 0, minWidth: 24, textAlign: "center" }}>
+                          {i + 1}
+                        </span>
+                        <span style={{ minWidth: 0, overflowWrap: "anywhere" }}>
+                          <RichText text={opt} inline />
+                        </span>
                       </span>
                       <span
                         style={{
                           flexShrink: 0,
-                          minWidth: 64,
+                          minWidth: isWide ? 64 : isCorrect || isWrong ? 56 : 0,
+                          display: !isWide && !isCorrect && !isWrong ? "none" : undefined,
                           textAlign: "right",
                           fontSize: "0.8125rem",
                           fontWeight: 600,
@@ -353,55 +424,65 @@ export function PracticeView({ bestScore, onUpdateBest }: PracticeProps) {
 
       {mode === "flashcards" && current && (
         <VStack gap={4}>
-          <Card padding={6} elevation="low" width="100%" minHeight={220}>
-            <VStack gap={4} align="center">
-              <Text type="label" color="accent">{flipped ? "Answer" : current.topic}</Text>
-              <div key={`${qIdx}-${flipped ? "a" : "q"}`} className="acl-reveal">
+          <div ref={cardShellRef} style={{ width: "100%" }}>
+            <Card padding={6} elevation="low" width="100%" minHeight={240}>
+              <VStack gap={5} align="center" justify="center" minHeight={192}>
+                <Text type="label" color="accent">{flipped ? "Answer" : current.topic}</Text>
+                <div
+                  key={`${qIdx}-${flipped ? "a" : "q"}`}
+                  className={cardMotion === "idle" ? "acl-reveal" : "acl-card-face"}
+                  data-motion={cardMotion === "idle" ? undefined : cardMotion}
+                  style={{ width: "100%", maxWidth: 640, textAlign: "center" }}
+                >
+                  {flipped ? (
+                    <Text type="large" justify="center" as="p" display="block">
+                      <RichText text={`${current.options[current.ans]}: ${current.exp}`} inline />
+                    </Text>
+                  ) : (
+                    <Heading level={2} justify="center">
+                      <RichText text={current.q} inline />
+                    </Heading>
+                  )}
+                </div>
                 {flipped ? (
-                  <Text type="large" justify="center" as="p" display="block">
-                    <RichText text={`${current.options[current.ans]}: ${current.exp}`} inline />
-                  </Text>
+                  <HStack gap={3} wrap="wrap" justify="center">
+                    <Button
+                      label="Again (now)"
+                      variant="secondary"
+                      onClick={() => {
+                        grade(current.q, false);
+                        setCardMotion("next");
+                        setFlipped(false);
+                        setQIdx((i) => (i + 1) % deck.length);
+                      }}
+                    />
+                    <Button
+                      label={`Got it (${nextLabel})`}
+                      variant="primary"
+                      onClick={() => {
+                        grade(current.q, true);
+                        setCardMotion("next");
+                        setFlipped(false);
+                        setQIdx((i) => (i + 1) % deck.length);
+                      }}
+                    />
+                  </HStack>
                 ) : (
-                  <Heading level={2} justify="center">
-                    <RichText text={current.q} inline />
-                  </Heading>
-                )}
-              </div>
-              {flipped ? (
-                <HStack gap={3} wrap="wrap" justify="center">
                   <Button
-                    label="Again (now)"
+                    label="Reveal Answer"
                     variant="secondary"
-                    onClick={() => {
-                      grade(current.q, false);
-                      setFlipped(false);
-                      setQIdx((i) => (i + 1) % deck.length);
-                    }}
+                    onClick={() => triggerCardFlip(true)}
                   />
-                  <Button
-                    label={`Got it (${nextLabel})`}
-                    variant="primary"
-                    onClick={() => {
-                      grade(current.q, true);
-                      setFlipped(false);
-                      setQIdx((i) => (i + 1) % deck.length);
-                    }}
-                  />
-                </HStack>
-              ) : (
-                <Button
-                  label="Reveal Answer"
-                  variant="secondary"
-                  onClick={() => setFlipped(true)}
-                />
-              )}
-            </VStack>
-          </Card>
-          <HStack gap={4} align="center" justify="center">
+                )}
+              </VStack>
+            </Card>
+          </div>
+          <HStack gap={4} align="center" justify="center" wrap="wrap">
             <Button
               label="Previous"
               variant="secondary"
               onClick={() => {
+                setCardMotion("prev");
                 setFlipped(false);
                 setQIdx((i) => (i - 1 + deck.length) % deck.length);
               }}
@@ -413,6 +494,7 @@ export function PracticeView({ bestScore, onUpdateBest }: PracticeProps) {
               label="Next"
               variant="secondary"
               onClick={() => {
+                setCardMotion("next");
                 setFlipped(false);
                 setQIdx((i) => (i + 1) % deck.length);
               }}
@@ -469,6 +551,7 @@ export function PracticeView({ bestScore, onUpdateBest }: PracticeProps) {
           })}
         </VStack>
       )}
+      </div>
     </VStack>
   );
 }

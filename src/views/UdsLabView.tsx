@@ -213,13 +213,35 @@ export function UdsLabView({ onToast }: { onToast: (msg: string) => void }) {
   ]);
   const [now, setNow] = useState(Date.now());
   const consoleRef = useRef<HTMLDivElement>(null);
+  const flowRailRef = useRef<HTMLDivElement>(null);
+  const flowCarrierRef = useRef<HTMLSpanElement>(null);
+  const flowAnimRef = useRef<Animation | null>(null);
+  const flowTimersRef = useRef<number[]>([]);
   const [flowStep, setFlowStep] = useState(-1);
   const [flowFault, setFlowFault] = useState(false);
-  const flowTimerRef = useRef<number | null>(null);
+  const [flowTone, setFlowTone] = useState<"tx" | "ok" | "fault">("tx");
+  const [flowReturnNode, setFlowReturnNode] = useState<number | null>(null);
+  const [flowShake, setFlowShake] = useState(false);
 
-  useEffect(() => () => {
-    if (flowTimerRef.current !== null) window.clearInterval(flowTimerRef.current);
-  }, []);
+  function clearFlow() {
+    flowTimersRef.current.forEach((id) => window.clearTimeout(id));
+    flowTimersRef.current = [];
+    if (flowAnimRef.current) {
+      flowAnimRef.current.cancel();
+      flowAnimRef.current = null;
+    }
+  }
+
+  function resetFlowVisuals() {
+    clearFlow();
+    setFlowStep(-1);
+    setFlowReturnNode(null);
+    setFlowFault(false);
+    setFlowShake(false);
+    if (flowCarrierRef.current) flowCarrierRef.current.style.opacity = "0";
+  }
+
+  useEffect(() => clearFlow, []);
 
   useEffect(() => {
     const el = consoleRef.current;
@@ -232,28 +254,92 @@ export function UdsLabView({ onToast }: { onToast: (msg: string) => void }) {
     });
   }, [logs]);
 
+  function scheduleFlow(fn: () => void, delayMs: number) {
+    const id = window.setTimeout(fn, delayMs);
+    flowTimersRef.current.push(id);
+  }
+
   function pulseFlow(ok: boolean) {
-    if (flowTimerRef.current !== null) {
-      window.clearInterval(flowTimerRef.current);
-      flowTimerRef.current = null;
-    }
+    clearFlow();
     setFlowFault(!ok);
+    setFlowReturnNode(null);
+    setFlowShake(false);
+    setFlowTone("tx");
+
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       setFlowStep(ok ? 3 : 4);
+      scheduleFlow(() => {
+        setFlowStep(-1);
+        setFlowFault(false);
+      }, 1200);
       return;
     }
-    const maxNode = ok ? 3 : 4;
-    let i = 0;
+
+    const rail = flowRailRef.current;
+    const carrier = flowCarrierRef.current;
+    const gapRaw = getComputedStyle(document.documentElement).getPropertyValue("--flow-gap");
+    const gap = parseFloat(gapRaw) || 8;
+    const railW = rail?.getBoundingClientRect().width ?? 320;
+    const nodeW = (railW - gap * 4) / 5;
+    const stride = nodeW + gap;
+
     setFlowStep(0);
-    flowTimerRef.current = window.setInterval(() => {
-      i += 1;
-      if (i > maxNode) {
-        if (flowTimerRef.current !== null) window.clearInterval(flowTimerRef.current);
-        flowTimerRef.current = null;
-        return;
+
+    if (ok) {
+      // Forward wave: Tester -> CAN FD -> VEOS -> ECU
+      scheduleFlow(() => setFlowStep(1), 90);
+      scheduleFlow(() => setFlowStep(2), 190);
+      scheduleFlow(() => {
+        setFlowStep(3);
+        setFlowTone("ok");
+      }, 290);
+      // Reply bounce: ECU -> VEOS -> CAN FD -> Tester (Signal Sage)
+      scheduleFlow(() => setFlowReturnNode(2), 480);
+      scheduleFlow(() => setFlowReturnNode(1), 580);
+      scheduleFlow(() => setFlowReturnNode(0), 680);
+      scheduleFlow(() => resetFlowVisuals(), 1150);
+
+      if (carrier) {
+        flowAnimRef.current = carrier.animate(
+          [
+            { transform: `translateX(0px)`, opacity: 0, offset: 0 },
+            { transform: `translateX(0px)`, opacity: 1, offset: 0.06 },
+            { transform: `translateX(${stride * 3}px)`, opacity: 1, offset: 0.39 },
+            { transform: `translateX(${stride * 3}px)`, opacity: 1, offset: 0.48 },
+            { transform: `translateX(0px)`, opacity: 1, offset: 0.88 },
+            { transform: `translateX(0px)`, opacity: 0, offset: 1 },
+          ],
+          { duration: 780, easing: "linear", fill: "none" }
+        );
       }
-      setFlowStep(i);
-    }, 110);
+    } else {
+      // Fault path: Tester -> CAN FD -> VEOS -> ECU -> DTC (Braun Orange + 4px fault nudge)
+      scheduleFlow(() => setFlowStep(1), 90);
+      scheduleFlow(() => setFlowStep(2), 190);
+      scheduleFlow(() => {
+        setFlowStep(3);
+        setFlowTone("fault");
+      }, 290);
+      scheduleFlow(() => {
+        setFlowStep(4);
+        setFlowShake(true);
+      }, 410);
+      scheduleFlow(() => setFlowShake(false), 660);
+      scheduleFlow(() => resetFlowVisuals(), 1450);
+
+      if (carrier) {
+        flowAnimRef.current = carrier.animate(
+          [
+            { transform: `translateX(0px)`, opacity: 0, offset: 0 },
+            { transform: `translateX(0px)`, opacity: 1, offset: 0.08 },
+            { transform: `translateX(${stride * 3}px)`, opacity: 1, offset: 0.62 },
+            { transform: `translateX(${stride * 4}px)`, opacity: 1, offset: 0.86 },
+            { transform: `translateX(${stride * 4}px)`, opacity: 0, offset: 1 },
+          ],
+          { duration: 500, easing: "cubic-bezier(0.23, 1, 0.32, 1)", fill: "none" }
+        );
+      }
+    }
   }
 
   useEffect(() => {
@@ -333,6 +419,7 @@ export function UdsLabView({ onToast }: { onToast: (msg: string) => void }) {
     );
     setEcu(cur);
     setNow(Date.now());
+    pulseFlow(!blocked);
     setLogs((prev) => [...prev, ...added]);
   }
 
@@ -365,6 +452,7 @@ export function UdsLabView({ onToast }: { onToast: (msg: string) => void }) {
             label="Reset ECU"
             variant="secondary"
             onClick={() => {
+              resetFlowVisuals();
               setEcu((prev) => ({ ...initialEcu(), hardened: prev.hardened }));
               setLogs((prev) => [...prev, "SYS: Virtual ECU reset to Default Session (0x01), Locked."]);
             }}
@@ -377,7 +465,7 @@ export function UdsLabView({ onToast }: { onToast: (msg: string) => void }) {
           <Card padding={5} elevation="low">
             <VStack gap={3}>
               <Heading level={2}>ECU State</Heading>
-              <Grid columns={{ minWidth: 140, max: 2 }} gap={2}>
+              <Grid columns={{ minWidth: 140, max: 2 }} gap={3}>
                 <Card variant="muted" padding={3}>
                   <VStack gap={1}>
                     <Text type="supporting" color="secondary">Session</Text>
@@ -464,20 +552,51 @@ export function UdsLabView({ onToast }: { onToast: (msg: string) => void }) {
 
         <VStack gap={4}>
           <Card padding={5} elevation="low">
-            <VStack gap={3}>
+            <VStack gap={4}>
               <HStack justify="between" align="center" wrap="wrap" gap={2}>
                 <VStack gap={1}>
                   <Heading level={2}>CAN / UDS Console</Heading>
                   <Text type="code" color="secondary">TX 0x7E0, RX 0x7E8</Text>
                 </VStack>
-                <Button label="Clear" variant="secondary" size="sm" onClick={() => setLogs([])} />
+                <Button
+                  label="Clear"
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => {
+                    resetFlowVisuals();
+                    setLogs([]);
+                  }}
+                />
               </HStack>
-              <div className="din-flow" aria-label="Live signal flow across vehicle stack">
+              <div
+                ref={flowRailRef}
+                className="din-flow"
+                aria-label="Live signal flow across vehicle stack"
+              >
+                <div className="din-flow-rail" aria-hidden="true">
+                  <span className="din-flow-track-line" />
+                  <span ref={flowCarrierRef} className="din-flow-carrier" data-tone={flowTone}>
+                    <span className="din-flow-dot" />
+                  </span>
+                </div>
                 {["Tester", "CAN FD", "VEOS", "ECU", "DTC"].map((name, idx) => {
-                  const isActive = flowStep >= 0 && idx <= flowStep && (idx < 4 || flowFault);
-                  const state = isActive ? (flowFault && idx === 4 ? "fault" : flowFault && idx === 3 ? "fault" : "ok") : "idle";
+                  const isReturnLit = !flowFault && flowReturnNode !== null && idx === flowReturnNode;
+                  const isForwardLit = flowStep >= 0 && idx <= flowStep && (idx < 4 || flowFault);
+                  const state = isReturnLit
+                    ? "ok"
+                    : isForwardLit
+                      ? flowFault && (idx === 3 || idx === 4)
+                        ? "fault"
+                        : "ok"
+                      : "idle";
+                  const shake = flowShake && idx === 4;
                   return (
-                    <div key={name} className="din-flow-node" data-active={state}>
+                    <div
+                      key={name}
+                      className="din-flow-node"
+                      data-active={state}
+                      data-shake={shake ? "true" : undefined}
+                    >
                       <span>{name}</span>
                     </div>
                   );

@@ -82,6 +82,10 @@ function AppInner({ isDesktop }: { isDesktop: boolean }) {
   const [hilVerdicts, setHilVerdicts] = useState<Record<string, "PASS" | "FAIL">>({});
   const [selectedScenarioId, setSelectedScenarioId] = useState<string>(HIL_SCENARIOS[0].id);
   const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
+  const [hasNavigated, setHasNavigated] = useState(false);
+  const matrixCellRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const dueCellRef = useRef<HTMLButtonElement | null>(null);
+  const prevDueRef = useRef<number | null>(null);
 
   function notify(msg: string) {
     showToast({ body: msg, uniqueID: "acl-status", autoHideDuration: 2400 });
@@ -141,6 +145,7 @@ function AppInner({ isDesktop }: { isDesktop: boolean }) {
   }
 
   function handleNavigate(next: ViewId) {
+    if (next !== view) setHasNavigated(true);
     setView(next);
     window.requestAnimationFrame(() => {
       topAnchorRef.current?.scrollIntoView({ behavior: "auto", block: "start" });
@@ -148,6 +153,36 @@ function AppInner({ isDesktop }: { isDesktop: boolean }) {
       // Also reset AppShell's internal main scroll region if present
       const mainEl = topAnchorRef.current?.closest('[role="main"]') as HTMLElement | null;
       if (mainEl) mainEl.scrollTop = 0;
+    });
+  }
+
+  function flashMatrixCell(id: string, verdict: "PASS" | "FAIL") {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    window.requestAnimationFrame(() => {
+      const el = matrixCellRefs.current[id];
+      if (!el) return;
+      el.getAnimations().forEach((a) => a.cancel());
+      if (verdict === "PASS") {
+        el.animate(
+          [
+            { transform: "scale(1)" },
+            { transform: "scale(1.16)" },
+            { transform: "scale(1)" },
+          ],
+          { duration: 220, easing: "cubic-bezier(0.23, 1, 0.32, 1)" }
+        );
+      } else {
+        el.animate(
+          [
+            { transform: "translateX(0)" },
+            { transform: "translateX(-3px)" },
+            { transform: "translateX(3px)" },
+            { transform: "translateX(-1.5px)" },
+            { transform: "translateX(0)" },
+          ],
+          { duration: 220, easing: "cubic-bezier(0.23, 1, 0.32, 1)" }
+        );
+      }
     });
   }
 
@@ -197,6 +232,27 @@ function AppInner({ isDesktop }: { isDesktop: boolean }) {
     const e = srMap[q.q];
     return !e || e.dueAt <= Date.now();
   }).length;
+
+  useEffect(() => {
+    if (prevDueRef.current === null) {
+      prevDueRef.current = dueQuizCount;
+      return;
+    }
+    if (prevDueRef.current === dueQuizCount) return;
+    prevDueRef.current = dueQuizCount;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const el = dueCellRef.current;
+    if (!el) return;
+    el.getAnimations().forEach((a) => a.cancel());
+    el.animate(
+      [
+        { transform: "scale(1)" },
+        { transform: "scale(1.1)" },
+        { transform: "scale(1)" },
+      ],
+      { duration: 180, easing: "cubic-bezier(0.23, 1, 0.32, 1)" }
+    );
+  }, [dueQuizCount]);
 
   function spineDot(state: "mastered" | "due" | "idle") {
     return <span className="din-spine-dot" data-state={state} aria-hidden="true" />;
@@ -270,7 +326,7 @@ function AppInner({ isDesktop }: { isDesktop: boolean }) {
             }
             heading={<Text weight="semibold">{VIEW_TITLES[view]}</Text>}
             endContent={
-              <HStack gap={2} align="center">
+              <HStack gap={2} align="center" wrap="wrap" justify="end">
                 {isDesktop && installPrompt && (
                   <Button
                     label="Install"
@@ -309,15 +365,29 @@ function AppInner({ isDesktop }: { isDesktop: boolean }) {
           >
             <VStack width="100%" gap={5}>
               {/* Persistent 32px Live Test-Matrix Strip (stolen from Contender D) */}
-              <div className="din-matrix-strip" role="region" aria-label="Live HIL test matrix">
-                <Text type="code" color="secondary">
-                  HIL
-                </Text>
+              <div
+                className="din-matrix-strip"
+                role="region"
+                aria-label="Live HIL test matrix"
+                style={{
+                  border: "1px solid var(--color-border)",
+                  padding: "8px 12px",
+                  gap: 8,
+                }}
+              >
+                <span style={{ flexShrink: 0 }}>
+                  <Text type="code" color="secondary">
+                    HIL
+                  </Text>
+                </span>
                 {HIL_SCENARIOS.map((sc, i) => {
                   const st = hilVerdicts[sc.id];
                   return (
                     <button
                       key={sc.id}
+                      ref={(el) => {
+                        matrixCellRefs.current[sc.id] = el;
+                      }}
                       type="button"
                       className="din-matrix-cell"
                       data-state={st || "IDLE"}
@@ -331,81 +401,98 @@ function AppInner({ isDesktop }: { isDesktop: boolean }) {
                     </button>
                   );
                 })}
-                <button
-                  type="button"
-                  className="din-matrix-cell"
-                  data-state={dueQuizCount === 0 ? "PASS" : "IDLE"}
-                  title="Jump to Quiz & Cards"
-                  onClick={() => handleNavigate("practice")}
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 8,
+                    marginLeft: "auto",
+                    paddingLeft: 8,
+                    flexShrink: 0,
+                  }}
                 >
-                  Q:{dueQuizCount}
-                </button>
-                <button
-                  type="button"
-                  className="din-matrix-cell"
-                  title="Open quick jump (/)"
-                  onClick={() => setIsJumperOpen(true)}
-                >
-                  Jump /
-                </button>
+                  <button
+                    ref={dueCellRef}
+                    type="button"
+                    className="din-matrix-cell"
+                    data-state={dueQuizCount === 0 ? "PASS" : "IDLE"}
+                    title="Jump to Quiz & Cards"
+                    style={{ padding: "0 8px" }}
+                    onClick={() => handleNavigate("practice")}
+                  >
+                    Q:{dueQuizCount}
+                  </button>
+                  <button
+                    type="button"
+                    className="din-matrix-cell"
+                    title="Open quick jump (/)"
+                    style={{ padding: "0 8px" }}
+                    onClick={() => setIsJumperOpen(true)}
+                  >
+                    Jump /
+                  </button>
+                </div>
               </div>
-              {view === "dashboard" && (
-                <OverviewView
-                  isDesktop={isDesktop}
-                  roadmapDone={roadmapDone}
-                  roadmapTotal={allRoadmapIds.length}
-                  notesCount={notes.length}
-                  taraCount={taraRows.length}
-                  hilPassedCount={hilPassedCount}
-                  dueQuizCount={dueQuizCount}
-                  bestScore={bestScore}
-                  themeMode={themeMode}
-                  onNavigate={handleNavigate}
-                />
-              )}
-              {view === "roadmap" && (
-                <RoadmapView
-                  doneMap={doneMap}
-                  onToggle={handleToggleRoadmap}
-                  onReset={handleResetRoadmap}
-                />
-              )}
-              {view === "library" && <LibraryView />}
-              {view === "notes" && (
-                <NotesView
-                  notes={notes}
-                  onSaveNotes={handleSaveNotes}
-                  isComposerOpen={isComposerOpen}
-                  onComposerOpenChange={setIsComposerOpen}
-                  onToast={notify}
-                />
-              )}
-              {view === "hil-lab" && (
-                <HilLabView
-                  themeMode={themeMode}
-                  selectedScenarioId={selectedScenarioId}
-                  onSelectScenario={setSelectedScenarioId}
-                  onRecordVerdict={(id, verdict) =>
-                    setHilVerdicts((prev) => ({ ...prev, [id]: verdict }))
-                  }
-                  onToast={notify}
-                />
-              )}
-              {view === "uds-lab" && <UdsLabView onToast={notify} />}
-              {view === "can-lab" && <CanLabView onToast={notify} />}
-              {view === "tara-lab" && (
-                <TaraView rows={taraRows} onSaveRows={handleSaveTara} onToast={notify} />
-              )}
-              {view === "practice" && (
-                <PracticeView bestScore={bestScore} onUpdateBest={handleUpdateBest} />
-              )}
-              {view === "portfolio" && (
-                <ProfileView
-                  onNavigate={handleNavigate}
-                  canInstall={Boolean(installPrompt)}
-                  onInstall={handleInstall}
-                />
-              )}
+              <div key={view} className={hasNavigated ? "acl-view-enter" : undefined} style={{ width: "100%" }}>
+                {view === "dashboard" && (
+                  <OverviewView
+                    isDesktop={isDesktop}
+                    roadmapDone={roadmapDone}
+                    roadmapTotal={allRoadmapIds.length}
+                    notesCount={notes.length}
+                    taraCount={taraRows.length}
+                    hilPassedCount={hilPassedCount}
+                    dueQuizCount={dueQuizCount}
+                    bestScore={bestScore}
+                    themeMode={themeMode}
+                    onNavigate={handleNavigate}
+                  />
+                )}
+                {view === "roadmap" && (
+                  <RoadmapView
+                    doneMap={doneMap}
+                    onToggle={handleToggleRoadmap}
+                    onReset={handleResetRoadmap}
+                  />
+                )}
+                {view === "library" && <LibraryView />}
+                {view === "notes" && (
+                  <NotesView
+                    notes={notes}
+                    onSaveNotes={handleSaveNotes}
+                    isComposerOpen={isComposerOpen}
+                    onComposerOpenChange={setIsComposerOpen}
+                    onToast={notify}
+                  />
+                )}
+                {view === "hil-lab" && (
+                  <HilLabView
+                    themeMode={themeMode}
+                    selectedScenarioId={selectedScenarioId}
+                    onSelectScenario={setSelectedScenarioId}
+                    onRecordVerdict={(id, verdict) => {
+                      setHilVerdicts((prev) => ({ ...prev, [id]: verdict }));
+                      flashMatrixCell(id, verdict);
+                    }}
+                    onToast={notify}
+                  />
+                )}
+                {view === "uds-lab" && <UdsLabView onToast={notify} />}
+                {view === "can-lab" && <CanLabView onToast={notify} />}
+                {view === "tara-lab" && (
+                  <TaraView rows={taraRows} onSaveRows={handleSaveTara} onToast={notify} />
+                )}
+                {view === "practice" && (
+                  <PracticeView bestScore={bestScore} onUpdateBest={handleUpdateBest} />
+                )}
+                {view === "portfolio" && (
+                  <ProfileView
+                    onNavigate={handleNavigate}
+                    canInstall={Boolean(installPrompt)}
+                    onInstall={handleInstall}
+                  />
+                )}
+              </div>
             </VStack>
           </div>
         </Center>
