@@ -225,7 +225,7 @@ export const ACL_DATA = {
       "id": "n-seed-0",
       "title": "AutoHIL Quick Checklist (VEOS, SCALEXIO, CAPL, pytest)",
       "topic": "HIL / Testing",
-      "url": "https://docs.pytest.org/",
+      "url": "https://docs.pytest.org/en/stable/how-to/fixtures.html",
       "updated": "2027-01-01",
       "body": "Before running any HIL regression:\n- Verify KL30 voltage (13.5 V nominal), KL15 ignition, and DBC/CDD revision match ECU SW.\n- Clear DTCs (14 FF FF FF) in setup; always clear FIU relays and restore cyclic frames in teardown (try/finally).\n- Capture .blf or .mf4 trace with timestamps for every FAIL verdict.\n- Link testcase ID to ASPICE SWE.5 / SWE.6 requirement ID."
     },
@@ -1140,14 +1140,14 @@ export const ACL_DATA = {
       "oneWin": "Write a 5-line note in your `UDS_HIL_ECU_SIMULATOR` README explaining why it sits at SiL/virtual diagnostic bench rather than physical HIL.",
       "deepLinks": [
         {
-          "label": "dSPACE official site",
-          "url": "https://www.dspace.com/",
-          "note": "Docs and overviews for SCALEXIO, VEOS, ControlDesk, and AutomationDesk."
+          "label": "dSPACE SCALEXIO (HIL hardware)",
+          "url": "https://www.dspace.com/en/pub/home/products/hw/simulator_hardware/scalexio.cfm",
+          "note": "opens rack, LabBox, I/O, and fault simulation specs"
         },
         {
-          "label": "Vector official site",
-          "url": "https://www.vector.com/",
-          "note": "Overview of CANoe, vTESTstudio, and HIL validation tools."
+          "label": "Vector SiL & HIL testing",
+          "url": "https://www.vector.com/en/business-unit/testing-validation-diagnostics/testing-analysis/sil-hil-testing/",
+          "note": "opens the CANoe, vTESTstudio, and VT System workflow"
         }
       ]
     },
@@ -1206,14 +1206,14 @@ export const ACL_DATA = {
       "oneWin": "Practice a 30-second spoken answer contrasting VEOS nightly CI runs with overnight SCALEXIO HIL runs.",
       "deepLinks": [
         {
-          "label": "FMI Standard official site",
-          "url": "https://fmi-standard.org/",
-          "note": "Official overview of Functional Mock-up Interface (FMI) and FMUs."
+          "label": "dSPACE VEOS (virtual ECU)",
+          "url": "https://www.dspace.com/en/pub/home/products/sw/simulation_software/veos.cfm",
+          "note": "opens VEOS PC and cloud vECU simulation directly"
         },
         {
-          "label": "dSPACE official site",
-          "url": "https://www.dspace.com/",
-          "note": "VEOS virtual validation platform documentation."
+          "label": "FMI 3.0 spec (FMU guide)",
+          "url": "https://fmi-standard.org/docs/3.0.2/",
+          "note": "opens Model Exchange and Co-Simulation FMU rules"
         }
       ]
     },
@@ -1254,14 +1254,19 @@ export const ACL_DATA = {
       "oneWin": "Open the CAPL & Test Lab, toggle Inject Fault on 3 scenarios, and export one Markdown test report to review.",
       "deepLinks": [
         {
-          "label": "Vector E-Learning",
-          "url": "https://elearning.vector.com/",
-          "note": "Free official courses covering CANoe, CAPL basics, and diagnostics."
+          "label": "CAPL tips and gotchas (no login)",
+          "url": "https://github.com/udv2g/CAPL-tips",
+          "note": "opens a free CAPL cheat sheet right away"
         },
         {
-          "label": "Vector official site",
-          "url": "https://www.vector.com/",
-          "note": "CANoe and vTESTstudio product resources."
+          "label": "Vector CANoe",
+          "url": "https://www.vector.com/en/product/canoe/",
+          "note": "opens CANoe bus simulation and testing details"
+        },
+        {
+          "label": "Vector vTESTstudio",
+          "url": "https://www.vector.com/en/product/vteststudio/",
+          "note": "opens test table, diagram, and CAPL/Python test design"
         }
       ]
     },
@@ -1306,29 +1311,34 @@ export const ACL_DATA = {
       "oneWin": "Add `recv_id` plus one `@pytest.mark.parametrize` DID test to `UDS_HIL_ECU_SIMULATOR` and run `pytest -v --junitxml=hil_report.xml`.",
       "deepLinks": [
         {
-          "label": "python-can docs",
-          "url": "https://python-can.readthedocs.io/",
-          "note": "Setup and examples for SocketCAN, CAN FD, PCAN, and Vector."
+          "label": "python-can SocketCAN setup",
+          "url": "https://python-can.readthedocs.io/en/stable/interfaces/socketcan.html",
+          "note": "opens vcan0 setup, send/recv, timeouts, and periodic TX"
         },
         {
-          "label": "pytest docs",
-          "url": "https://docs.pytest.org/",
-          "note": "Official guide to fixtures, parametrize, markers, and JUnit XML."
+          "label": "pytest fixtures and yield teardown",
+          "url": "https://docs.pytest.org/en/stable/how-to/fixtures.html",
+          "note": "opens safe cleanup patterns so FIU/PSU relays always reset"
         },
         {
-          "label": "cantools docs",
-          "url": "https://cantools.readthedocs.io/",
-          "note": "Load `.dbc` files and encode/decode CAN signals by name."
+          "label": "pytest parametrize guide",
+          "url": "https://docs.pytest.org/en/stable/how-to/parametrize.html",
+          "note": "opens running one negative test across many DIDs"
         },
         {
-          "label": "udsoncan docs",
-          "url": "https://udsoncan.readthedocs.io/",
-          "note": "Client guide for ISO 14229 UDS diagnostic services."
+          "label": "pytest JUnit XML export",
+          "url": "https://docs.pytest.org/en/stable/how-to/output.html#creating-junitxml-format-files",
+          "note": "opens exact --junitxml setup for CI reports"
+        },
+        {
+          "label": "udsoncan code examples",
+          "url": "https://udsoncan.readthedocs.io/en/latest/udsoncan/examples.html",
+          "note": "opens working Python ISO 14229 client examples"
         },
         {
           "label": "linux-can / can-utils",
           "url": "https://github.com/linux-can/can-utils",
-          "note": "CLI tools (candump, cansend, cangen) for Linux SocketCAN."
+          "note": "opens candump, cansend, cangen, and canplayer"
         }
       ]
     },
@@ -1373,19 +1383,19 @@ export const ACL_DATA = {
       "oneWin": "Read all 4 Embedded C entries in Spot Bug and explain each fix out loud without clicking Reveal Bug.",
       "deepLinks": [
         {
-          "label": "Beej's Guide to C Programming",
-          "url": "https://beej.us/guide/bgc/",
-          "note": "Free, plain-English walkthrough of pointers, structs, and memory."
+          "label": "Beej's Guide: Pointers chapter",
+          "url": "https://beej.us/guide/bgc/html/split/pointers.html",
+          "note": "opens Chapter 5 directly (memory, addresses, dereferencing)"
         },
         {
-          "label": "cppreference C documentation",
-          "url": "https://cppreference.com",
-          "note": "Look up exact C standard types, integer limits, and library rules."
+          "label": "C fixed-width integers (cppreference)",
+          "url": "https://en.cppreference.com/c/types/integer",
+          "note": "opens uint8_t, uint16_t, uint32_t, and min/max limits"
         },
         {
           "label": "The Car Hacker's Handbook",
           "url": "https://opengarages.org/handbook/",
-          "note": "Free chapters showing how C concepts tie into real ECU code."
+          "note": "opens free book reading and download links"
         }
       ]
     },
@@ -1423,19 +1433,19 @@ export const ACL_DATA = {
       "oneWin": "Rewrite one fixed-size C buffer helper as `std::array<uint8_t, 8>` and `enum class` NRCs on paper or in a scratch file.",
       "deepLinks": [
         {
-          "label": "LearnCpp.com",
-          "url": "https://www.learncpp.com/",
-          "note": "Free step-by-step C++ lessons with simple examples."
+          "label": "LearnCpp: enum class lesson",
+          "url": "https://www.learncpp.com/cpp-tutorial/scoped-enumerations-enum-classes/",
+          "note": "opens the scoped enum class tutorial directly"
         },
         {
-          "label": "cppreference C++ reference",
-          "url": "https://cppreference.com",
-          "note": "Details on `std::array`, `enum class`, `constexpr`, and memory rules."
+          "label": "std::array reference",
+          "url": "https://en.cppreference.com/cpp/container/array",
+          "note": "opens fixed-size stack array methods and examples"
         },
         {
-          "label": "AUTOSAR official site",
-          "url": "https://www.autosar.org/",
-          "note": "Adaptive AUTOSAR specs showing where C++ fits in vehicles."
+          "label": "AUTOSAR Adaptive Platform",
+          "url": "https://www.autosar.org/standards/adaptive-platform",
+          "note": "opens the Adaptive C++ / POSIX standard page"
         }
       ]
     },
@@ -1527,24 +1537,34 @@ export const ACL_DATA = {
       "oneWin": "Decode `244#0000177000000000` and `7E8#101462F19057415A` in the CAN Decoder tab without checking the cheat-sheet.",
       "deepLinks": [
         {
-          "label": "Linux Kernel SocketCAN docs",
+          "label": "CAN bus intro (start here)",
+          "url": "https://www.csselectronics.com/pages/can-bus-simple-intro-tutorial",
+          "note": "opens frames, arbitration, and wiring basics"
+        },
+        {
+          "label": "CAN FD intro",
+          "url": "https://www.csselectronics.com/pages/can-fd-flexible-data-rate-intro",
+          "note": "opens 64-byte frames, BRS bit, and DLC mapping"
+        },
+        {
+          "label": "LIN bus intro",
+          "url": "https://www.csselectronics.com/pages/lin-bus-protocol-intro-basics",
+          "note": "opens master/slave scheduling and frame layout"
+        },
+        {
+          "label": "UDS (ISO 14229) intro",
+          "url": "https://www.csselectronics.com/pages/uds-protocol-tutorial-unified-diagnostic-services",
+          "note": "opens UDS request format, SIDs, and NRCs"
+        },
+        {
+          "label": "Linux SocketCAN docs",
           "url": "https://www.kernel.org/doc/html/latest/networking/can.html",
-          "note": "How Linux represents CAN interfaces and raw/ISO-TP sockets."
+          "note": "opens kernel raw CAN and ISO-TP socket rules"
         },
         {
-          "label": "CSS Electronics CAN & DBC guides",
-          "url": "https://www.csselectronics.com/",
-          "note": "Beginner-friendly explanations of CAN, CAN FD, J1939, and DBC files."
-        },
-        {
-          "label": "Vector E-Learning",
-          "url": "https://elearning.vector.com/",
-          "note": "Free lessons on CAN, CAN FD, LIN, Automotive Ethernet, and UDS."
-        },
-        {
-          "label": "ICSim (virtual car cluster)",
+          "label": "ICSim (practice on vcan0)",
           "url": "https://github.com/zombieCraig/ICSim",
-          "note": "Practice reading and spoofing virtual CAN traffic with zero hardware."
+          "note": "opens the virtual car cluster lab repo"
         }
       ]
     },
@@ -1641,19 +1661,19 @@ export const ACL_DATA = {
       "oneWin": "Work through all 3 `dbcSamples` in the CAN Decoder and verify both Big Endian and Little Endian math by hand.",
       "deepLinks": [
         {
-          "label": "CSS Electronics DBC intro",
-          "url": "https://www.csselectronics.com/",
-          "note": "Step-by-step guide to reading DBC files with real CAN logs."
+          "label": "DBC file intro (start here)",
+          "url": "https://www.csselectronics.com/pages/can-dbc-file-database-intro",
+          "note": "opens BO_/SG_ syntax, scaling, and byte order"
         },
         {
-          "label": "cantools docs",
-          "url": "https://cantools.readthedocs.io",
-          "note": "Parse `.dbc` and `.arxml` files right from Python."
+          "label": "cantools docs (Python DBC)",
+          "url": "https://cantools.readthedocs.io/en/latest/",
+          "note": "opens copy-paste Python DBC decode examples"
         },
         {
-          "label": "Ghidra (free RE tool)",
-          "url": "https://ghidra-sre.org/",
-          "note": "Inspect `.elf` and `.bin` ECU firmware dumps."
+          "label": "Ghidra cheat sheet",
+          "url": "https://github.com/NationalSecurityAgency/ghidra/blob/master/GhidraDocs/CheatSheet.html",
+          "note": "opens official shortcuts for reading .elf and .bin dumps"
         }
       ]
     },
@@ -1690,14 +1710,14 @@ export const ACL_DATA = {
       "oneWin": "Draw the 6-box Classic AUTOSAR stack from memory and circle `Dcm`, `Dem`, `CSM`, `CryIf`, `SecOC`, and `IdsM`.",
       "deepLinks": [
         {
-          "label": "AUTOSAR official standards",
-          "url": "https://www.autosar.org/",
-          "note": "Free public specifications for Classic, Adaptive, SecOC, CSM, and IdsM."
+          "label": "AUTOSAR Classic Platform",
+          "url": "https://www.autosar.org/standards/classic-platform",
+          "note": "opens the Classic ECU architecture standards page"
         },
         {
-          "label": "Vector E-Learning",
-          "url": "https://elearning.vector.com/",
-          "note": "Intro courses explaining AUTOSAR layers visually."
+          "label": "AUTOSAR Adaptive Platform",
+          "url": "https://www.autosar.org/standards/adaptive-platform",
+          "note": "opens the Adaptive POSIX/C++ standards page"
         }
       ]
     },
@@ -1769,32 +1789,32 @@ export const ACL_DATA = {
         {
           "label": "The Car Hacker's Handbook",
           "url": "https://opengarages.org/handbook/",
-          "note": "Covers ECU hardware, UART/JTAG probing, and firmware extraction."
+          "note": "opens free book reading and download links"
         },
         {
-          "label": "Ghidra official site",
-          "url": "https://ghidra-sre.org/",
-          "note": "Free NSA reverse-engineering tool for reading dumped ECU firmware."
+          "label": "Ghidra cheat sheet",
+          "url": "https://github.com/NationalSecurityAgency/ghidra/blob/master/GhidraDocs/CheatSheet.html",
+          "note": "opens official shortcuts for reading dumped ECU firmware"
         }
       ]
     }
   ],
   "books": [
     {
-      "title": "pytest Official Documentation",
+      "title": "pytest Fixtures & Teardown Guide",
       "author": "pytest Dev Team",
       "tag": "Free Official",
       "category": "Python Automation",
-      "why": "Covers fixtures, yield teardown, parametrize, assertions, and JUnit XML exports used on CI test rigs.",
-      "url": "https://docs.pytest.org/"
+      "why": "Opens directly on fixtures and yield teardown used for safe FIU and power-supply cleanup.",
+      "url": "https://docs.pytest.org/en/stable/how-to/fixtures.html"
     },
     {
-      "title": "FMI Standard (FMU / SiL)",
+      "title": "FMI 3.0 Spec (FMU / SiL)",
       "author": "Modelica Association",
       "tag": "Free Official",
       "category": "VEOS & Virtual ECU",
-      "why": "Open specification for packaging virtual ECUs and plant models as portable .fmu archives.",
-      "url": "https://fmi-standard.org/"
+      "why": "Opens directly on the FMI 3.0 reference for Model Exchange and Co-Simulation FMUs.",
+      "url": "https://fmi-standard.org/docs/3.0.2/"
     },
     {
       "title": "The Car Hacker's Handbook",
@@ -1861,28 +1881,28 @@ export const ACL_DATA = {
       "url": ""
     },
     {
-      "title": "Vector E-Learning",
-      "author": "Vector Informatik",
-      "tag": "Free Official",
-      "category": "CAN / LIN / AUTOSAR",
-      "why": "Free interactive modules on CAN, CAN FD, LIN, Automotive Ethernet, UDS, AUTOSAR, and car security.",
-      "url": "https://elearning.vector.com/"
+      "title": "CAN & CAN FD Intro (No Login)",
+      "author": "CSS Electronics",
+      "tag": "Free Guide",
+      "category": "CAN / LIN / UDS",
+      "why": "Opens directly on CAN bus frames, arbitration, and wiring with zero signup or menu hunting.",
+      "url": "https://www.csselectronics.com/pages/can-bus-simple-intro-tutorial"
     },
     {
-      "title": "AUTOSAR Public Standards",
+      "title": "AUTOSAR Classic Platform",
       "author": "AUTOSAR Consortium",
       "tag": "Free Official",
       "category": "AUTOSAR",
-      "why": "Official specs for Classic and Adaptive architecture, SecOC, CSM, CryIf, and IdsM.",
-      "url": "https://www.autosar.org/"
+      "why": "Opens directly on the Classic Platform standards instead of the main marketing page.",
+      "url": "https://www.autosar.org/standards/classic-platform"
     },
     {
-      "title": "dSPACE Knowledge Base",
+      "title": "dSPACE VEOS (Virtual ECU)",
       "author": "dSPACE GmbH",
       "tag": "Free Official",
       "category": "HIL / SIL Testing",
-      "why": "Product docs and notes covering SCALEXIO, MicroAutoBox, ControlDesk, VEOS, and HIL security testing.",
-      "url": "https://www.dspace.com/"
+      "why": "Opens directly on the VEOS virtual ECU simulation platform page.",
+      "url": "https://www.dspace.com/en/pub/home/products/sw/simulation_software/veos.cfm"
     },
     {
       "title": "linux-can / can-utils",

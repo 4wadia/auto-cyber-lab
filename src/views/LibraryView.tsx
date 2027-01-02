@@ -221,17 +221,18 @@ export function LibraryView() {
                     {g.deepLinks.length > 0 && (
                       <VStack gap={3}>
                         <Text type="label" color="secondary">
-                          Go deeper (free links)
+                          Learn directly (1 click, in order)
                         </Text>
                         <VStack gap={2}>
                           {g.deepLinks
                             .filter((l) => safeUrl(l.url))
-                            .map((l) => (
+                            .map((l, li) => (
                               <Text key={l.label} as="p" display="block" type="supporting">
+                                <Text color="secondary">{li + 1}. </Text>
                                 <Link href={safeUrl(l.url)} isExternalLink hasUnderline>
                                   {l.label}
                                 </Link>
-                                <Text color="secondary">: {l.note}</Text>
+                                <Text color="secondary"> - {l.note}</Text>
                               </Text>
                             ))}
                         </VStack>
