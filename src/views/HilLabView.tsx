@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { VStack } from "@astryxdesign/core/VStack";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Grid } from "@astryxdesign/core/Grid";
@@ -18,6 +18,7 @@ import {
   type HilRunStep,
 } from "../data/hilScenarios";
 import { downloadText } from "../utils/storage";
+import { EcuDiagram } from "../components/EcuDiagram";
 
 interface HilRunResult {
   verdict: "PASS" | "FAIL";
@@ -29,19 +30,37 @@ interface HilRunResult {
   mode: HilRunMode;
 }
 
-export function HilLabView({ onToast }: { onToast: (msg: string) => void }) {
-  const [scenarioId, setScenarioId] = useState(HIL_SCENARIOS[0].id);
+export function HilLabView({
+  themeMode,
+  selectedScenarioId,
+  onSelectScenario,
+  onRecordVerdict,
+  onToast,
+}: {
+  themeMode: "system" | "light" | "dark";
+  selectedScenarioId: string;
+  onSelectScenario: (id: string) => void;
+  onRecordVerdict: (id: string, verdict: "PASS" | "FAIL") => void;
+  onToast: (msg: string) => void;
+}) {
+  const verdictRef = useRef<HTMLDivElement>(null);
   const [env, setEnv] = useState<HilEnv>("veos");
   const [bus, setBus] = useState<HilBusMode>("canfd");
   const [runMode, setRunMode] = useState<HilRunMode>("nominal");
+  const scenario = HIL_SCENARIOS.find((s) => s.id === selectedScenarioId) ?? HIL_SCENARIOS[0];
+  const scenarioId = scenario.id;
   const [runResult, setRunResult] = useState<HilRunResult | null>(() => {
-    const initial = HIL_SCENARIOS[0].runSimulation("veos", "canfd", "nominal");
+    const initial = scenario.runSimulation("veos", "canfd", "nominal");
     return { ...initial, env: "veos", bus: "canfd", mode: "nominal" };
   });
 
-  const scenario = HIL_SCENARIOS.find((s) => s.id === scenarioId) ?? HIL_SCENARIOS[0];
   const capl = scenario.caplCode(env, bus);
   const python = scenario.pythonCode(env, bus);
+
+  useEffect(() => {
+    const res = scenario.runSimulation(env, bus, runMode);
+    setRunResult({ ...res, env, bus, mode: runMode });
+  }, [scenario.id]);
 
   function executeRun(
     nextScenario = scenario,
@@ -51,6 +70,16 @@ export function HilLabView({ onToast }: { onToast: (msg: string) => void }) {
   ) {
     const res = nextScenario.runSimulation(nextEnv, nextBus, nextMode);
     setRunResult({ ...res, env: nextEnv, bus: nextBus, mode: nextMode });
+    onRecordVerdict(nextScenario.id, res.verdict);
+    if (verdictRef.current && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      verdictRef.current.animate(
+        [
+          { transform: "scale(0.95)", opacity: 0.7 },
+          { transform: "scale(1)", opacity: 1 },
+        ],
+        { duration: 160, easing: "cubic-bezier(0.23, 1, 0.32, 1)" }
+      );
+    }
   }
 
   function exportReport() {
@@ -136,7 +165,7 @@ export function HilLabView({ onToast }: { onToast: (msg: string) => void }) {
               onChange={(v) => {
                 const nextId = v ?? HIL_SCENARIOS[0].id;
                 const nextSc = HIL_SCENARIOS.find((s) => s.id === nextId) ?? HIL_SCENARIOS[0];
-                setScenarioId(nextId);
+                onSelectScenario(nextId);
                 executeRun(nextSc, env, bus, runMode);
               }}
             />
@@ -198,62 +227,63 @@ export function HilLabView({ onToast }: { onToast: (msg: string) => void }) {
         </VStack>
       </Card>
 
-      <Card padding={5} elevation="low">
-        <VStack gap={4}>
-          <HStack justify="between" align="start" wrap="wrap" gap={3}>
-            <VStack gap={2}>
-              <HStack gap={2} wrap="wrap" align="center">
-                <Badge variant="neutral" label={scenario.category} />
-                <Text type="code" color="secondary">
-                  {scenario.traceability}
+      <Grid columns={{ minWidth: 280, max: 2 }} gap={4} align="center">
+        <Card padding={5} elevation="low">
+          <VStack gap={4}>
+            <HStack justify="between" align="start" wrap="wrap" gap={3}>
+              <VStack gap={2}>
+                <HStack gap={2} wrap="wrap" align="center">
+                  <Badge variant="neutral" label={scenario.category} />
+                  <Text type="code" color="secondary">
+                    {scenario.traceability}
+                  </Text>
+                </HStack>
+                <Heading level={2}>{scenario.title}</Heading>
+                <Text type="supporting" color="secondary">
+                  Target: {scenario.target}
                 </Text>
-              </HStack>
-              <Heading level={2}>{scenario.title}</Heading>
-              <Text type="supporting" color="secondary">
-                Target: {scenario.target}
-              </Text>
-            </VStack>
-            {runResult && (
-              <HStack gap={2} align="center">
-                <Badge
-                  variant={runResult.verdict === "PASS" ? "success" : "error"}
-                  label={runResult.verdict === "PASS" ? "PASS" : "FAIL"}
-                />
-                <Text type="code" color="secondary" hasTabularNumbers>
-                  {runResult.durationMs} ms
-                </Text>
-              </HStack>
-            )}
-          </HStack>
+              </VStack>
+              {runResult && (
+                <div ref={verdictRef}>
+                  <HStack gap={2} align="center">
+                    <Badge
+                      variant={runResult.verdict === "PASS" ? "success" : "error"}
+                      label={runResult.verdict === "PASS" ? "PASS" : "FAIL"}
+                    />
+                    <Text type="code" color="secondary" hasTabularNumbers>
+                      {runResult.durationMs} ms
+                    </Text>
+                  </HStack>
+                </div>
+              )}
+            </HStack>
 
-          <Grid columns={{ minWidth: 220, max: 2 }} gap={3}>
-            <Card variant="muted" padding={4}>
+            <Grid columns={{ minWidth: 200, max: 2 }} gap={4}>
               <VStack gap={1}>
                 <Text type="label" color="accent">Precondition</Text>
                 <Text type="supporting" display="block">{scenario.precondition}</Text>
               </VStack>
-            </Card>
-            <Card variant="muted" padding={4}>
               <VStack gap={1}>
                 <Text type="label" color="accent">Stimulus</Text>
                 <Text type="supporting" display="block">{scenario.stimulus}</Text>
               </VStack>
-            </Card>
-            <Card variant="muted" padding={4}>
               <VStack gap={1}>
                 <Text type="label" color="accent">Expected Response</Text>
                 <Text type="supporting" display="block">{scenario.expected}</Text>
               </VStack>
-            </Card>
-            <Card variant="muted" padding={4}>
               <VStack gap={1}>
                 <Text type="label" color="accent">Pass/Fail Criteria</Text>
                 <Text type="supporting" display="block">{scenario.passCriteria}</Text>
               </VStack>
-            </Card>
-          </Grid>
-        </VStack>
-      </Card>
+            </Grid>
+          </VStack>
+        </Card>
+        <EcuDiagram
+          themeMode={themeMode}
+          isFault={runResult?.verdict === "FAIL"}
+          caption={`FIG. ${String(HIL_SCENARIOS.findIndex((s) => s.id === scenario.id) + 1).padStart(2, "0")}`}
+        />
+      </Grid>
 
       <Card padding={5} elevation="low">
         <VStack gap={3}>

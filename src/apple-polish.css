@@ -1,12 +1,7 @@
-/* Mobile-native, accessibility, optical typography, Liquid Glass, and motion tokens */
+/* DIN-B Swiss Braun Manual: milled plates, 100ms detents, live matrix strip, flat signal pulse */
 
 :root {
-  --color-1: #FBF7F1;
-  --color-2: #F1E9DD;
-  --color-3: #2B2118;
-  --color-4: #B5542C;
-  --color-5: #6B8F71;
-  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
@@ -19,6 +14,9 @@ html {
 
 body {
   overscroll-behavior: none;
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 [role="main"] {
@@ -39,72 +37,72 @@ button,
   -webkit-touch-callout: none;
 }
 
-/* Prevent iOS Safari auto-zoom on focus without disabling pinch-to-zoom */
 @media (pointer: coarse) {
   input,
   textarea,
   select {
     font-size: 16px;
   }
+
+  .astryx-button {
+    min-height: 44px;
+  }
+
+  .astryx-text[data-type="body"] {
+    font-size: 1.0625rem;
+    line-height: 1.47;
+  }
 }
 
-/* Optical sizing, crisp smoothing, and Apple size-specific tracking */
-body {
-  font-optical-sizing: auto;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-h1,
-h2,
-h3,
-h4 {
-  font-optical-sizing: auto;
-}
-
+/* Sculpted DIN-B typography */
 h1,
 .astryx-text[data-type="display-2"],
 .astryx-text[data-type="display-3"] {
-  letter-spacing: -0.022em;
+  letter-spacing: -0.03em;
 }
 
 h2 {
-  letter-spacing: -0.015em;
+  letter-spacing: -0.02em;
 }
 
 h3 {
-  letter-spacing: -0.01em;
+  letter-spacing: -0.012em;
 }
 
-h4 {
-  letter-spacing: -0.005em;
+.din-numeral {
+  font-family: var(--font-family-heading);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+  line-height: 0.92;
 }
 
-.astryx-text[data-type="supporting"],
-.astryx-text[data-type="label"],
-.astryx-text[data-type="code"] {
-  letter-spacing: 0;
-}
-
-.astryx-text[data-type="large"],
-.astryx-text[data-type="body"] {
-  letter-spacing: -0.004em;
+.din-keycap {
+  font-family: var(--font-family-code);
+  font-size: 11px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  padding: 1px 5px;
+  border-radius: 3px;
+  border: 1px solid var(--color-border-control);
+  background: var(--color-background-card);
+  color: var(--color-text-secondary);
 }
 
 p {
   text-wrap: pretty;
 }
 
-/* Single container entrance on view swap (never staggered children inside) */
-@keyframes acl-enter {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+/* 100ms Braun physical button detent */
+.astryx-button {
+  transition:
+    transform 100ms var(--ease-out),
+    background-color 120ms ease,
+    border-color 120ms ease;
+}
+
+.astryx-button:active:not(:disabled) {
+  transform: translateY(1px) scale(0.985);
 }
 
 @keyframes acl-reveal {
@@ -127,34 +125,128 @@ p {
   }
 }
 
-.acl-view-enter {
-  animation: acl-enter 200ms var(--ease-out) backwards;
-}
-
 .acl-reveal {
-  animation: acl-reveal 180ms var(--ease-out) backwards;
+  animation: acl-reveal 160ms var(--ease-out) backwards;
 }
 
-/* Frosted Apple top bar & tonal sidebar (separation by tone + blur) */
+.acl-readout {
+  transition: opacity 140ms var(--ease-out);
+}
+
+/* Safe-area aware etched top bar & binder SideNav */
 .astryx-app-shell-header {
-  background: color-mix(in srgb, var(--color-background-surface) 78%, transparent);
-  backdrop-filter: blur(22px) saturate(180%);
-  -webkit-backdrop-filter: blur(22px) saturate(180%);
-  border-bottom: 0;
-  box-shadow: 0 1px 0 light-dark(rgba(43, 33, 24, 0.04), rgba(251, 247, 241, 0.04));
+  padding-top: env(safe-area-inset-top, 0px);
+  background: var(--color-background-surface);
+  border-bottom: 1px solid var(--color-border);
 }
 
 .astryx-app-shell-sidenav {
-  background: color-mix(in srgb, var(--color-background-card) 56%, var(--color-background-surface));
-  border-right: 0;
+  background: var(--color-background-muted);
+  border-right: 1px solid var(--color-border);
 }
 
-/* Remove harsh 1px divider lines inside neutral dialogs & inputs; use soft tonal separation */
-.astryx-card {
-  border-width: 0;
+/* Persistent 32px Live Test-Matrix Strip (stolen from Contender D) */
+.din-matrix-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 4px 16px;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-background-card);
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 
-/* Plush lineless tables: rounded striped/hover row ends sitting cleanly inside 20px cards */
+.din-matrix-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.din-matrix-cell {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 5px;
+  border-radius: 3px;
+  border: 1px solid var(--color-border-control);
+  background: var(--color-background-surface);
+  color: var(--color-text-secondary);
+  font-family: var(--font-family-code);
+  font-size: 11px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 100ms var(--ease-out), background-color 120ms ease, color 120ms ease;
+}
+
+.din-matrix-cell[data-state="PASS"] {
+  background: var(--color-success);
+  border-color: var(--color-success);
+  color: var(--color-on-success);
+}
+
+.din-matrix-cell[data-state="FAIL"] {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.din-matrix-cell:active {
+  transform: scale(0.94);
+}
+
+.din-matrix-cell:focus-visible,
+.acl-pill-btn:focus-visible,
+.acl-choice:focus-visible,
+.acl-ecu-stage:focus-visible {
+  outline: 2px solid var(--focus-outline-color, var(--color-accent));
+  outline-offset: 2px;
+}
+
+/* Flat DIN-B signal-flow strip (stolen from Contender C, zero neon glow) */
+.din-flow {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  padding: 12px;
+  border-radius: var(--radius-element);
+  background: var(--color-background-muted);
+  border: 1px solid var(--color-border);
+}
+
+.din-flow-node {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 4px;
+  border-radius: 4px;
+  background: var(--color-background-card);
+  border: 1px solid var(--color-border);
+  font-family: var(--font-family-code);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  text-align: center;
+  transition: background-color 120ms var(--ease-out), border-color 120ms ease, color 120ms ease;
+}
+
+.din-flow-node[data-active="ok"] {
+  background: var(--color-success);
+  border-color: var(--color-success);
+  color: var(--color-on-success);
+}
+
+.din-flow-node[data-active="fault"] {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+/* Crisp tables */
 .astryx-table {
   border-collapse: separate;
   border-spacing: 0;
@@ -174,19 +266,6 @@ p {
   padding: 10px 12px;
 }
 
-.astryx-table-header-cell:first-child,
-.astryx-table-cell:first-child {
-  border-top-left-radius: 10px;
-  border-bottom-left-radius: 10px;
-}
-
-.astryx-table-header-cell:last-child,
-.astryx-table-cell:last-child {
-  border-top-right-radius: 10px;
-  border-bottom-right-radius: 10px;
-}
-
-/* Lineless Collapsible breathing room: pure whitespace between trigger and expanded body */
 .astryx-collapsible-trigger {
   gap: 16px;
   align-items: flex-start;
@@ -198,118 +277,99 @@ p {
   padding-top: 20px;
 }
 
-/* Floating Liquid Glass pill navigation bar (lineless glass, depth via blur + shadow + top glow) */
+/* Sculpted mobile Braun control bar */
 .acl-pill-nav {
-  background: color-mix(in srgb, var(--color-background-popover) 78%, transparent);
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  border: 0;
-  box-shadow:
-    inset 0 1px 0 light-dark(rgba(255, 253, 249, 0.9), rgba(251, 247, 241, 0.14)),
-    0 2px 6px light-dark(rgba(43, 33, 24, 0.06), rgba(18, 12, 8, 0.34)),
-    0 14px 36px light-dark(rgba(43, 33, 24, 0.14), rgba(18, 12, 8, 0.5));
+  background: color-mix(in srgb, var(--color-background-card) 92%, transparent);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--color-border-control);
+  box-shadow: 0 8px 24px light-dark(rgba(17, 17, 16, 0.12), rgba(0, 0, 0, 0.48));
 }
 
-/* On-screen lateral movement uses strong ease-in-out under 300ms */
 .acl-pill-thumb {
-  transition:
-    transform 250ms var(--ease-in-out),
-    opacity 160ms ease;
-}
-
-.acl-pill-thumb[data-dragging="true"] {
   transition: opacity 160ms ease;
 }
 
 .acl-pill-btn {
-  transition:
-    color 160ms ease,
-    transform 160ms var(--ease-out);
+  transition: color 140ms ease, transform 100ms var(--ease-out);
 }
 
 .acl-pill-btn:active {
   transform: scale(0.96);
 }
 
-.acl-pill-btn:focus-visible,
-.acl-choice:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
+.acl-pill-nav[data-dragging="true"] .acl-pill-btn:active {
+  transform: none;
 }
 
-/* Quiz choice rows: instant press, capability-gated hover, non-color labels */
+/* Quiz choice plates: 100ms tactile detent, zero layout shift */
 .acl-choice {
   transition:
-    transform 160ms var(--ease-out),
-    background-color 140ms ease,
-    border-color 140ms ease;
+    transform 100ms var(--ease-out),
+    opacity 140ms ease,
+    background-color 120ms ease,
+    border-color 120ms ease;
 }
 
 .acl-choice:active:not(:disabled) {
-  transform: scale(0.985);
+  transform: translateY(1px) scale(0.988);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .acl-choice:hover:not(:disabled) {
-    filter: brightness(0.96);
-  }
-  [data-theme="dark"] .acl-choice:hover:not(:disabled) {
-    filter: brightness(1.12);
+    background: color-mix(in srgb, var(--color-background-muted) 90%, var(--color-text-primary)) !important;
   }
 }
 
-/* Accessibility: Increased Contrast variants for custom warm palette (color.md) */
+/* Living Binder Spine dot inside SideNav */
+.din-spine-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--color-border-emphasized);
+}
+
+.din-spine-dot[data-state="mastered"] {
+  background: var(--color-success);
+}
+
+.din-spine-dot[data-state="due"] {
+  background: var(--color-accent);
+}
+
+/* Increased Contrast */
 @media (prefers-contrast: more) {
   html [data-astryx-theme="auto-cyber-lab"] {
-    --color-background-body: light-dark(#EAE0CF, #1E1610);
-    --color-background-surface: light-dark(#EAE0CF, #1E1610);
-    --color-background-card: light-dark(#FFFDF9, #2B2118);
-    --color-text-primary: light-dark(#1A120B, #FFFDF9);
-    --color-text-secondary: light-dark(#3B2E23, #ECE2D4);
-    --color-accent: light-dark(#873312, #F2A885);
-    --color-on-accent: light-dark(#FFFFFF, #1E1610);
-    --color-text-accent: light-dark(#7A2B0D, #F5B596);
-    --color-border-control: light-dark(rgba(26, 18, 11, 0.38), rgba(255, 253, 249, 0.38));
-    --color-border-emphasized: light-dark(rgba(26, 18, 11, 0.52), rgba(255, 253, 249, 0.52));
+    --color-background-body: light-dark(#EAE6DC, #0D0D0C);
+    --color-background-surface: light-dark(#EAE6DC, #0D0D0C);
+    --color-background-card: light-dark(#FFFFFF, #1A1917);
+    --color-text-primary: light-dark(#000000, #FFFFFF);
+    --color-text-secondary: light-dark(#2C2A26, #DCD8CE);
+    --color-accent: light-dark(#8F2904, #FF8C5F);
+    --color-on-accent: light-dark(#FFFFFF, #0D0D0C);
+    --color-border: light-dark(rgba(0, 0, 0, 0.35), rgba(255, 255, 255, 0.35));
+    --color-border-control: light-dark(rgba(0, 0, 0, 0.55), rgba(255, 255, 255, 0.55));
   }
 }
 
-/* Accessibility: solid high-contrast fallback for Liquid Glass */
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  .astryx-app-shell-header {
-    background: var(--color-background-surface);
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-    border-bottom: 1px solid var(--color-border-emphasized);
-  }
-
-  .astryx-app-shell-sidenav {
-    background: var(--color-background-card);
-    border-right: 1px solid var(--color-border-emphasized);
-  }
-
   .acl-pill-nav {
     background: var(--color-background-card);
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
-    border: 1.5px solid var(--color-border-emphasized);
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22);
   }
 }
 
-/* Accessibility: collapse movement to gentle opacity fades */
 @media (prefers-reduced-motion: reduce) {
-  .acl-view-enter,
   .acl-reveal {
-    animation: acl-fade-only 160ms ease backwards;
+    animation: acl-fade-only 140ms ease backwards;
   }
 
-  .acl-pill-thumb {
-    transition: opacity 160ms ease;
-  }
-
+  .astryx-button:active:not(:disabled),
   .acl-pill-btn:active,
-  .acl-choice:active:not(:disabled) {
+  .acl-choice:active:not(:disabled),
+  .din-matrix-cell:active {
     transform: none;
   }
 }

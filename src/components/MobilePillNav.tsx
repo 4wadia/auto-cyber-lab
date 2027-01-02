@@ -3,10 +3,10 @@ import type { ViewId } from "../views/OverviewView";
 
 const MOBILE_TABS: Array<{ id: ViewId; label: string }> = [
   { id: "dashboard", label: "Home" },
-  { id: "library", label: "Learn" },
-  { id: "hil-lab", label: "Test" },
-  { id: "uds-lab", label: "UDS" },
+  { id: "hil-lab", label: "Lab" },
+  { id: "library", label: "Read" },
   { id: "practice", label: "Quiz" },
+  { id: "portfolio", label: "Me" },
 ];
 
 const MAX_IDX = MOBILE_TABS.length - 1;
@@ -35,11 +35,13 @@ interface MobilePillNavProps {
 export function MobilePillNav({ activeView, onNavigate }: MobilePillNavProps) {
   const trackRef = useRef<HTMLDivElement>(null);
   const thumbRef = useRef<HTMLSpanElement>(null);
+  const springRef = useRef<{ raf: number; x: number; v: number }>({ raf: 0, x: 0, v: 0 });
   const dragRef = useRef({
     active: false,
     moved: false,
     pointerId: -1,
     startX: 0,
+    grabOffsetPct: 0,
     lastX: 0,
     lastT: 0,
     velocity: 0,
@@ -61,14 +63,53 @@ export function MobilePillNav({ activeView, onNavigate }: MobilePillNavProps) {
   }
 
   function applyThumbPct(pct: number) {
+    springRef.current.x = pct;
     if (thumbRef.current) {
       thumbRef.current.style.transform = `translateX(${pct}%)`;
     }
   }
 
-  function pctFromClientX(clientX: number): { pct: number; idx: number } {
+  function stopSpring() {
+    if (springRef.current.raf) {
+      window.cancelAnimationFrame(springRef.current.raf);
+      springRef.current.raf = 0;
+    }
+  }
+
+  function springToPct(targetPct: number, velPctPerSec = 0, damping = 1.0, response = 0.28) {
+    stopSpring();
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      springRef.current.v = 0;
+      applyThumbPct(targetPct);
+      return;
+    }
+    const omega = (2 * Math.PI) / response;
+    const stiffness = omega * omega;
+    const c = 2 * damping * omega;
+    springRef.current.v = velPctPerSec;
+    let lastT = performance.now();
+    function step(now: number) {
+      const dt = Math.min((now - lastT) / 1000, 0.032);
+      lastT = now;
+      const s = springRef.current;
+      const disp = s.x - targetPct;
+      s.v += (-stiffness * disp - c * s.v) * dt;
+      s.x += s.v * dt;
+      if (Math.abs(s.x - targetPct) < 0.25 && Math.abs(s.v) < 2) {
+        s.v = 0;
+        s.raf = 0;
+        applyThumbPct(targetPct);
+        return;
+      }
+      if (thumbRef.current) thumbRef.current.style.transform = `translateX(${s.x}%)`;
+      s.raf = window.requestAnimationFrame(step);
+    }
+    springRef.current.raf = window.requestAnimationFrame(step);
+  }
+
+  function pctFromPointer(clientX: number, grabOffsetPct: number): { pct: number; idx: number } {
     const { left, tabW } = metrics();
-    const rawIdx = (clientX - left) / tabW - 0.5;
+    const rawIdx = (clientX - left) / tabW - 0.5 - grabOffsetPct / 100;
     let clampedPct = rawIdx * 100;
     if (rawIdx < 0) {
       clampedPct = (rubberband(rawIdx * tabW, tabW) / tabW) * 100;
@@ -82,20 +123,30 @@ export function MobilePillNav({ activeView, onNavigate }: MobilePillNavProps) {
   // Keep resting thumb synced when activeView changes via Back/links/buttons
   useEffect(() => {
     if (!dragRef.current.active) {
-      applyThumbPct(Math.max(0, activeIdx) * 100);
+      springToPct(Math.max(0, activeIdx) * 100, 0, 1.0, 0.28);
     }
   }, [activeIdx]);
+
+  useEffect(() => stopSpring, []);
 
   function handlePointerDown(e: PointerEvent<HTMLDivElement>) {
     // Ignore secondary touches mid-drag so switching fingers never makes the thumb jump
     if (dragRef.current.active) return;
     if (e.button !== 0 && e.pointerType === "mouse") return;
+    stopSpring();
+    const { left, tabW } = metrics();
+    const livePx = thumbRef.current ? new DOMMatrix(getComputedStyle(thumbRef.current).transform).m41 : 0;
+    const livePct = (livePx / tabW) * 100;
+    springRef.current.x = livePct;
+    const pointerPct = ((e.clientX - left) / tabW - 0.5) * 100;
+    const grabOffsetPct = Math.max(-50, Math.min(50, pointerPct - livePct));
     const now = performance.now();
     dragRef.current = {
       active: true,
       moved: false,
       pointerId: e.pointerId,
       startX: e.clientX,
+      grabOffsetPct,
       lastX: e.clientX,
       lastT: now,
       velocity: 0,
@@ -125,7 +176,7 @@ export function MobilePillNav({ activeView, onNavigate }: MobilePillNavProps) {
       d.lastT = now;
     }
 
-    const { pct, idx } = pctFromClientX(e.clientX);
+    const { pct, idx } = pctFromPointer(e.clientX, d.grabOffsetPct);
     applyThumbPct(pct);
     if (idx !== d.hoverIdx) {
       d.hoverIdx = idx;
@@ -138,6 +189,7 @@ export function MobilePillNav({ activeView, onNavigate }: MobilePillNavProps) {
     if (!d.active || pointerId !== d.pointerId) return;
     const wasMoved = d.moved;
     const startX = d.startX;
+    const grabOffsetPct = d.grabOffsetPct;
     const rested = performance.now() - d.lastT > 50;
     const velocity = cancelled || rested ? 0 : d.velocity;
     d.active = false;
@@ -147,7 +199,7 @@ export function MobilePillNav({ activeView, onNavigate }: MobilePillNavProps) {
     setDragHoverIdx(null);
 
     if (cancelled || !wasMoved) {
-      applyThumbPct(Math.max(0, activeIdx) * 100);
+      springToPct(Math.max(0, activeIdx) * 100, 0, 1.0, 0.28);
       return;
     }
 
@@ -155,9 +207,12 @@ export function MobilePillNav({ activeView, onNavigate }: MobilePillNavProps) {
     const { left, tabW } = metrics();
     const offset = clientX - startX;
     const flickedBack = velocity !== 0 && offset !== 0 && Math.sign(velocity) === -Math.sign(offset) && Math.abs(velocity) > 110;
-    const projectedX = flickedBack ? startX - left : clientX - left + project(velocity, 0.99) * 0.35;
+    const projectedX = flickedBack
+      ? startX - left
+      : clientX - left - (grabOffsetPct / 100) * tabW + project(velocity, 0.99) * 0.35;
     const nextIdx = Math.max(0, Math.min(MAX_IDX, Math.floor(projectedX / tabW)));
-    applyThumbPct(nextIdx * 100);
+    const velPct = (velocity / tabW) * 100;
+    springToPct(nextIdx * 100, velPct, Math.abs(velocity) > 120 ? 0.85 : 1.0, 0.3);
 
     if (MOBILE_TABS[nextIdx].id !== activeView) {
       if (navigator.vibrate) {
@@ -184,6 +239,7 @@ export function MobilePillNav({ activeView, onNavigate }: MobilePillNavProps) {
       <div
         ref={trackRef}
         className="acl-pill-nav"
+        data-dragging={isDragging ? "true" : "false"}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={(e) => finishDrag(e.pointerId, e.clientX, false)}

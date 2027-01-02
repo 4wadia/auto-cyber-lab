@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { VStack } from "@astryxdesign/core/VStack";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Heading } from "@astryxdesign/core/Heading";
@@ -9,6 +9,7 @@ import { Badge } from "@astryxdesign/core/Badge";
 import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/SegmentedControl";
 import { Selector } from "@astryxdesign/core/Selector";
 import { CodeBlock } from "@astryxdesign/core/CodeBlock";
+import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { ACL_DATA, type QuizQuestion } from "../data/curriculum";
 import { LS, loadJSON, saveJSON } from "../utils/storage";
 import { RichText } from "../components/RichText";
@@ -113,6 +114,51 @@ export function PracticeView({ bestScore, onUpdateBest }: PracticeProps) {
   const current = deck[qIdx];
   const nextLabel = current ? SR_LABELS[nextBoxFor(sr, current.q, true)] : "1d";
 
+  // Keyboard shortcuts (stolen from Contender D): 1-4 answer, Space/Enter next or flip
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || !current) return;
+      if (mode === "quiz" && qIdx < deck.length) {
+        if (picked === null && ["1", "2", "3", "4"].includes(e.key)) {
+          const idx = Number(e.key) - 1;
+          if (idx < current.options.length) {
+            e.preventDefault();
+            const hit = idx === current.ans;
+            setPicked(idx);
+            if (hit) setScore((s) => s + 1);
+            grade(current.q, hit);
+          }
+        } else if (picked !== null && (e.key === "Enter" || e.key === " ")) {
+          e.preventDefault();
+          if (qIdx + 1 === deck.length) {
+            const pct = Math.round((score / deck.length) * 100);
+            if (pct > bestScore) onUpdateBest(pct);
+          }
+          setPicked(null);
+          setQIdx((i) => i + 1);
+        }
+      } else if (mode === "flashcards") {
+        if (!flipped && e.key === " ") {
+          e.preventDefault();
+          setFlipped(true);
+        } else if (flipped && e.key === "1") {
+          e.preventDefault();
+          grade(current.q, false);
+          setFlipped(false);
+          setQIdx((i) => (i + 1) % deck.length);
+        } else if (flipped && e.key === "2") {
+          e.preventDefault();
+          grade(current.q, true);
+          setFlipped(false);
+          setQIdx((i) => (i + 1) % deck.length);
+        }
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [mode, current, picked, flipped, qIdx, deck.length, score, bestScore]);
+
   return (
     <VStack gap={5}>
       <VStack gap={1}>
@@ -161,9 +207,11 @@ export function PracticeView({ bestScore, onUpdateBest }: PracticeProps) {
       {mode === "quiz" && (
         <Card padding={5} elevation="low">
           {!deck.length ? (
-            <Text color="secondary">
-              {topic === "due" ? "No questions due right now. Pick another topic or come back when reviews unlock." : "No questions in this topic."}
-            </Text>
+            <EmptyState
+              title={topic === "due" ? "All caught up" : "No questions in this topic"}
+              description={topic === "due" ? "No questions due right now. Pick another topic or check back later." : undefined}
+              isCompact
+            />
           ) : qIdx >= deck.length ? (
             (() => {
               const pct = Math.round((score / deck.length) * 100);
@@ -196,11 +244,6 @@ export function PracticeView({ bestScore, onUpdateBest }: PracticeProps) {
                   const isCorrect = picked !== null && i === current.ans;
                   const isWrong = picked === i && i !== current.ans;
                   const isLocked = picked !== null;
-                  const borderColor = isCorrect
-                    ? "var(--color-border-green, #6B8F71)"
-                    : isWrong
-                      ? "var(--color-border-red, #B01D38)"
-                      : "transparent";
                   const bgColor = isCorrect
                     ? "var(--color-success-muted)"
                     : isWrong
@@ -208,7 +251,7 @@ export function PracticeView({ bestScore, onUpdateBest }: PracticeProps) {
                       : "var(--color-background-muted)";
                   return (
                     <button
-                      key={opt}
+                      key={i}
                       type="button"
                       className="acl-choice"
                       disabled={isLocked}
@@ -230,33 +273,38 @@ export function PracticeView({ bestScore, onUpdateBest }: PracticeProps) {
                         whiteSpace: "normal",
                         lineHeight: 1.45,
                         padding: "12px 16px",
-                        borderRadius: "var(--radius-element, 8px)",
-                        border: `1.5px solid ${borderColor}`,
+                        borderRadius: "var(--radius-element, 12px)",
+                        border: 0,
                         background: bgColor,
                         color: "var(--color-text-primary)",
                         opacity: isLocked && !isCorrect && !isWrong ? 0.65 : 1,
                         font: "inherit",
-                        fontWeight: isCorrect ? 600 : 400,
+                        fontWeight: 400,
                         cursor: isLocked ? "default" : "pointer",
                       }}
                     >
-                      <span>
+                      <span style={{ display: "inline-flex", alignItems: "center", gap: 10 }}>
+                        <span className="din-keycap">{i + 1}</span>
                         <RichText text={opt} inline />
                       </span>
-                      {isCorrect && (
-                        <span style={{ flexShrink: 0 }}>
-                          <Text type="supporting" weight="semibold" color="primary">
-                            Correct
-                          </Text>
-                        </span>
-                      )}
-                      {isWrong && (
-                        <span style={{ flexShrink: 0 }}>
-                          <Text type="supporting" weight="semibold" color="primary">
-                            Wrong
-                          </Text>
-                        </span>
-                      )}
+                      <span
+                        style={{
+                          flexShrink: 0,
+                          minWidth: 64,
+                          textAlign: "right",
+                          fontSize: "0.8125rem",
+                          fontWeight: 600,
+                          color: isCorrect
+                            ? "var(--color-on-success-muted)"
+                            : isWrong
+                              ? "var(--color-on-error-muted)"
+                              : "var(--color-text-secondary)",
+                          opacity: isCorrect || isWrong ? 1 : 0,
+                          transition: "opacity 140ms ease",
+                        }}
+                      >
+                        {isCorrect ? "Correct" : isWrong ? "Wrong" : "\u00A0"}
+                      </span>
                     </button>
                   );
                 })}
@@ -295,15 +343,17 @@ export function PracticeView({ bestScore, onUpdateBest }: PracticeProps) {
 
       {mode === "flashcards" && !current && (
         <Card padding={5} elevation="low">
-          <Text color="secondary">
-            {topic === "due" ? "No flashcards due right now. Pick another topic or come back when reviews unlock." : "No flashcards in this topic."}
-          </Text>
+          <EmptyState
+            title={topic === "due" ? "All caught up" : "No flashcards in this topic"}
+            description={topic === "due" ? "No flashcards due right now. Pick another topic or check back later." : undefined}
+            isCompact
+          />
         </Card>
       )}
 
       {mode === "flashcards" && current && (
         <VStack gap={4}>
-          <Card padding={6} elevation="low" width="100%">
+          <Card padding={6} elevation="low" width="100%" minHeight={220}>
             <VStack gap={4} align="center">
               <Text type="label" color="accent">{flipped ? "Answer" : current.topic}</Text>
               <div key={`${qIdx}-${flipped ? "a" : "q"}`} className="acl-reveal">

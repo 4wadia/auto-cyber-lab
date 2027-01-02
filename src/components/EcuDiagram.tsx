@@ -1,34 +1,44 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { Card } from "@astryxdesign/core/Card";
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { VStack } from "@astryxdesign/core/VStack";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Text } from "@astryxdesign/core/Text";
 import { Button } from "@astryxdesign/core/Button";
-import { mountHairlineEcu, type MountedEcu } from "../hairline/ecuStack";
+import { ECU_LAYERS, mountHairlineEcu, type MountedEcu } from "../hairline/ecuStack";
 
 const STAGE_STYLE: CSSProperties & Record<string, string> = {
   width: "100%",
-  aspectRatio: "5 / 3.4",
-  touchAction: "none",
+  maxWidth: "460px",
+  aspectRatio: "5 / 4",
+  touchAction: "pan-y",
   cursor: "crosshair",
-  "--hairline-plate": "var(--color-background-card)",
+  borderRadius: "var(--radius-element)",
+  "--hairline-plate": "var(--color-background-surface)",
   "--hairline-hi": "var(--color-text-accent)",
-  "--hairline-edge": "var(--color-border-emphasized)",
-  "--hairline-mid": "var(--color-border-control)",
-  "--hairline-lo": "var(--color-border)",
+  "--hairline-edge": "var(--color-text-primary)",
+  "--hairline-mid": "var(--color-border-emphasized)",
+  "--hairline-lo": "var(--color-border-control)",
   "--hairline-stroke": "1.25",
 };
 
 interface EcuDiagramProps {
   themeMode: "system" | "light" | "dark";
+  isFault?: boolean;
+  caption?: string;
 }
 
-export function EcuDiagram({ themeMode }: EcuDiagramProps) {
+export function EcuDiagram({ themeMode, isFault = false, caption = "FIG. 01" }: EcuDiagramProps) {
   const stageRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
   const ecuRef = useRef<MountedEcu | null>(null);
-  const [label, setLabel] = useState("Move over the HIL stack");
+  const keyIdxRef = useRef(-1);
+  const [label, setLabel] = useState("Inspect the HIL stack");
   const [spec, setSpec] = useState("HIL / VEOS / ISO 14229");
+  const [isTouring, setIsTouring] = useState(false);
+
+  const stageStyle = {
+    ...STAGE_STYLE,
+    "--hairline-hi": isFault ? "var(--color-accent)" : "var(--color-success)",
+  } as CSSProperties;
 
   useEffect(() => {
     const stage = stageRef.current;
@@ -68,41 +78,75 @@ export function EcuDiagram({ themeMode }: EcuDiagramProps) {
     };
   }, []);
 
+  function handleKeyDown(e: KeyboardEvent<HTMLDivElement>) {
+    if (e.key === "ArrowUp" || e.key === "ArrowRight") {
+      e.preventDefault();
+      keyIdxRef.current = (keyIdxRef.current + 1) % ECU_LAYERS.length;
+      ecuRef.current?.selectLayer(keyIdxRef.current);
+    } else if (e.key === "ArrowDown" || e.key === "ArrowLeft") {
+      e.preventDefault();
+      keyIdxRef.current = keyIdxRef.current <= 0 ? ECU_LAYERS.length - 1 : keyIdxRef.current - 1;
+      ecuRef.current?.selectLayer(keyIdxRef.current);
+    } else if (e.key === "Escape") {
+      keyIdxRef.current = -1;
+      ecuRef.current?.selectLayer(-1);
+      if (isTouring) {
+        ecuRef.current?.stopTour();
+        setIsTouring(false);
+      }
+    }
+  }
+
+  function toggleTour() {
+    if (isTouring) {
+      ecuRef.current?.stopTour();
+      setIsTouring(false);
+    } else {
+      ecuRef.current?.startTour();
+      setIsTouring(true);
+    }
+  }
+
   return (
-    <Card padding={5} elevation="low">
-      <VStack gap={4}>
-        {/* data-hairline="" activates kernel.js's injected SVG stroke/fill stylesheet! */}
+    <VStack gap={3} align="center" width="100%">
+      {/* data-hairline="" activates kernel.js's injected SVG stroke/fill stylesheet */}
+      <div
+        ref={stageRef}
+        className="acl-ecu-stage"
+        tabIndex={0}
+        onKeyDown={handleKeyDown}
+        data-hairline=""
+        data-hairline-theme={themeMode === "system" ? undefined : themeMode}
+        style={stageStyle}
+        aria-label="Interactive AutoHIL stack diagram. Use arrow keys to inspect layers or Escape to reset."
+      >
+        <svg
+          ref={svgRef}
+          viewBox="0 0 400 320"
+          role="img"
+          aria-label="Three stacked AutoHIL validation layers: Real-Time HIL with I/O and FIU break, VEOS virtual ECU with twin FMUs, and CAN FD with CAPL and UDS testing"
+        />
+      </div>
+      <HStack justify="between" align="center" gap={3} wrap="wrap" width="100%">
         <div
-          ref={stageRef}
-          data-hairline=""
-          data-hairline-theme={themeMode === "system" ? undefined : themeMode}
-          style={STAGE_STYLE}
-          aria-label="Interactive Hairline isometric AutoHIL stack diagram"
+          className="acl-readout"
+          aria-live="polite"
+          style={{ minHeight: 42, display: "flex", flexDirection: "column", justifyContent: "center" }}
         >
-          <svg
-            ref={svgRef}
-            viewBox="0 0 400 320"
-            role="img"
-            aria-label="Three stacked AutoHIL validation layers: Real-Time HIL with I/O and FIU, VEOS Virtual ECU, and CAN FD with CAPL and UDS test automation"
-          />
+          <Text type="code" color={isFault ? "accent" : "secondary"}>
+            {caption} | {isFault ? "FAULT ACTIVE" : label}
+          </Text>
+          <Text type="code" weight="medium">
+            {spec}
+          </Text>
         </div>
-        <HStack justify="between" align="center" gap={3} wrap="wrap">
-          <VStack gap={1}>
-            <Text type="supporting" color="secondary">
-              {label}
-            </Text>
-            <Text type="code" weight="medium">
-              {spec}
-            </Text>
-          </VStack>
-          <Button
-            label="Play tour"
-            variant="secondary"
-            size="sm"
-            onClick={() => ecuRef.current?.startTour()}
-          />
-        </HStack>
-      </VStack>
-    </Card>
+        <Button
+          label={isTouring ? "Stop tour" : "Play tour"}
+          variant="secondary"
+          size="sm"
+          onClick={toggleTour}
+        />
+      </HStack>
+    </VStack>
   );
 }

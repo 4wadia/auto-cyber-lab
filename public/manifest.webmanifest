@@ -7,8 +7,8 @@
   "scope": "/auto-cyber-lab/",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#2B2118",
-  "theme_color": "#2B2118",
+  "background_color": "#161614",
+  "theme_color": "#161614",
   "icons": [
     {
       "src": "icon-192.png?v=11",

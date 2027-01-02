@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { VStack } from "@astryxdesign/core/VStack";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Grid } from "@astryxdesign/core/Grid";
@@ -212,6 +212,49 @@ export function UdsLabView({ onToast }: { onToast: (msg: string) => void }) {
     "SYS: Virtual ECU ready on vcan0. Send 10 03 -> 27 01 -> Simulate Brute-Force.",
   ]);
   const [now, setNow] = useState(Date.now());
+  const consoleRef = useRef<HTMLDivElement>(null);
+  const [flowStep, setFlowStep] = useState(-1);
+  const [flowFault, setFlowFault] = useState(false);
+  const flowTimerRef = useRef<number | null>(null);
+
+  useEffect(() => () => {
+    if (flowTimerRef.current !== null) window.clearInterval(flowTimerRef.current);
+  }, []);
+
+  useEffect(() => {
+    const el = consoleRef.current;
+    if (!el) return;
+    const scroller = el.querySelector<HTMLElement>("pre, code") ?? el;
+    const target = scroller.scrollHeight > scroller.clientHeight ? scroller : el;
+    target.scrollTo({
+      top: target.scrollHeight,
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+    });
+  }, [logs]);
+
+  function pulseFlow(ok: boolean) {
+    if (flowTimerRef.current !== null) {
+      window.clearInterval(flowTimerRef.current);
+      flowTimerRef.current = null;
+    }
+    setFlowFault(!ok);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setFlowStep(ok ? 3 : 4);
+      return;
+    }
+    const maxNode = ok ? 3 : 4;
+    let i = 0;
+    setFlowStep(0);
+    flowTimerRef.current = window.setInterval(() => {
+      i += 1;
+      if (i > maxNode) {
+        if (flowTimerRef.current !== null) window.clearInterval(flowTimerRef.current);
+        flowTimerRef.current = null;
+        return;
+      }
+      setFlowStep(i);
+    }, 110);
+  }
 
   useEffect(() => {
     if (ecu.lockoutUntil <= Date.now()) return;
@@ -231,6 +274,7 @@ export function UdsLabView({ onToast }: { onToast: (msg: string) => void }) {
     for (let i = 0; i < clean.length; i += 2) req.push(parseInt(clean.slice(i, i + 2), 16));
     const { next, res } = runUds(baseEcu, req);
     setEcu(next);
+    pulseFlow(res.ok);
     setLogs((prev) => [
       ...prev,
       `TX 0x7E0 -> ${bytesToHex(req)}`,
@@ -333,7 +377,7 @@ export function UdsLabView({ onToast }: { onToast: (msg: string) => void }) {
           <Card padding={5} elevation="low">
             <VStack gap={3}>
               <Heading level={2}>ECU State</Heading>
-              <Grid columns={2} gap={2}>
+              <Grid columns={{ minWidth: 140, max: 2 }} gap={2}>
                 <Card variant="muted" padding={3}>
                   <VStack gap={1}>
                     <Text type="supporting" color="secondary">Session</Text>
@@ -352,13 +396,13 @@ export function UdsLabView({ onToast }: { onToast: (msg: string) => void }) {
                 <Card variant="muted" padding={3}>
                   <VStack gap={1}>
                     <Text type="supporting" color="secondary">Current Seed</Text>
-                    <Text type="code" weight="medium">{ecu.seed !== null ? `0x${hex(ecu.seed, 4)}` : "None"}</Text>
+                    <Text type="code" weight="medium" hasTabularNumbers>{ecu.seed !== null ? `0x${hex(ecu.seed, 4)}` : "None"}</Text>
                   </VStack>
                 </Card>
                 <Card variant="muted" padding={3}>
                   <VStack gap={1}>
                     <Text type="supporting" color="secondary">Failed Attempts</Text>
-                    <Text type="code" weight="medium">
+                    <Text type="code" weight="medium" hasTabularNumbers>
                       {ecu.attempts}
                       {lockedRemaining > 0 ? ` (${lockedRemaining}s lock)` : ""}
                     </Text>
@@ -367,13 +411,13 @@ export function UdsLabView({ onToast }: { onToast: (msg: string) => void }) {
                 <Card variant="muted" padding={3}>
                   <VStack gap={1}>
                     <Text type="supporting" color="secondary">Stored DTCs</Text>
-                    <Text type="code" weight="medium">{ecu.dtcs.length}</Text>
+                    <Text type="code" weight="medium" hasTabularNumbers>{ecu.dtcs.length}</Text>
                   </VStack>
                 </Card>
                 <Card variant="muted" padding={3}>
                   <VStack gap={1}>
                     <Text type="supporting" color="secondary">VIN (F190)</Text>
-                    <Text type="code" weight="medium">{ecu.vin.slice(0, 14)}</Text>
+                    <Text type="code" weight="medium" hasTabularNumbers>{ecu.vin}</Text>
                   </VStack>
                 </Card>
               </Grid>
@@ -428,14 +472,27 @@ export function UdsLabView({ onToast }: { onToast: (msg: string) => void }) {
                 </VStack>
                 <Button label="Clear" variant="secondary" size="sm" onClick={() => setLogs([])} />
               </HStack>
-              <CodeBlock
-                code={(logs.length ? logs.join("\n") : "Console cleared.").trim()}
-                title="Session log"
-                width="100%"
-                maxHeight={420}
-                isWrapped
-                hasLanguageLabel={false}
-              />
+              <div className="din-flow" aria-label="Live signal flow across vehicle stack">
+                {["Tester", "CAN FD", "VEOS", "ECU", "DTC"].map((name, idx) => {
+                  const isActive = flowStep >= 0 && idx <= flowStep && (idx < 4 || flowFault);
+                  const state = isActive ? (flowFault && idx === 4 ? "fault" : flowFault && idx === 3 ? "fault" : "ok") : "idle";
+                  return (
+                    <div key={name} className="din-flow-node" data-active={state}>
+                      <span>{name}</span>
+                    </div>
+                  );
+                })}
+              </div>
+              <div ref={consoleRef}>
+                <CodeBlock
+                  code={(logs.length ? logs.join("\n") : "Console cleared.").trim()}
+                  title="Session log"
+                  width="100%"
+                  maxHeight={420}
+                  isWrapped
+                  hasLanguageLabel={false}
+                />
+              </div>
             </VStack>
           </Card>
 

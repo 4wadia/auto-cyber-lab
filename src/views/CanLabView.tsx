@@ -8,7 +8,6 @@ import { Card } from "@astryxdesign/core/Card";
 import { Button } from "@astryxdesign/core/Button";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { Selector } from "@astryxdesign/core/Selector";
-import { Badge } from "@astryxdesign/core/Badge";
 import { List, ListItem } from "@astryxdesign/core/List";
 import { Code } from "@astryxdesign/core/Code";
 import { CodeBlock } from "@astryxdesign/core/CodeBlock";
@@ -28,8 +27,9 @@ function parseCanFrame(raw: string): ParsedFrame | null {
   if (parts.length !== 2) return null;
   const idHex = parts[0].replace(/^0x/i, "");
   const dataHex = parts[1].replace(/[^0-9a-fA-F]/g, "");
-  if (!/^[0-9a-fA-F]+$/.test(idHex) || dataHex.length % 2 !== 0) return null;
+  if (!/^[0-9a-fA-F]+$/.test(idHex) || dataHex.length % 2 !== 0 || dataHex.length > 128) return null;
   const id = parseInt(idHex, 16);
+  if (!Number.isFinite(id) || id > 0x1fffffff) return null;
   const bytes: number[] = [];
   for (let i = 0; i < dataHex.length; i += 2) bytes.push(parseInt(dataHex.slice(i, i + 2), 16));
   return { id, idHex: idHex.toUpperCase(), isExt: idHex.length > 3 || id > 0x7ff, bytes };
@@ -72,8 +72,10 @@ export function CanLabView({ onToast }: { onToast: (msg: string) => void }) {
 
   const sb = Math.max(0, Math.min(7, Number(startByte) || 0));
   const ln = Math.max(1, Math.min(4, Number(length) || 1));
-  const fac = Number(factor) || 1;
-  const off = Number(offset) || 0;
+  const parsedFac = factor.trim() === "" ? NaN : Number(factor);
+  const fac = Number.isFinite(parsedFac) ? parsedFac : 1;
+  const parsedOff = Number(offset);
+  const off = Number.isFinite(parsedOff) ? parsedOff : 0;
   const slice = parsed.bytes.slice(sb, sb + ln);
   let rawVal = 0;
   if (endian === "be") slice.forEach((b) => (rawVal = rawVal * 256 + b));
@@ -159,19 +161,35 @@ export function CanLabView({ onToast }: { onToast: (msg: string) => void }) {
             <Heading level={2}>64-Bit Matrix</Heading>
             <VStack gap={2}>
               {parsed.bytes.map((b, idx) => (
-                <HStack key={idx} gap={1} align="center" wrap="wrap">
-                  <Text type="code" color="secondary">B{idx}</Text>
-                  <Text type="code" color="accent" weight="medium">0x{hex(b)}</Text>
-                  {Array.from({ length: 8 }, (_, bit) => {
-                    const val = (b >> (7 - bit)) & 1;
-                    return (
-                      <Badge
-                        key={bit}
-                        variant={val ? "info" : "neutral"}
-                        label={String(val)}
-                      />
-                    );
-                  })}
+                <HStack key={idx} gap={2} align="center" wrap="wrap">
+                  <Text type="code" color="secondary" hasTabularNumbers>B{idx}</Text>
+                  <Text type="code" color="accent" weight="medium" hasTabularNumbers>0x{hex(b)}</Text>
+                  <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
+                    {Array.from({ length: 8 }, (_, bit) => {
+                      const val = (b >> (7 - bit)) & 1;
+                      return (
+                        <span
+                          key={bit}
+                          style={{
+                            display: "inline-flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            width: 22,
+                            height: 24,
+                            borderRadius: 6,
+                            fontFamily: "var(--font-family-code)",
+                            fontSize: 12,
+                            fontWeight: val ? 600 : 400,
+                            fontVariantNumeric: "tabular-nums",
+                            background: val ? "var(--color-info-muted)" : "var(--color-background-muted)",
+                            color: val ? "var(--color-text-info)" : "var(--color-text-secondary)",
+                          }}
+                        >
+                          {val}
+                        </span>
+                      );
+                    })}
+                  </div>
                 </HStack>
               ))}
             </VStack>
@@ -206,7 +224,15 @@ export function CanLabView({ onToast }: { onToast: (msg: string) => void }) {
               />
             ))}
           </HStack>
-          {dbcLine && <CodeBlock code={dbcLine.trim()} title="DBC Signal" width="100%" isWrapped hasLanguageLabel={false} />}
+          <div style={{ minHeight: 56 }}>
+            <CodeBlock
+              code={(dbcLine || "Pick a DBC sample above to preview its SG_ definition.").trim()}
+              title="DBC Signal"
+              width="100%"
+              isWrapped
+              hasLanguageLabel={false}
+            />
+          </div>
           {isWide ? (
             <VStack gap={3}>
               <Grid columns={3} gap={3}>

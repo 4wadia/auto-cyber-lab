@@ -53,7 +53,9 @@ declare global {
 }
 
 export interface MountedEcu {
+  selectLayer: (idx: number) => void;
   startTour: () => void;
+  stopTour: () => void;
   destroy: () => void;
 }
 
@@ -82,7 +84,7 @@ export function mountHairlineEcu(
 
   const restZ = (i: number) => i * SPREAD;
 
-  // Camera fitted tightly inside 400x320 with generous legibility and zero dead top band.
+  // Camera fitted cleanly inside 400x320 matching aspectRatio 5/4 (zero cropping).
   const C = HL.Cam(45, 0.5, 2.04);
   HL.fit(
     C,
@@ -100,12 +102,14 @@ export function mountHairlineEcu(
   const P = HL.proj(C);
   const front = HL.facing(C);
   const [outer, inner] = HL.rings(-W, -D, W, D, R, B);
-  const [dieOuter, dieInner] = HL.rings(-24, -16, 24, 16, 4.5, 1.1);
+  const [fmuLOut, fmuLIn] = HL.rings(-34, -14, -4, 14, 3.5, 1.0);
+  const [fmuROut, fmuRIn] = HL.rings(4, -14, 34, 14, 3.5, 1.0);
+  const [dieOuter, dieInner] = HL.rings(-26, -16, 26, 16, 4.5, 1.1);
 
   const root = HL.mk("g", {}, svg);
   HL.reflect(svg, root, P, front, outer, 0, 12);
 
-  // Subtle vertical dashed guide pillars along the back-left & front-right corners (Rule 06: painted behind plates)
+  // Subtle vertical dashed rack rails along rear/side corners (painted behind plates)
   const guideCorners: Array<[number, number]> = [
     [-W + 10, -D + 10],
     [W - 10, -D + 10],
@@ -116,26 +120,14 @@ export function mountHairlineEcu(
   const slabs = ECU_LAYERS.map((layer, i) => {
     const grp = HL.mk("g", {}, root);
     const body = HL.solid(grp);
-    const die = HL.solid(grp);
+    const modA = HL.solid(grp);
+    const modB = i === 1 ? HL.solid(grp) : null;
     const extraPath = HL.mk("path", { class: i === 2 ? "nf sil" : "nf lo" }, grp);
-    const dots: SVGElement[] = [];
-    if (i === 0) {
-      // Root-of-Trust status dots on HSM layer (Rule 10: dots carry identity, zero text inside SVG)
-      dots.push(HL.mk("circle", { r: 1.4, class: "dot m" }, grp));
-      dots.push(HL.mk("circle", { r: 1.4, class: "dot off" }, grp));
-    } else if (i === 1) {
-      // Three small AUTOSAR bus dots
-      for (let k = 0; k < 3; k++) {
-        dots.push(HL.mk("circle", { r: 1.25, class: k === 1 ? "dot m" : "dot off" }, grp));
-      }
-    }
     const zTw = HL.tween(restZ(i));
-    return { layer, grp, body, die, extraPath, dots, zTw, lastZ: NaN, lastActive: false };
+    return { layer, grp, body, modA, modB, extraPath, zTw, lastZ: NaN, lastActive: false };
   });
 
-  // Continuous pointer tilt spring (Rule 08: spring for continuous where, tween for discrete which)
-  const tilt = HL.spring(0, { k: 100, c: 18, m: 1 });
-  let activeIdx = -1; // -1 = rest (top layer subtly holds the one bright accent mark per Rule 04/05)
+  let activeIdx = -1;
   let tourHandle: { stop: () => void } | null = null;
 
   function drawLayer(i: number, z: number, isHi: boolean) {
@@ -144,42 +136,57 @@ export function mountHairlineEcu(
     s.body.sil.classList.toggle("hi", isHi);
     s.body.cr.classList.toggle("lo", true);
 
-    // Inner silicon die relief on each slab
-    const dieH = i === 0 ? 1.8 : i === 1 ? 2.2 : 1.4;
-    HL.put(s.die, HL.prism(P, front, dieOuter, dieInner, z + T, z + T + dieH));
-    s.die.sil.classList.toggle("hi", isHi);
-    s.die.sil.classList.toggle("lo", !isHi);
-
     if (i === 0) {
-      // Two HSM indicator dots positioned on the front edge of the secure die
-      HL.place(s.dots[0], P(-8, 9, z + T + dieH));
-      HL.place(s.dots[1], P(8, 9, z + T + dieH));
-      s.dots[0].classList.toggle("m", !isHi);
-      s.extraPath.setAttribute("d", HL.poly(HL.ringAt(P, dieInner, z + T + dieH)));
-    } else if (i === 1) {
-      // Four parallel AUTOSAR bus trace marks + 3 module dots
-      const traces = [-18, -6, 6, 18].map((x) => HL.seg(P(x, 16, z + T), P(x, D - 2, z + T))).join("");
-      s.extraPath.setAttribute("d", traces);
+      // Real-Time HIL / I/O & FIU: load block + 6 I/O terminal pins + FIU relay break gap
+      HL.put(s.modA, HL.prism(P, front, dieOuter, dieInner, z + T, z + T + 1.8));
+      s.modA.sil.classList.toggle("hi", isHi);
+      s.modA.sil.classList.toggle("lo", !isHi);
+      const pins = [-35, -21, -7, 7, 21, 35]
+        .map((x) => HL.seg(P(x, D, z + T * 0.55), P(x, D + 7, z + T * 0.55)))
+        .join("");
+      const fiuBreak =
+        HL.seg(P(-20, 4, z + T + 1.8), P(-5, 4, z + T + 1.8)) +
+        HL.seg(P(-5, 4, z + T + 1.8), P(4, -3, z + T + 1.8)) +
+        HL.seg(P(6, 4, z + T + 1.8), P(20, 4, z + T + 1.8));
+      s.extraPath.setAttribute("d", pins + fiuBreak);
       s.extraPath.classList.toggle("hi", isHi);
       s.extraPath.classList.toggle("lo", !isHi);
-      [-12, 0, 12].forEach((x, k) => {
-        HL.place(s.dots[k], P(x, -4, z + T + dieH));
-        s.dots[k].classList.toggle("m", !isHi && k === 1);
-      });
+    } else if (i === 1) {
+      // VEOS / Virtual ECU (SiL): twin FMU containers bridged by parallel virtual bus rails
+      HL.put(s.modA, HL.prism(P, front, fmuLOut, fmuLIn, z + T, z + T + 2.0));
+      s.modA.sil.classList.toggle("hi", isHi);
+      s.modA.sil.classList.toggle("lo", !isHi);
+      if (s.modB) {
+        HL.put(s.modB, HL.prism(P, front, fmuROut, fmuRIn, z + T, z + T + 2.0));
+        s.modB.sil.classList.toggle("hi", isHi);
+        s.modB.sil.classList.toggle("lo", !isHi);
+      }
+      const busRails =
+        HL.seg(P(-4, -3, z + T + 2.0), P(4, -3, z + T + 2.0)) +
+        HL.seg(P(-4, 3, z + T + 2.0), P(4, 3, z + T + 2.0)) +
+        [-18, 18].map((x) => HL.seg(P(x, 14, z + T), P(x, D - 2, z + T))).join("");
+      s.extraPath.setAttribute("d", busRails);
+      s.extraPath.classList.toggle("hi", isHi);
+      s.extraPath.classList.toggle("lo", !isHi);
     } else {
-      // Five front connector pins + diagnostic CAN signal pulse across the top die
+      // CAN FD / CAPL / UDS Test: differential bus pair + CAN test pulse + 5 harness pins
+      const dieH = 1.4;
+      HL.put(s.modA, HL.prism(P, front, dieOuter, dieInner, z + T, z + T + dieH));
+      s.modA.sil.classList.toggle("hi", isHi);
+      s.modA.sil.classList.toggle("lo", !isHi);
       const pins = [-36, -18, 0, 18, 36]
         .map((x) => HL.seg(P(x, D, z + T * 0.55), P(x, D + 9, z + T * 0.55)))
         .join("");
       const pulsePts: Array<[number, number]> = [
-        P(-16, 0, z + T + dieH),
-        P(-6, 0, z + T + dieH),
-        P(-1, -9, z + T + dieH),
-        P(5, 9, z + T + dieH),
-        P(10, 0, z + T + dieH),
-        P(16, 0, z + T + dieH),
+        P(-18, 0, z + T + dieH),
+        P(-7, 0, z + T + dieH),
+        P(-2, -9, z + T + dieH),
+        P(4, 9, z + T + dieH),
+        P(9, 0, z + T + dieH),
+        P(18, 0, z + T + dieH),
       ];
-      s.extraPath.setAttribute("d", pins + HL.open(pulsePts));
+      const railH = HL.seg(P(-W + 10, -24, z + T), P(W - 10, -24, z + T));
+      s.extraPath.setAttribute("d", pins + railH + HL.open(pulsePts));
       s.extraPath.classList.toggle("hi", isHi);
       s.extraPath.classList.toggle("sil", !isHi);
     }
@@ -193,7 +200,7 @@ export function mountHairlineEcu(
     });
   }
 
-  // Hit-test against each layer's REST top plane (Rule 01: hit areas never move)
+  // Hit-test strictly against each layer's REST top plane
   function hit([sx, sy]: [number, number]): number {
     let best = -1;
     let bestDist = Infinity;
@@ -210,15 +217,14 @@ export function mountHairlineEcu(
     return best;
   }
 
-  const loop = HL.register(stage, (dt, now) => {
-    const tiltMoving = HL.stepS(tilt, dt);
-    let moving = tiltMoving;
+  const loop = HL.register(stage, (_dt, now) => {
+    let moving = false;
     const hiIdx = activeIdx >= 0 ? activeIdx : 2;
     let topZ = 0;
 
     for (let i = 0; i < slabs.length; i++) {
       const s = slabs[i];
-      const z = HL.tval(s.zTw, now) + (i - 1) * tilt.x;
+      const z = HL.tval(s.zTw, now);
       const isHi = i === hiIdx;
       if (Math.abs(z - s.lastZ) > 0.01 || isHi !== s.lastActive) {
         drawLayer(i, z, isHi);
@@ -249,7 +255,7 @@ export function mountHairlineEcu(
     });
 
     if (a >= 0) onReadout(ECU_LAYERS[a].name, ECU_LAYERS[a].spec);
-    else onReadout("Move over the HIL stack", "HIL / VEOS / ISO 14229");
+    else onReadout("Inspect the HIL stack", "HIL / VEOS / ISO 14229");
     loop.wake();
   }
 
@@ -260,18 +266,14 @@ export function mountHairlineEcu(
   bag.add(
     HL.pointer(stage, {
       move: (pt) => {
-        const [, sy] = pt;
-        tilt.t = ((sy - 160) / 160) * -2.5;
         setActive(hit(pt));
-        loop.wake();
       },
       down: (pt) => {
-        setActive(hit(pt));
+        const next = hit(pt);
+        setActive(next === activeIdx ? -1 : next);
       },
       leave: () => {
-        tilt.t = 0;
         setActive(-1);
-        loop.wake();
       },
     })
   );
@@ -282,9 +284,15 @@ export function mountHairlineEcu(
   });
 
   return {
+    selectLayer: (idx: number) => setActive(idx),
     startTour: () => {
       tourHandle?.stop();
       tourHandle = HL.tour(stage, ECU_TOUR);
+    },
+    stopTour: () => {
+      tourHandle?.stop();
+      tourHandle = null;
+      setActive(-1);
     },
     destroy: bag.dispose,
   };

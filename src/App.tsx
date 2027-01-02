@@ -24,6 +24,8 @@ import { TaraView } from "./views/TaraView";
 import { PracticeView } from "./views/PracticeView";
 import { ProfileView } from "./views/ProfileView";
 import { MobilePillNav } from "./components/MobilePillNav";
+import { CommandJumper } from "./components/CommandJumper";
+import { HIL_SCENARIOS } from "./data/hilScenarios";
 import { useMediaQuery } from "./utils/useMediaQuery";
 
 type ThemeMode = "system" | "light" | "dark";
@@ -67,21 +69,48 @@ function AppInner({ isDesktop }: { isDesktop: boolean }) {
   const [doneMap, setDoneMap] = useState<Record<string, boolean>>(() => loadJSON(LS.roadmap, {}));
   const [notes, setNotes] = useState<StudyNote[]>(() => loadJSON(LS.notes, ACL_DATA.defaultNotes));
   const [taraRows, setTaraRows] = useState<TaraEntry[]>(() => loadJSON(LS.tara, ACL_DATA.defaultTara));
-  const [bestScore, setBestScore] = useState<number>(() => Number(localStorage.getItem(LS.bestScore) || 0));
+  const [bestScore, setBestScore] = useState<number>(() => {
+    try {
+      const n = Number(localStorage.getItem(LS.bestScore));
+      return Number.isFinite(n) ? Math.max(0, Math.min(100, Math.round(n))) : 0;
+    } catch {
+      return 0;
+    }
+  });
   const [isComposerOpen, setIsComposerOpen] = useState(false);
+  const [isJumperOpen, setIsJumperOpen] = useState(false);
+  const [hilVerdicts, setHilVerdicts] = useState<Record<string, "PASS" | "FAIL">>({});
+  const [selectedScenarioId, setSelectedScenarioId] = useState<string>(HIL_SCENARIOS[0].id);
   const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
 
   function notify(msg: string) {
     showToast({ body: msg, uniqueID: "acl-status", autoHideDuration: 2400 });
   }
 
-  // Keep browser status bar / PWA chrome color matched to the active appearance
+  // Global "/" or Cmd/Ctrl+K fuzzy jumper (stolen from Contender D)
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      const inField = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (e.target as HTMLElement | null)?.isContentEditable;
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setIsJumperOpen((o) => !o);
+      } else if (e.key === "/" && !inField && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        e.preventDefault();
+        setIsJumperOpen(true);
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  // Keep browser status bar / PWA chrome color matched to the active DIN-B appearance
   useEffect(() => {
     const metas = document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]');
     metas.forEach((meta) => {
       const media = meta.getAttribute("media");
       const isDark = themeMode === "dark" || (themeMode === "system" && Boolean(media?.includes("dark")));
-      meta.setAttribute("content", isDark ? "#2B2118" : "#F1E9DD");
+      meta.setAttribute("content", isDark ? "#161614" : "#F1EFE9");
     });
   }, [themeMode]);
 
@@ -146,6 +175,13 @@ function AppInner({ isDesktop }: { isDesktop: boolean }) {
     notify("Roadmap checklist reset");
   }
 
+  async function handleInstall() {
+    if (!installPrompt) return;
+    await installPrompt.prompt();
+    const { outcome } = await installPrompt.userChoice;
+    if (outcome === "accepted") setInstallPrompt(null);
+  }
+
   function handleUpdateBest(pct: number) {
     setBestScore(pct);
     try {
@@ -155,32 +191,62 @@ function AppInner({ isDesktop }: { isDesktop: boolean }) {
 
   const allRoadmapIds = ACL_DATA.roadmap.flatMap((p) => p.items.map((i) => i.id));
   const roadmapDone = allRoadmapIds.filter((id) => doneMap[id]).length;
+  const hilPassedCount = Object.values(hilVerdicts).filter((v) => v === "PASS").length;
+  const srMap = loadJSON<Record<string, { dueAt: number }>>(LS.sr, {});
+  const dueQuizCount = ACL_DATA.quizBank.filter((q) => {
+    const e = srMap[q.q];
+    return !e || e.dueAt <= Date.now();
+  }).length;
+
+  function spineDot(state: "mastered" | "due" | "idle") {
+    return <span className="din-spine-dot" data-state={state} aria-hidden="true" />;
+  }
 
   const sideNavContent = (
     <SideNav
       collapsible
-      header={<SideNavHeading heading="AutoCyberLab" subheading="Track 03: AutoHIL" />}
+      header={<SideNavHeading heading="AutoCyberLab" subheading="DIN-B · Track 03" />}
     >
-      <SideNavSection title="Track 03: AutoHIL">
-        <SideNavItem label="Overview" isSelected={view === "dashboard"} onClick={() => handleNavigate("dashboard")} />
-        <SideNavItem label="Roadmap" isSelected={view === "roadmap"} onClick={() => handleNavigate("roadmap")} />
-        <SideNavItem label="Library" isSelected={view === "library"} onClick={() => handleNavigate("library")} />
-        <SideNavItem label="Notes" isSelected={view === "notes"} onClick={() => handleNavigate("notes")} />
+      <SideNavSection title="Manual">
+        <SideNavItem label="00 Overview" isSelected={view === "dashboard"} onClick={() => handleNavigate("dashboard")} />
+        <SideNavItem
+          label="05 Library"
+          endContent={spineDot("idle")}
+          isSelected={view === "library"}
+          onClick={() => handleNavigate("library")}
+        />
+        <SideNavItem
+          label="06 Roadmap"
+          endContent={spineDot(roadmapDone === allRoadmapIds.length ? "mastered" : roadmapDone > 0 ? "due" : "idle")}
+          isSelected={view === "roadmap"}
+          onClick={() => handleNavigate("roadmap")}
+        />
+        <SideNavItem label="08 Notes" isSelected={view === "notes"} onClick={() => handleNavigate("notes")} />
       </SideNavSection>
-      <SideNavSection title="Test & Validation Labs">
-        <SideNavItem label="CAPL & Test Lab" isSelected={view === "hil-lab"} onClick={() => handleNavigate("hil-lab")} />
-        <SideNavItem label="UDS Simulator" isSelected={view === "uds-lab"} onClick={() => handleNavigate("uds-lab")} />
-        <SideNavItem label="CAN Decoder" isSelected={view === "can-lab"} onClick={() => handleNavigate("can-lab")} />
-        <SideNavItem label="TARA Builder" isSelected={view === "tara-lab"} onClick={() => handleNavigate("tara-lab")} />
+      <SideNavSection title="Test Bench">
+        <SideNavItem
+          label="01 CAPL & Test"
+          endContent={spineDot(hilPassedCount === HIL_SCENARIOS.length ? "mastered" : Object.values(hilVerdicts).includes("FAIL") ? "due" : "idle")}
+          isSelected={view === "hil-lab"}
+          onClick={() => handleNavigate("hil-lab")}
+        />
+        <SideNavItem label="02 UDS Sim" isSelected={view === "uds-lab"} onClick={() => handleNavigate("uds-lab")} />
+        <SideNavItem label="03 CAN Decode" isSelected={view === "can-lab"} onClick={() => handleNavigate("can-lab")} />
+        <SideNavItem label="04 TARA" isSelected={view === "tara-lab"} onClick={() => handleNavigate("tara-lab")} />
       </SideNavSection>
-      <SideNavSection title="Job Prep">
-        <SideNavItem label="Quiz & Cards" isSelected={view === "practice"} onClick={() => handleNavigate("practice")} />
-        <SideNavItem label="Profile" isSelected={view === "portfolio"} onClick={() => handleNavigate("portfolio")} />
+      <SideNavSection title="Recall & Profile">
+        <SideNavItem
+          label="07 Quiz & Cards"
+          endContent={spineDot(dueQuizCount === 0 ? "mastered" : "due")}
+          isSelected={view === "practice"}
+          onClick={() => handleNavigate("practice")}
+        />
+        <SideNavItem label="09 Profile" isSelected={view === "portfolio"} onClick={() => handleNavigate("portfolio")} />
       </SideNavSection>
     </SideNav>
   );
 
-  const isPrimaryMobileView = ["dashboard", "library", "hil-lab", "uds-lab", "practice"].includes(view);
+  const isPrimaryMobileView = ["dashboard", "hil-lab", "library", "practice", "portfolio"].includes(view);
 
   return (
     <Theme theme={autoCyberTheme} mode={themeMode}>
@@ -205,28 +271,27 @@ function AppInner({ isDesktop }: { isDesktop: boolean }) {
             heading={<Text weight="semibold">{VIEW_TITLES[view]}</Text>}
             endContent={
               <HStack gap={2} align="center">
-                {installPrompt && (
+                {isDesktop && installPrompt && (
                   <Button
                     label="Install"
                     variant="primary"
                     size="sm"
-                    onClick={async () => {
-                      await installPrompt.prompt();
-                      const { outcome } = await installPrompt.userChoice;
-                      if (outcome === "accepted") setInstallPrompt(null);
-                    }}
+                    onClick={handleInstall}
                   />
                 )}
                 <Button label={THEME_LABELS[themeMode]} variant="secondary" size="sm" onClick={cycleTheme} />
-                <Button
-                  label="Add Note"
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => {
-                    handleNavigate("notes");
-                    setIsComposerOpen(true);
-                  }}
-                />
+                <Button label="/" variant="secondary" size="sm" onClick={() => setIsJumperOpen(true)} />
+                {isDesktop && (
+                  <Button
+                    label="Add Note"
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => {
+                      handleNavigate("notes");
+                      setIsComposerOpen(true);
+                    }}
+                  />
+                )}
               </HStack>
             }
           />
@@ -238,55 +303,121 @@ function AppInner({ isDesktop }: { isDesktop: boolean }) {
             style={{
               width: "100%",
               maxWidth: 1120,
-              paddingBottom: isDesktop ? 32 : 112,
+              paddingBottom: isDesktop ? 32 : "calc(112px + env(safe-area-inset-bottom, 0px))",
               cursor: "default",
             }}
           >
-            <div key={view} className="acl-view-enter">
-              <VStack width="100%" gap={6}>
+            <VStack width="100%" gap={5}>
+              {/* Persistent 32px Live Test-Matrix Strip (stolen from Contender D) */}
+              <div className="din-matrix-strip" role="region" aria-label="Live HIL test matrix">
+                <Text type="code" color="secondary">
+                  HIL
+                </Text>
+                {HIL_SCENARIOS.map((sc, i) => {
+                  const st = hilVerdicts[sc.id];
+                  return (
+                    <button
+                      key={sc.id}
+                      type="button"
+                      className="din-matrix-cell"
+                      data-state={st || "IDLE"}
+                      title={`${sc.title}${st ? ` (${st})` : ""}`}
+                      onClick={() => {
+                        setSelectedScenarioId(sc.id);
+                        handleNavigate("hil-lab");
+                      }}
+                    >
+                      {String(i + 1).padStart(2, "0")}
+                    </button>
+                  );
+                })}
+                <button
+                  type="button"
+                  className="din-matrix-cell"
+                  data-state={dueQuizCount === 0 ? "PASS" : "IDLE"}
+                  title="Jump to Quiz & Cards"
+                  onClick={() => handleNavigate("practice")}
+                >
+                  Q:{dueQuizCount}
+                </button>
+                <button
+                  type="button"
+                  className="din-matrix-cell"
+                  title="Open quick jump (/)"
+                  onClick={() => setIsJumperOpen(true)}
+                >
+                  Jump /
+                </button>
+              </div>
               {view === "dashboard" && (
                 <OverviewView
+                  isDesktop={isDesktop}
                   roadmapDone={roadmapDone}
                   roadmapTotal={allRoadmapIds.length}
                   notesCount={notes.length}
                   taraCount={taraRows.length}
+                  hilPassedCount={hilPassedCount}
+                  dueQuizCount={dueQuizCount}
                   bestScore={bestScore}
                   themeMode={themeMode}
                   onNavigate={handleNavigate}
                 />
               )}
-            {view === "roadmap" && (
-              <RoadmapView
-                doneMap={doneMap}
-                onToggle={handleToggleRoadmap}
-                onReset={handleResetRoadmap}
-              />
-            )}
-            {view === "library" && <LibraryView />}
-            {view === "notes" && (
-              <NotesView
-                notes={notes}
-                onSaveNotes={handleSaveNotes}
-                isComposerOpen={isComposerOpen}
-                onComposerOpenChange={setIsComposerOpen}
-                onToast={notify}
-              />
-            )}
-            {view === "hil-lab" && <HilLabView onToast={notify} />}
-            {view === "uds-lab" && <UdsLabView onToast={notify} />}
-            {view === "can-lab" && <CanLabView onToast={notify} />}
-            {view === "tara-lab" && (
-              <TaraView rows={taraRows} onSaveRows={handleSaveTara} onToast={notify} />
-            )}
-            {view === "practice" && (
-              <PracticeView bestScore={bestScore} onUpdateBest={handleUpdateBest} />
-            )}
-            {view === "portfolio" && <ProfileView onNavigate={handleNavigate} />}
-              </VStack>
-            </div>
+              {view === "roadmap" && (
+                <RoadmapView
+                  doneMap={doneMap}
+                  onToggle={handleToggleRoadmap}
+                  onReset={handleResetRoadmap}
+                />
+              )}
+              {view === "library" && <LibraryView />}
+              {view === "notes" && (
+                <NotesView
+                  notes={notes}
+                  onSaveNotes={handleSaveNotes}
+                  isComposerOpen={isComposerOpen}
+                  onComposerOpenChange={setIsComposerOpen}
+                  onToast={notify}
+                />
+              )}
+              {view === "hil-lab" && (
+                <HilLabView
+                  themeMode={themeMode}
+                  selectedScenarioId={selectedScenarioId}
+                  onSelectScenario={setSelectedScenarioId}
+                  onRecordVerdict={(id, verdict) =>
+                    setHilVerdicts((prev) => ({ ...prev, [id]: verdict }))
+                  }
+                  onToast={notify}
+                />
+              )}
+              {view === "uds-lab" && <UdsLabView onToast={notify} />}
+              {view === "can-lab" && <CanLabView onToast={notify} />}
+              {view === "tara-lab" && (
+                <TaraView rows={taraRows} onSaveRows={handleSaveTara} onToast={notify} />
+              )}
+              {view === "practice" && (
+                <PracticeView bestScore={bestScore} onUpdateBest={handleUpdateBest} />
+              )}
+              {view === "portfolio" && (
+                <ProfileView
+                  onNavigate={handleNavigate}
+                  canInstall={Boolean(installPrompt)}
+                  onInstall={handleInstall}
+                />
+              )}
+            </VStack>
           </div>
         </Center>
       </AppShell>
+      <CommandJumper
+        isOpen={isJumperOpen}
+        onOpenChange={setIsJumperOpen}
+        onSelect={(targetView, scenarioId) => {
+          if (scenarioId) setSelectedScenarioId(scenarioId);
+          handleNavigate(targetView);
+        }}
+      />
       {!isDesktop && <MobilePillNav activeView={view} onNavigate={handleNavigate} />}
     </Theme>
   );
@@ -295,7 +426,7 @@ function AppInner({ isDesktop }: { isDesktop: boolean }) {
 export function App() {
   const isDesktop = useMediaQuery("(min-width: 768px)");
   return (
-    <LayerProvider inset={{ blockEnd: isDesktop ? 0 : 80 }}>
+    <LayerProvider inset={{ blockEnd: isDesktop ? 0 : 84 }}>
       <AppInner isDesktop={isDesktop} />
     </LayerProvider>
   );

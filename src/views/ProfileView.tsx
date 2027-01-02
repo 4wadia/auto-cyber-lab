@@ -30,7 +30,15 @@ const SKILLS = [
   "TCP/IP",
 ];
 
-export function ProfileView({ onNavigate }: { onNavigate: (v: ViewId) => void }) {
+export function ProfileView({
+  onNavigate,
+  canInstall = false,
+  onInstall,
+}: {
+  onNavigate: (v: ViewId) => void;
+  canInstall?: boolean;
+  onInstall?: () => void;
+}) {
   const isWide = useMediaQuery("(min-width: 640px)");
   return (
     <VStack gap={5}>
@@ -42,6 +50,7 @@ export function ProfileView({ onNavigate }: { onNavigate: (v: ViewId) => void })
         <HStack gap={2} wrap="wrap">
           <Button label="GitHub" variant="primary" href="https://github.com/WAZSAM" target="_blank" rel="noopener" />
           <Button label="LinkedIn" variant="secondary" href="https://linkedin.com/in/parth-wadia" target="_blank" rel="noopener" />
+          {canInstall && onInstall && <Button label="Install App" variant="secondary" onClick={onInstall} />}
         </HStack>
       </VStack>
 

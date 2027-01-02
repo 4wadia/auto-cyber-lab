@@ -112,8 +112,21 @@ export function NotesView({
       try {
         const parsed = JSON.parse(String(reader.result));
         if (!Array.isArray(parsed)) throw new Error("Expected array");
-        onSaveNotes(parsed as StudyNote[]);
-        onToast(`Imported ${parsed.length} notes.`);
+        const valid: StudyNote[] = parsed
+          .filter((x): x is Record<string, unknown> => Boolean(x && typeof x === "object"))
+          .filter((x) => typeof x.title === "string" && typeof x.body === "string")
+          .map((x, idx) => ({
+            id: typeof x.id === "string" && x.id.trim() ? x.id : `n-imp-${Date.now()}-${idx}`,
+            title: String(x.title).trim(),
+            topic: typeof x.topic === "string" && x.topic.trim() ? x.topic : TOPICS[0],
+            url: typeof x.url === "string" ? x.url : "",
+            updated: typeof x.updated === "string" ? x.updated : new Date().toISOString().slice(0, 10),
+            body: String(x.body),
+          }))
+          .filter((n) => n.title && n.body);
+        if (!valid.length && parsed.length > 0) throw new Error("No valid notes");
+        onSaveNotes(valid);
+        onToast(`Imported ${valid.length} notes.`);
       } catch {
         onToast("Invalid JSON file.");
       }
