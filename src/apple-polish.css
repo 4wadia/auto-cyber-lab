@@ -631,13 +631,11 @@ p {
   box-shadow: inset 3px 0 0 var(--color-accent);
 }
 
-/* Sculpted mobile Braun control bar */
+/* Sculpted mobile Braun control bar (solid opaque plate) */
 .acl-pill-nav {
-  background: color-mix(in srgb, var(--color-background-card) 92%, transparent);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  background: var(--color-background-card);
   border: 1px solid var(--color-border-control);
-  box-shadow: 0 8px 24px light-dark(rgba(17, 17, 16, 0.12), rgba(0, 0, 0, 0.48));
+  box-shadow: none;
 }
 
 .acl-pill-thumb {
@@ -701,7 +699,7 @@ p {
 
 @media (hover: hover) and (pointer: fine) {
   .acl-choice:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--color-background-muted) 90%, var(--color-text-primary)) !important;
+    background: light-dark(#D6D3CB, #3C3A35) !important;
   }
 }
 
@@ -733,16 +731,8 @@ p {
     --color-text-secondary: light-dark(#2C2A26, #DCD8CE);
     --color-accent: light-dark(#8F2904, #FF8C5F);
     --color-on-accent: light-dark(#FFFFFF, #0D0D0C);
-    --color-border: light-dark(rgba(0, 0, 0, 0.35), rgba(255, 255, 255, 0.35));
-    --color-border-control: light-dark(rgba(0, 0, 0, 0.55), rgba(255, 255, 255, 0.55));
-  }
-}
-
-@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  .acl-pill-nav {
-    background: var(--color-background-card);
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
+    --color-border: light-dark(#98968F, #626261);
+    --color-border-control: light-dark(#696763, #929292);
   }
 }
 
